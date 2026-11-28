@@ -161,6 +161,23 @@ def test_identical_rows_are_merged_and_keep_every_row_number() -> None:
     assert result.repeated_rows == 1
 
 
+def test_rows_without_an_end_date_are_never_merged() -> None:
+    result = shortlist(
+        [
+            notice("분전반", ends=None, row=4),
+            notice("분전반", ends=None, row=9),
+            notice("other", ends=None, row=5),
+            notice("other", ends=None, row=6),
+        ],
+        TERMS,
+        MONDAY_RUN,
+    )
+
+    assert sorted(item.notice.rows for item in result.manual_check) == [(4,), (9,)]
+    assert result.unmatched_no_end_date == 2
+    assert result.repeated_rows == 0
+
+
 @pytest.mark.parametrize(
     "other",
     [

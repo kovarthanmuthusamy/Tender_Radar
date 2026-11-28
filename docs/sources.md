@@ -238,7 +238,7 @@ Attachment names, as listed:
 
 #### Requests and hashes
 
-All requests to ALIO's two hosts during this check, in time order (UTC, 28 November). The raw responses were saved only in a temporary session folder, not in this repository. The hashes identify them but cannot restore them.
+All requests to ALIO's two hosts during this check, in time order (UTC, 28 November). The raw responses are not part of this repository. A local copy is kept in `runs/alio-check-20261128/`, which Git ignores, so a clone does not include it. The hashes identify the files but cannot restore them.
 
 | Time | Request | Status | SHA-256 of body |
 |---|---|---|---|

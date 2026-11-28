@@ -86,10 +86,15 @@ def merge_repeats(notices: Iterable[Notice]) -> list[Notice]:
     """Merge notices with exactly the same title, buyer and end date.
 
     All row numbers are kept, with the latest registration date. Titles that differ
-    in any character, spacing included, stay separate.
+    in any character, spacing included, stay separate. Notices without an end date are
+    never merged: title and buyer alone are too little to call two rows the same notice.
     """
-    merged: dict[tuple[str, str, date | None], Notice] = {}
+    merged: dict[tuple[str, str, date], Notice] = {}
+    undated: list[Notice] = []
     for notice in sorted(notices, key=lambda item: item.rows):
+        if notice.ends_on is None:
+            undated.append(notice)
+            continue
         key = (notice.title, notice.buyer, notice.ends_on)
         first = merged.get(key)
         if first is None:
@@ -100,7 +105,7 @@ def merge_repeats(notices: Iterable[Notice]) -> list[Notice]:
                 rows=tuple(sorted(first.rows + notice.rows)),
                 registered_on=max(first.registered_on, notice.registered_on),
             )
-    return list(merged.values())
+    return [*merged.values(), *undated]
 
 
 def _newest_first(notice: Notice) -> tuple[int, str, tuple[int, ...]]:
