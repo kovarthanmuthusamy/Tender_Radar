@@ -1,0 +1,38 @@
+# What the radar looks for. Edit this file to change the screening terms.
+#
+# Product scope (MING reply, item 2): medium- and low-voltage switchgear,
+# distribution boards and power monitoring systems.
+# The Korean terms are this project's choice, not MING's. See docs/sources.md, KR-5.
+#
+# A term matches when it appears anywhere in a notice title. Letter case is ignored.
+# A match only puts a notice forward for screening. It does not mean the notice fits.
+
+[title_terms]
+# Terms that name in-scope equipment. At least one is required.
+core = [
+    "배전반",
+    "분전반",
+    "개폐장치",
+    "스위치기어",
+    "큐비클",
+    "저압반",
+    "고압반",
+    "전력감시",
+    "전력 감시",
+    "전력모니터링",
+    "전력 모니터링",
+    "전력관리시스템",
+]
+# Wider terms that also catch items outside the scope. Ranked after core matches.
+broader = [
+    "수배전",
+    "수전설비",
+    "배전설비",
+    "개폐기",
+    "차단기",
+    "전동기제어반",
+    "MCC",
+    "에너지관리시스템",
+    "BEMS",
+    "전력량계",
+]

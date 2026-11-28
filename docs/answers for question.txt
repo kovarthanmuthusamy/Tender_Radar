@@ -1,0 +1,9 @@
+1. Markets: any East Asian market is fine. Pick one or two you can cover well rather than six thinly. Name them and say why at delivery.
+2. Product scope: medium- and low-voltage switchgear, distribution boards, and power monitoring systems. Out of scope: cables, transformers, generation equipment, consumer goods and civil-only works. Keep it in a config file, as you suggest.
+3. Rule-outs: your approach is right. The agent says no-go on its own only if bidding has closed or nothing in scope is being bought; everything else is flagged for the account manager. One addition: when the equipment would be supplied through a contractor rather than bid directly, flag it as a separate type.
+4. Samples: we won't share client tenders. A tender the team would pass on looks like a civil works or building tender where electrical is a minor line item, or a maintenance-only contract. Pick your own fit and non-fit examples and mark them as your judgment.
+5. Sources: your choice. Many of the tenders that matter sit behind supplier logins, so stay with what is public and name what you could not reach.
+6. Rerun: this one matters. We rerun it ourselves, without you, so please do not host it. Give us something that runs with Docker and internet access. A model API key is fine; tell us which provider and roughly what one run costs.
+7. No web application needed. A runnable backend with a readable report is enough; put the time into the agent, not the screens.
+8. Yes to your approach: new notices first, then carried-over open ones, each labelled, selected by a fixed rule, with the real count if there are fewer than 20.
+9. Yes: original-language quote, source link and a labelled machine translation is exactly what we want, and the code check on quotes is a good idea
