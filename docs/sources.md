@@ -1,6 +1,6 @@
 # Source access check
 
-Checked: 2026-11-27. Markets: Japan, South Korea and Taiwan, then Hong Kong, Mongolia and mainland China. ALIO (South Korea) was checked on 2026-11-28 UTC.
+Checked: 2026-11-27. Markets: Japan, South Korea and Taiwan, then Hong Kong, Mongolia and mainland China. ALIO (South Korea) was checked on 2026-11-28 UTC, and three official listing pages (KR-5, KR-7 and JP-5) were read later that day.
 
 ## Rule applied
 
@@ -10,18 +10,12 @@ A source is excluded if its terms on automated access are missing or unclear, or
 
 **Decisions by the project lead on 2026-11-28, for ALIO (KR-5) only:**
 
-1. The bid page's CSV button counts as an official download under the interpretation above.
-2. The agent may also use `findBidList.json` and `findBidDtl.json`, two requests the website itself makes, for selected tenders. No documentation for them was seen. **This goes beyond the interpretation above and relaxes the strict rule:** the ALIO policy and guide that were read do not mention automated access. The approval was conditional on the usage guide having no rule against this use. The guide was then read, and none was found.
+1. The bid page's CSV button counts as an official download under the interpretation above. A government listing read later supports this (see KR-5, official listing).
+2. **Withdrawn later the same day.** An earlier decision allowed `findBidList.json` and `findBidDtl.json`, two requests the website itself makes, for selected tenders. No documentation for them was seen, so this relaxed the strict rule. The project lead then asked for a clean method and chose the listed CSV only. **The agent uses neither request.** The one-record check under KR-5 stays here as a record of what was done.
 
-Limits approved with decision 2:
+These decisions lift no other exclusion. `robots.txt` and the AI opt-out file are to be checked on every run.
 
-- The CSV is used to find tenders. Only selected tenders are looked up: about 40 lookup and detail requests for 20 tenders, sent one at a time with pauses.
-- `robots.txt` and the AI opt-out file are checked on every run. If either check fails or access is blocked, requests stop.
-- Attachments are not opened.
-- If only these two requests stop working, results are still produced from the CSV, with links and details marked unavailable. Such results do not fully meet the source link requirement.
-- This choice is disclosed in the README and the walkthrough.
-
-These decisions lift no other exclusion.
+**Sources chosen by the project lead on 2026-11-28:** South Korea (KR-5, listed CSV only) and Hong Kong (HK-1). Using two differently shaped sources is meant to test that more countries can be added.
 
 Translations below are **machine translations**. The original-language text is the evidence.
 
@@ -33,8 +27,9 @@ Translations below are **machine translations**. The original-language text is t
 | KR-2 | South Korea | KONEPS website (`g2b.go.kr`) | Excluded: not served to our client |
 | KR-3 | South Korea | KEPCO e-procurement (`srm.kepco.net`) | Not reached: maintenance |
 | KR-4 | South Korea | KEPCO data site (`bigdata.kepco.co.kr`) | Not reached: timeout |
-| KR-5 | South Korea | ALIO public institution bid notices (`alio.go.kr`) | **Approved with limits and an exception to the strict rule. 22 open titles matched core equipment terms** |
+| KR-5 | South Korea | ALIO public institution bid notices (`alio.go.kr`) | **Chosen: listed CSV only. 22 open titles matched core equipment terms** |
 | KR-6 | South Korea | ALIO open data host (`opendata.alio.go.kr`) | Not reached: no rules file found |
+| KR-7 | South Korea | National bid notice standard data (`data.go.kr`) | Official API, unrestricted use. Needs a use application. **For review** |
 | JP-1 | Japan | Public demand portal (`kkj.go.jp`) | Excluded: `robots.txt` blocks all |
 | JP-2 | Japan | Procurement portal (`p-portal.go.jp`) | Excluded for now: automation unclear. **For review** |
 | JP-3 | Japan | JETRO (`jetro.go.jp`) | Excluded: reuse needs permission |
@@ -42,7 +37,8 @@ Translations below are **machine translations**. The original-language text is t
 | TW-2 | Taiwan | Taipower (`taipower.com.tw`) | Not reached: request blocked |
 | TW-3 | Taiwan | Open data catalogue and agency feeds (`data.gov.tw`) | No suitable general feed found. Two sampled feeds pass, with 10 open notices |
 | JP-4 | Japan | e-Gov open data catalogue (`data.e-gov.go.jp`) | API open to anyone. No current tender feed identified |
-| HK-1 | Hong Kong | Government Logistics Department tender feed (`data.gov.hk`) | **Passes. 47 open tenders. None matched the equipment keywords** |
+| JP-5 | Japan | Digital Agency procurement information API (e-Gov API catalogue) | Listed officially. API host not checked. **For review** |
+| HK-1 | Hong Kong | Government Logistics Department tender feed (`data.gov.hk`) | **Chosen. Passes. 47 open tenders. None matched the equipment keywords** |
 | HK-2 | Hong Kong | Architectural Services Department tender notices | Passes. Works notices, invalid JSON, 4 dated today or later |
 | HK-3 | Hong Kong | Digital Policy Office open tenders | Passes. 2 notices, both also in HK-1 by title |
 | HK-4 | Hong Kong | Monetary Authority tender invitations | Passes. No closing date in the feed |
@@ -53,14 +49,16 @@ Translations below are **machine translations**. The original-language text is t
 | CN-2 | Mainland China | Tendering public service platform (`cebpubservice.com`) | Excluded: automated agent blocked |
 | CN-3 | Mainland China | National public resources platform (`ggzy.gov.cn`) | Excluded: no terms on automation found |
 
-**Current position:** KR-5 listed 22 notices with core equipment terms in their titles, among 3,110 unique notices ending after 29 November. A title match is not a confirmed fit. HK-1 can supply 20 open tenders, but none matched its equipment keywords on 27 November. Volume and keyword fit were checked only for KR-5, HK-1 and the Taiwan agency feeds. For KR-5, the content field was empty in the one detail record read, and no attachment was opened. Language coverage has not been assessed. The Taipower site and KEPCO's own sites are utility sources. Their terms were not read.
+**Current position:** the chosen sources are KR-5 and HK-1. KR-5 listed 22 notices with core equipment terms in their titles, among 3,109 unique notices ending after 29 November, as the program counts them (see KR-5). A title match is not a confirmed fit. Its CSV has no link to an individual notice, no specification and no closing time. HK-1 supplied 47 open tenders on 27 November, and none matched its equipment keywords. Volume and keyword fit were checked only for KR-5, HK-1 and the Taiwan agency feeds. Language coverage has not been assessed. The Taipower site and KEPCO's own sites are utility sources. Their terms were not read.
 
 ## Review list
 
 | ID | Open question |
 |---|---|
 | KR-1 | The project has no portal login. It is not known whether the team rerunning the agent has one. |
-| KR-5 | The attachments listed in the one detail record read are on `srm.kepco.net`. That host's rules and terms have not been read. |
+| KR-5 | The CSV has no link to individual notices. Whether a search address on ALIO's own page can serve as one is untested. |
+| KR-7 | The project has no portal account. The output fields, including any notice link, were not seen. |
+| JP-5 | The API's host, terms, access requirements and fields have not been checked. |
 | JP-2 | Content reuse is allowed with conditions, but automated access is unclear. |
 | JP-1 | The government API catalogue offers the API for automated retrieval, while the API's own host disallows all crawlers. |
 | MN-1 | AI training crawlers are blocked, which the rule excludes. |
@@ -149,11 +147,35 @@ Usage guide:
 - The one limit seen is in the fourth image, on combined statistics searches: `기관 수와의 곱이 1,800이 넘지 않아야` (machine translation: the product with the number of institutions must not exceed 1,800). This text was read from the image. It concerns the statistics screen.
 - The privacy policy page was not read.
 
+#### Official listing on the national open data portal
+
+Page: <https://www.data.go.kr/data/3034231/fileData.do>, read 2026-11-28.
+
+| Field | Original text | Machine translation |
+|---|---|---|
+| Name | `재정경제부_공공기관 입찰정보_20250825` | Ministry of Finance and Economy: public institution bid information |
+| Delivery | `기관자체에서 다운로드(제공데이터URL기재)` | Download from the organisation itself (data address given) |
+| Address | `http://www.alio.go.kr/occasional/bidList.do` | |
+| Update cycle | `수시 (자동 갱신)` | As needed (automatic update) |
+| Cost | `무료` | Free |
+| Scope of use | `이용허락범위 제한 없음` | No restriction on scope of permitted use |
+
+> 제공되는 데이터는 오늘을 기준으로 최근 한 달간의 입찰 현황을 담고 있어 최신성을 유지하고 있으며, 정기적으로 갱신됩니다.
+
+Machine translation: The data covers bids from the most recent month as of today, so it stays current, and it is updated regularly.
+
+- The description names the same four items as the CSV's columns: `입찰의 제목, 주관 기관명, 입찰 종료일, 등록일` (bid title, organising institution, bid end date, registration date).
+- It gives a web page, not a file address or an API. It does not describe the request the CSV button sends, and does not mention automation.
+- It gives the file extension as `HWP` and the total number of rows as 1. Neither matches the downloaded CSV. The reason is not known.
+- It was registered on 2020-04-14 and last changed on 2025-08-25. It gives the address with `http`; the project used `https`.
+- **Project judgment:** this listing supports treating the CSV button as the official download.
+
 #### CSV download
 
 - The bid page has a `CSV 다운로드` (CSV download) button and the note `*제공되는 CSV 데이터는 오늘기준 한달치 데이터입니다.` (Machine translation: The CSV data provided covers one month as of today.)
 - The button sends `POST /occasional/downExcelBidList.json`. The project sent the same search settings as JSON, `{"type": "title", "word": "", "pageNo": 1, "area": ""}`, with its generic client name, no cookies and redirects not followed. No login, key or token field was seen. Three of the page's scripts were read to reproduce the button.
 - Fetched once at 17:40:31 UTC: `text/csv;charset=MS949`, 1,013,496 bytes. The file name in the response header decodes to `입찰공고목록_2026-11-29.csv`.
+- The response's `Date` header was 17:39:55 UTC and the download was complete at 17:40:31, about 37 seconds later. The program therefore waits up to 90 seconds for this request, against 30 for others.
 - Columns: `제목` (title), `기관명` (institution), `입찰종료일` (bid end date) and `등록일` (registration date). There is no column for a link, notice ID, description, specification, closing time or status.
 - The file decodes as cp949 without errors. It contains 20 `?` characters; their cause is not established.
 
@@ -167,6 +189,22 @@ Usage guide:
 | End date after 29 November | 3,291 rows; 3,110 unique by title, institution and end date |
 | Institutions among those | 236 |
 | Rows among those from `한국전력공사` (KEPCO) | 488 |
+
+#### How the program reads the file
+
+The program requests only the CSV download, after the `robots.txt` and `tdmrep.json` checks. It sends no cookies and does not follow a redirect of this request.
+
+- Spaces at the ends of each value are removed. Everything else, including quote marks, is copied as written. A blank end date arrives as a single space and is recorded as not given.
+- Run on the saved copy as of its download time, the program read 11,044 rows with none invalid. It counted 3,109 unique open notices and selected all 64 with a term match: 22 with a core term and 42 with only a broader term. One more core match had no end date and was listed for a manual check. On 28 November the project lead removed the earlier limit of 20. The first 20 tenders in the order are the ones that limit had selected.
+- The first count of 3,110, in the table above, kept spaces at the ends of titles. One open pair, and two closed pairs, differ only by a trailing space in the title and are now merged. All row positions are kept.
+
+#### How a tender is traced
+
+- Each run saves the exact file as `kr-alio/bid-list.csv` in its run folder. `kr-alio/fetch.json` records what was posted, the time, the SHA-256 and the access checks. `selection.json` repeats the SHA-256.
+- A position of N is the Nth row below the header: line N + 1 of the saved file, read as cp949. Rejected rows are counted.
+- `feed_link` is the download address followed by `#record-N`. It is this project's own label and is not expected to open that row.
+- The notice link is ALIO's list page, not a page for one notice.
+- The file covers a rolling month, so a later download differs. The saved copy is the proof.
 
 #### Keyword matches
 
@@ -204,7 +242,15 @@ The last column is **a project judgment from titles only**. It was not checked a
 | 2026-12-16 | 한국전력공사 | `[G012606563]전등분전반_L-B_변전소 제어용_옥내_노출형 등 11면 (논공SS)` | Direct purchase |
 | 2026-12-29 | 한국전력공사 | `[G012606470]디지털 소내배전반_AC PL-AC Main 등 9면 (나주SS)` | Unclear |
 
+#### Links to individual notices
+
+- The CSV has no link column.
+- In the saved detail page, ALIO's own "return to list" function builds addresses of the form `bidList.do?type=title&word=...` to repeat a search. A report could build the same kind of address for a title that has a reference number, without the agent sending a request.
+- **Untested.** It has not been confirmed that opening such an address shows the search result. It would be a search link built by this project, not a link to one notice. No method has been worked out for titles without a reference number.
+
 #### One detail record
+
+This check was made while the two requests were approved. That approval is withdrawn, and the agent uses neither request.
 
 One notice was looked up on 28 November.
 
@@ -274,6 +320,24 @@ ALIO's pages link to <https://opendata.alio.go.kr>.
 
 The third redirect was not followed: by its address it leads to the site's main page. No rules file was found, so the opt-out file, terms and any API were not requested.
 
+### KR-7: National bid notice standard data
+
+Page: <https://www.data.go.kr/data/15023678/standard.do>, `전국입찰공고표준데이터`, read 2026-11-28. Provider: Public Procurement Service (`조달청`).
+
+| Fact | Original text | Machine translation |
+|---|---|---|
+| Coverage | `국가(공공)기관, 지방자치단체에서 발주하는 입찰공고에 대한 정보` | Bid notices issued by national (public) bodies and local governments |
+| API | `조달청_나라장터 공공데이터개방표준서비스` (REST, JSON+XML) | Public Procurement Service open data standard service |
+| Cost and use | `무료`, `이용허락범위 제한 없음` | Free, no restriction on scope of permitted use |
+| Approval | `자동승인` | Automatic approval |
+| Development quota | `개발계정 : 10,000` | Development account: 10,000 |
+| Query window, changed 26.11.10 | `(기존) 1개월 (변경) 7일` | Before: 1 month / now: 7 days |
+
+- Access is through a use application (`활용신청`). No data download that works without an account was seen on the page. The download button seen is for a reference document, which was not requested.
+- Output fields were not seen, so links to notices are unconfirmed.
+- Sign-up by a foreigner is still unconfirmed (see KR-1).
+- No sign-up was made and the API was not called.
+
 ## Japan
 
 ### JP-1: Public demand portal
@@ -335,6 +399,29 @@ The official metadata API guide, <https://data.e-gov.go.jp/data/api_guide>, says
 - The results held 1,581 unique datasets. Most resources were HTML or PDF.
 - A title filter for tender notices, excluding awards, contracts and results, matched 12 datasets with machine-readable files. Their titles point to older records, plans or meeting material. No current open-tender feed was identified.
 - Only metadata was checked. No linked file or ministry page was requested. The search was not exhaustive.
+
+### JP-5: Digital Agency procurement information API
+
+Catalogue entry: <https://api-catalog.e-gov.go.jp/info/ja/apicatalog/view/42>, read 2026-11-28.
+
+- Name: `調達情報等公開機能` (machine translation: procurement information publication function). Provider: `デジタル庁` (Digital Agency). Format: REST, CSV.
+- Description: `統一資格者情報（CSV、XML）、及び調達情報（CSV）を提供するAPI` (machine translation: an API providing unified qualification holder information in CSV and XML, and procurement information in CSV).
+- The API address given is <https://www.chotatujoho.geps.go.jp/va/com/information_m.html#20150326-2>. It is on a different host and was not requested. The end of the address looks like a 2015 date, so it may be old; this is a project reading.
+- The entry shows no terms, access requirements or data fields.
+
+### Requests for the three official pages
+
+All requests made to read the pages for KR-5 (official listing), KR-7 and JP-5, in time order (UTC, 28 November). `robots.txt` on `api-catalog.e-gov.go.jp` returned HTTP 404; on `www.data.go.kr` it has rules for `Googlebot` only. Both opt-out files returned HTTP 404. The project's header check recognised no opt-out signal on the three pages. A local copy of the responses is kept in the Git-ignored `runs/official-check-20261128/`.
+
+| Time | Request | Status | SHA-256 of body |
+|---|---|---|---|
+| 19:20:58 | GET `api-catalog.e-gov.go.jp/robots.txt` | 404 | `80c3fe2ae1062abf56456f52518bd670f9ec3917b7f85e152b347ac6b6faf880` |
+| 19:20:59 | GET `www.data.go.kr/robots.txt` | 200 | `03f90cb10e1469c23d5a4e8fe367aa3d46d6b9b842c32c2231bbc064f3fff4e8` |
+| 19:21:05 | GET `api-catalog.e-gov.go.jp/.well-known/tdmrep.json` | 404 | `80c3fe2ae1062abf56456f52518bd670f9ec3917b7f85e152b347ac6b6faf880` |
+| 19:21:07 | GET `www.data.go.kr/.well-known/tdmrep.json` | 404 | `39a87726ce2483da509196dd8699b17ab8f78aead7d81b684524984b609c8b1c` |
+| 19:21:16 | GET `api-catalog.e-gov.go.jp/info/ja/apicatalog/view/42` | 200 | `6478f5e8639bb458979979de3301751e4c873e2e6544dc3c7bfb6ce12c5e49a0` |
+| 19:21:19 | GET `www.data.go.kr/data/3034231/fileData.do` | 200 | `6cc1bba83a192ab07bd19ce20a813698f6f51183559c7e214acff252754cf00b` |
+| 19:21:37 | GET `www.data.go.kr/data/15023678/standard.do` | 200 | `632b53ab91f06d73446ea38aed176fa582ec2d087fdc181fdef89fa1104c9b33` |
 
 ## Taiwan
 
@@ -420,7 +507,7 @@ Fields in the published definition (read from the PDF): tender reference, issue 
 - `feed_link` is the data file address followed by `#record-N`. N is the record's position in the fetched file, counted from 1 and including rejected records.
 - `#record-N` is this project's own label. It is not an address from the publisher, and it should not be expected to open that record.
 - The online address gives the whole file as published at the time of the visit, not necessarily the copy used in a run. Position N there may be a different tender.
-- The proof is the `feed.xml` saved with the run. Its SHA-256 is recorded in `fetch.json` and `selection.json`.
+- The proof is `hk-gld/feed.xml` in the run folder. Its SHA-256 is recorded in `hk-gld/fetch.json` and `selection.json`.
 
 #### Feed result
 

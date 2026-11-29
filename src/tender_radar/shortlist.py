@@ -1,22 +1,26 @@
-"""Choose which notices to screen, by a fixed rule that needs no history from earlier runs.
+"""Choose which notices to screen, by one fixed rule for every source.
 
-1. A notice is open if its end date is after the run date in Korea.
-2. Notices ending on the run date, or with no end date, are never counted as open,
-   because no closing time is given. Those with a title match are listed for a manual check.
-3. Only open notices with a title match are selected: new before carried over, core
-   before broader within each, then latest registration first.
-4. Nothing open is dropped silently: whatever is not selected stays listed.
+The rule needs no history from earlier runs. Dates are judged in each source's time zone.
+
+1. Cancelled and suspended notices are left out and counted.
+2. With a closing time, a notice is open if that moment is after the run. With only a
+   date, it is open if the date is after the run date.
+3. A notice closing on the run date with no time, or with no closing date, is never
+   counted as open. Those with a term match are listed for a manual check.
+4. Every open notice with a term match is selected, with no limit on the number. All
+   sources are ordered together: new before carried over, core before broader within
+   each, then latest posted first.
+5. Nothing open is dropped silently: whatever is not selected stays listed.
 """
 
-from collections.abc import Iterable
+import datetime as dt
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, replace
-from datetime import date, datetime, timedelta
 from enum import StrEnum
 
-from tender_radar.notices import KST, Notice
-from tender_radar.title_terms import Tier, TitleMatch, TitleTerms
+from tender_radar.notice import Notice, SourceDate, Status
+from tender_radar.search_terms import SearchTerms, TermMatch, Tier
 
-DEFAULT_LIMIT = 20
 SATURDAY = 5
 
 
@@ -28,22 +32,30 @@ class Label(StrEnum):
 class Hold(StrEnum):
     """Why a matching notice needs a person to check it. Listed in this order."""
 
-    ENDS_TODAY = "ends on the run date; no closing time given"
-    NO_END_DATE = "no end date given"
+    ENDS_TODAY = "closes on the run date; no closing time given"
+    NO_CLOSING_DATE = "no closing date given"
+
+
+@dataclass(frozen=True)
+class Window:
+    """The dates the rule uses for one source, in its time zone."""
+
+    run_day: dt.date
+    new_since: dt.date
 
 
 @dataclass(frozen=True)
 class Candidate:
-    """An open notice with a title match."""
+    """An open notice with a term match."""
 
     label: Label
     notice: Notice
-    match: TitleMatch
+    match: TermMatch
 
 
 @dataclass(frozen=True)
 class Unmatched:
-    """An open notice whose title has none of the terms. It may still contain equipment."""
+    """An open notice with none of the terms. It may still contain equipment."""
 
     label: Label
     notice: Notice
@@ -53,132 +65,179 @@ class Unmatched:
 class ManualCheck:
     reason: Hold
     notice: Notice
-    match: TitleMatch
+    match: TermMatch
 
 
 @dataclass(frozen=True)
 class Shortlist:
-    """All counts and lists are of notices after repeated rows are merged."""
+    """All counts and lists are of notices after repeated records are merged."""
 
-    run_at: datetime
-    run_day: date
-    new_since: date
+    run_at: dt.datetime
+    windows: Mapping[str, Window]
     selected: tuple[Candidate, ...]
-    over_limit: tuple[Candidate, ...]
     unmatched_open: tuple[Unmatched, ...]
     manual_check: tuple[ManualCheck, ...]
     unmatched_ends_today: int
-    unmatched_no_end_date: int
+    unmatched_no_closing_date: int
     closed: int
-    repeated_rows: int
-    """How many rows were merged into another one."""
+    cancelled: int
+    suspended: int
+    merged: int
+    """How many records were merged into another one."""
 
 
-def new_since(run_day: date) -> date:
+def new_since(run_day: dt.date) -> dt.date:
     """The previous weekday. Holidays are ignored."""
-    day = run_day - timedelta(days=1)
+    day = run_day - dt.timedelta(days=1)
     while day.weekday() >= SATURDAY:
-        day -= timedelta(days=1)
+        day -= dt.timedelta(days=1)
     return day
 
 
-def merge_repeats(notices: Iterable[Notice]) -> list[Notice]:
-    """Merge notices with exactly the same title, buyer and end date.
+def _moment(posted: SourceDate) -> tuple[dt.date, dt.time]:
+    return posted.day, posted.time or dt.time.min
 
-    All row numbers are kept, with the latest registration date. Titles that differ
-    in any character, spacing included, stay separate. Notices without an end date are
-    never merged: title and buyer alone are too little to call two rows the same notice.
+
+def _latest(first: SourceDate | None, second: SourceDate | None) -> SourceDate | None:
+    known = [posted for posted in (first, second) if posted is not None]
+    return max(known, key=_moment, default=None)
+
+
+def merge_repeats(notices: Iterable[Notice]) -> list[Notice]:
+    """Merge records of one source that agree on everything that affects screening.
+
+    Title, buyer, description, reference, status, closing date and closing time must all
+    be identical, spacing included. All positions are kept, with the latest posted date.
+    Notices without a closing date are never merged: too little shows they are the same.
     """
-    merged: dict[tuple[str, str, date], Notice] = {}
+    merged: dict[object, Notice] = {}
     undated: list[Notice] = []
-    for notice in sorted(notices, key=lambda item: item.rows):
-        if notice.ends_on is None:
+    for notice in sorted(notices, key=lambda item: (item.source_id, item.positions)):
+        if notice.closes is None:
             undated.append(notice)
             continue
-        key = (notice.title, notice.buyer, notice.ends_on)
+        key = (
+            notice.source_id,
+            notice.title,
+            notice.buyer,
+            notice.description,
+            notice.reference,
+            notice.status,
+            notice.closes.day,
+            notice.closes.time,
+        )
         first = merged.get(key)
         if first is None:
             merged[key] = notice
         else:
             merged[key] = replace(
                 first,
-                rows=tuple(sorted(first.rows + notice.rows)),
-                registered_on=max(first.registered_on, notice.registered_on),
+                positions=tuple(sorted(first.positions + notice.positions)),
+                posted=_latest(first.posted, notice.posted),
             )
     return [*merged.values(), *undated]
 
 
-def _newest_first(notice: Notice) -> tuple[int, str, tuple[int, ...]]:
-    # Title and row numbers break ties, so the same input always gives the same order.
-    return (-notice.registered_on.toordinal(), notice.title, notice.rows)
+def _latest_first(notice: Notice) -> tuple[int, int, int, str, str, tuple[int, ...]]:
+    """A missing posted date sorts first, so it is never ranked down for being unknown."""
+    if notice.posted is None:
+        known, day, seconds = 0, 0, 0
+    else:
+        date, time = _moment(notice.posted)
+        known, day = 1, -date.toordinal()
+        seconds = -(time.hour * 3600 + time.minute * 60 + time.second)
+    # Title, source and position break ties, so the same input gives the same order.
+    return known, day, seconds, notice.title[0].value, notice.source_id, notice.positions
 
 
 def shortlist(
     notices: Iterable[Notice],
-    terms: TitleTerms,
-    run_at: datetime,
-    limit: int = DEFAULT_LIMIT,
+    terms: SearchTerms,
+    zones: Mapping[str, dt.tzinfo],
+    run_at: dt.datetime,
 ) -> Shortlist:
+    """`zones` gives the time zone for each source ID."""
     if run_at.tzinfo is None:
         raise ValueError("run_at must include a timezone")
-    if limit < 1:
-        raise ValueError("limit must be at least 1")
-    run_day = run_at.astimezone(KST).date()
-    cutoff = new_since(run_day)
+    windows = {}
+    for source_id, zone in zones.items():
+        run_day = run_at.astimezone(zone).date()
+        windows[source_id] = Window(run_day, new_since(run_day))
 
     received = list(notices)
+    unknown = sorted({notice.source_id for notice in received} - set(zones))
+    if unknown:
+        raise ValueError(f"no time zone for source: {', '.join(unknown)}")
     unique = merge_repeats(received)
     matches: list[Candidate] = []
     unmatched: list[Unmatched] = []
     manual: list[ManualCheck] = []
-    ends_today = no_end_date = closed = 0
+    ends_today = no_closing_date = closed = cancelled = suspended = 0
     for notice in unique:
-        match = terms.match(notice.title)
-        if notice.ends_on is None:
-            if match:
-                manual.append(ManualCheck(Hold.NO_END_DATE, notice, match))
-            else:
-                no_end_date += 1
-        elif notice.ends_on < run_day:
+        if notice.status is Status.CANCELLED:
+            cancelled += 1
+            continue
+        if notice.status is Status.SUSPENDED:
+            suspended += 1
+            continue
+        window = windows[notice.source_id]
+        closes = notice.closes
+        hold: Hold | None = None
+        if closes is None:
+            hold = Hold.NO_CLOSING_DATE
+        elif closes.time is not None:
+            zone = zones[notice.source_id]
+            if dt.datetime.combine(closes.day, closes.time, tzinfo=zone) <= run_at:
+                closed += 1
+                continue
+        elif closes.day < window.run_day:
             closed += 1
-        elif notice.ends_on == run_day:
+            continue
+        elif closes.day == window.run_day:
+            hold = Hold.ENDS_TODAY
+
+        match = terms.match((*notice.title, *notice.description))
+        if hold is not None:
             if match:
-                manual.append(ManualCheck(Hold.ENDS_TODAY, notice, match))
-            else:
+                manual.append(ManualCheck(hold, notice, match))
+            elif hold is Hold.ENDS_TODAY:
                 ends_today += 1
-        else:
-            label = Label.NEW if notice.registered_on >= cutoff else Label.CARRIED_OVER
-            if match:
-                matches.append(Candidate(label, notice, match))
             else:
-                unmatched.append(Unmatched(label, notice))
+                no_closing_date += 1
+            continue
+        is_new = notice.posted is None or notice.posted.day >= window.new_since
+        label = Label.NEW if is_new else Label.CARRIED_OVER
+        if match:
+            matches.append(Candidate(label, notice, match))
+        else:
+            unmatched.append(Unmatched(label, notice))
 
     matches.sort(
         key=lambda item: (
             item.label is not Label.NEW,
             item.match.tier is not Tier.CORE,
-            _newest_first(item.notice),
+            _latest_first(item.notice),
         )
     )
-    unmatched.sort(key=lambda item: (item.label is not Label.NEW, _newest_first(item.notice)))
+    unmatched.sort(key=lambda item: (item.label is not Label.NEW, _latest_first(item.notice)))
     holds = list(Hold)
     manual.sort(
         key=lambda item: (
             holds.index(item.reason),
             item.match.tier is not Tier.CORE,
-            _newest_first(item.notice),
+            _latest_first(item.notice),
         )
     )
     return Shortlist(
         run_at=run_at,
-        run_day=run_day,
-        new_since=cutoff,
-        selected=tuple(matches[:limit]),
-        over_limit=tuple(matches[limit:]),
+        windows=windows,
+        selected=tuple(matches),
         unmatched_open=tuple(unmatched),
         manual_check=tuple(manual),
         unmatched_ends_today=ends_today,
-        unmatched_no_end_date=no_end_date,
+        unmatched_no_closing_date=no_closing_date,
         closed=closed,
-        repeated_rows=len(received) - len(unique),
+        cancelled=cancelled,
+        suspended=suspended,
+        merged=len(received) - len(unique),
     )

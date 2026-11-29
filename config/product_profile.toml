@@ -2,13 +2,16 @@
 #
 # Product scope (MING reply, item 2): medium- and low-voltage switchgear,
 # distribution boards and power monitoring systems.
-# The Korean terms are this project's choice, not MING's. See docs/sources.md, KR-5.
+# The terms below are this project's choice, not MING's.
 #
-# A term matches when it appears anywhere in a notice title. Letter case is ignored.
+# There is one table for each language. A term matches when it appears anywhere in a
+# notice's title or description in that language. Letter case is ignored.
 # A match only puts a notice forward for screening. It does not mean the notice fits.
+#   core:    terms that name in-scope equipment. At least one is required.
+#   broader: wider terms that also catch items outside the scope. Ranked after core.
 
-[title_terms]
-# Terms that name in-scope equipment. At least one is required.
+# Korean: see docs/sources.md, KR-5.
+[search_terms.ko]
 core = [
     "배전반",
     "분전반",
@@ -23,7 +26,6 @@ core = [
     "전력 모니터링",
     "전력관리시스템",
 ]
-# Wider terms that also catch items outside the scope. Ranked after core matches.
 broader = [
     "수배전",
     "수전설비",
@@ -36,3 +38,37 @@ broader = [
     "BEMS",
     "전력량계",
 ]
+
+# English and Traditional Chinese: the equipment keywords used for the Hong Kong check
+# on 2026-11-27 (docs/sources.md, HK-1). No broader list has been chosen for them.
+[search_terms.en]
+core = [
+    "switchgear",
+    "switch gear",
+    "switchboard",
+    "switch board",
+    "distribution board",
+    "panelboard",
+    "panel board",
+    "power monitoring",
+    "energy monitoring",
+    "power meter",
+    "circuit breaker",
+]
+broader = []
+
+[search_terms.zh-Hant]
+core = [
+    "配電板",
+    "配電箱",
+    "配電櫃",
+    "掣櫃",
+    "掣板",
+    "開關櫃",
+    "開關設備",
+    "斷路器",
+    "電力監控",
+    "能源監察",
+    "電力監察",
+]
+broader = []

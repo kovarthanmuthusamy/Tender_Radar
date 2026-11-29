@@ -1,4 +1,4 @@
-"""Fetch a feed only after its access checks pass."""
+"""Fetch a source's data only after its access checks pass."""
 
 import hashlib
 from collections.abc import Callable
@@ -8,7 +8,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 from tender_radar.access import check_headers, check_robots, check_tdmrep
 from tender_radar.errors import FetchError
-from tender_radar.transport import Transport, get, send
+from tender_radar.transport import Post, Transport, get, send
 
 
 @dataclass(frozen=True)
@@ -20,14 +20,17 @@ class Snapshot:
     body: bytes
     sha256: str
     access_checks: tuple[str, ...]
+    sent: Post | None = None
+    """What was posted to get these bytes. None means a plain GET."""
 
 
 def fetch_feed(
     url: str,
     transport: Transport = send,
     clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+    post: Post | None = None,
 ) -> Snapshot:
-    """Check robots.txt, then tdmrep.json, then fetch.
+    """Check robots.txt, then tdmrep.json, then fetch with a GET, or with `post` if given.
 
     Each response is judged before the next request is sent.
     """
@@ -44,7 +47,11 @@ def fetch_feed(
     def check_redirect(target: str) -> None:
         check_robots(robots, target)
 
-    response = get(url, transport, before_redirect=check_redirect)
+    if post is None:
+        response = get(url, transport, before_redirect=check_redirect)
+    else:
+        # Sent once. Any redirect fails the status check below instead of being followed.
+        response = transport(url, post)
     if response.status != 200:
         raise FetchError(f"{url}: HTTP {response.status}")
     header_note = check_headers(response.headers)
@@ -54,4 +61,5 @@ def fetch_feed(
         body=response.body,
         sha256=hashlib.sha256(response.body).hexdigest(),
         access_checks=(robots_note, tdmrep_note, header_note),
+        sent=post,
     )

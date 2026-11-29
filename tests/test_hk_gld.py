@@ -1,42 +1,69 @@
+import datetime as dt
 from dataclasses import asdict
-from datetime import datetime
 
 import pytest
 
-from synthetic import FAKE_EMAIL, FAKE_PHONE, feed, record
+from synthetic import FAKE_EMAIL, FAKE_PHONE, FakeSite, feed, record
 from tender_radar.errors import FeedError
-from tender_radar.hk_gld import FEED_URL, parse
-from tender_radar.records import HKT, Status
+from tender_radar.notice import LinkKind, Notice, SourceDate, SourceText, Status
+from tender_radar.sources.hk_gld import FEED_URL, HKT, HkGld, parse
 
 
-def test_copies_source_facts() -> None:
+def only(**overrides: str) -> Notice:
+    (notice,) = parse(feed([record(**overrides)])).notices
+    return notice
+
+
+def values(texts: tuple[SourceText, ...]) -> dict[str, str]:
+    return {text.field: text.value for text in texts}
+
+
+def test_copies_source_facts_with_their_field_names() -> None:
     source = record(SubjectEnglish="  Spacing  inside is kept  ")
-    (tender,) = parse(feed([source])).tenders
 
-    assert tender.source_id == "hk-gld"
-    assert tender.tender_no == "TEST/001"
-    assert tender.subject_en == "Spacing  inside is kept"
-    assert tender.subject_zh == source["SubjectChinese"]
-    assert tender.quantity_en == source["ETQtyDescriptionEnglish"]
-    assert tender.application_zh == source["ETApplicationChinese"]
-    assert tender.delivery_en == source["DeliveryScheduleEnglish"]
-    assert tender.status is Status.ISSUED
-    assert tender.publisher_link == source["Link"]
+    notice = only(SubjectEnglish=source["SubjectEnglish"])
 
-
-def test_buyer_is_the_requisitioning_department() -> None:
-    (tender,) = parse(feed([record()])).tenders
-
-    assert tender.buyer_en == "Synthetic Requisitioning Department"
-    assert tender.issuer_en == "Synthetic Issuing Department"
+    assert notice.source_id == "hk-gld"
+    assert notice.title == (
+        SourceText("SubjectEnglish", "en", "Spacing  inside is kept"),
+        SourceText("SubjectChinese", "zh-Hant", source["SubjectChinese"]),
+    )
+    assert notice.reference == SourceText("TenderNo", None, "TEST/001")
+    assert notice.status is Status.ISSUED
+    assert (notice.link.url, notice.link.kind) == (source["Link"], LinkKind.NOTICE)
 
 
-def test_times_are_hong_kong_times() -> None:
+def test_quantity_and_application_are_the_searchable_description() -> None:
+    assert values(only().description) == {
+        name: record()[name]
+        for name in (
+            "ETQtyDescriptionEnglish",
+            "ETQtyDescriptionChinese",
+            "ETApplicationEnglish",
+            "ETApplicationChinese",
+        )
+    }
+
+
+def test_buyer_is_the_requisitioning_department_and_the_issuer_is_a_detail() -> None:
+    notice = only()
+
+    assert notice.buyer[0].value == "Synthetic Requisitioning Department"
+    assert values(notice.details)["IssuingDepartmentNameEnglish"] == "Synthetic Issuing Department"
+    assert values(notice.details)["DeliveryScheduleEnglish"] == record()["DeliveryScheduleEnglish"]
+
+
+def test_dates_keep_the_source_text_and_are_hong_kong_local() -> None:
     result = parse(feed([record()]))
+    (notice,) = result.notices
 
-    assert result.tenders[0].issued_at == datetime(2000, 1, 7, 9, tzinfo=HKT)
-    assert result.tenders[0].closes_at == datetime(2999, 1, 1, 12, tzinfo=HKT)
-    assert result.generated_at == datetime(2000, 1, 7, 13, tzinfo=HKT)
+    assert notice.posted == SourceDate(
+        "IssueDateTime", "2000-01-07 09:00:00", dt.date(2000, 1, 7), dt.time(9)
+    )
+    assert notice.closes == SourceDate(
+        "ClosingDateTime", "2999-01-01 12:00:00", dt.date(2999, 1, 1), dt.time(12)
+    )
+    assert result.generated_at == dt.datetime(2000, 1, 7, 13, tzinfo=HKT)
 
 
 def test_position_is_the_place_in_the_feed_counting_rejected_records() -> None:
@@ -48,33 +75,24 @@ def test_position_is_the_place_in_the_feed_counting_rejected_records() -> None:
 
     result = parse(feed(source))
 
-    assert [(t.position, t.tender_no) for t in result.tenders] == [
-        (1, "TEST/001"),
-        (3, "TEST/003"),
-    ]
-    assert [t.feed_link for t in result.tenders] == [
-        f"{FEED_URL}#record-1",
-        f"{FEED_URL}#record-3",
-    ]
-    assert result.errors[0].position == 2
+    assert [
+        (item.positions, item.reference.value) for item in result.notices if item.reference
+    ] == [((1,), "TEST/001"), ((3,), "TEST/003")]
+    assert (result.errors[0].position, result.errors[0].reference) == (2, "TEST/002")
 
 
 def test_contact_details_are_not_recorded() -> None:
-    (tender,) = parse(feed([record()])).tenders
-    values = " ".join(str(value) for value in asdict(tender).values())
+    recorded = str(asdict(only()))
 
-    assert FAKE_EMAIL not in values
-    assert FAKE_PHONE not in values
+    assert FAKE_EMAIL not in recorded
+    assert FAKE_PHONE not in recorded
 
 
 def test_one_language_is_enough() -> None:
-    source = record(SubjectEnglish="", ReqDepartmentNameEnglish="")
+    notice = only(SubjectEnglish="", ReqDepartmentNameEnglish="")
 
-    (tender,) = parse(feed([source])).tenders
-
-    assert (tender.subject_en, tender.buyer_en) == ("", "")
-    assert tender.subject_zh
-    assert tender.buyer_zh
+    assert [text.language for text in notice.title] == ["zh-Hant"]
+    assert [text.language for text in notice.buyer] == ["zh-Hant"]
 
 
 @pytest.mark.parametrize(
@@ -96,7 +114,7 @@ def test_one_language_is_enough() -> None:
 def test_invalid_records_are_reported_not_dropped(overrides: dict[str, str], reason: str) -> None:
     result = parse(feed([record(), record(**overrides)]))
 
-    assert len(result.tenders) == 1
+    assert len(result.notices) == 1
     (error,) = result.errors
     assert error.position == 2
     assert reason in error.reason
@@ -118,25 +136,33 @@ def test_untrustworthy_feed_fails_loudly(body: bytes, reason: str) -> None:
         parse(body)
 
 
-@pytest.mark.parametrize(
-    ("value", "expected"), [("Y", True), ("N", False), ("", None), ("yes", None)]
-)
-def test_change_flags_are_never_guessed(value: str, expected: bool | None) -> None:
-    source = record(RevClosingDateIndicator=value, NewAddendumIndicator=value)
+@pytest.mark.parametrize("value", ["Y", "N", "yes"])
+def test_change_flags_are_copied_as_written(value: str) -> None:
+    notice = only(RevClosingDateIndicator=value, NewAddendumIndicator="N")
 
-    (tender,) = parse(feed([source])).tenders
-
-    assert tender.closing_date_revised is expected
-    assert tender.new_addendum is expected
+    assert values(notice.details)["RevClosingDateIndicator"] == value
+    assert values(notice.details)["NewAddendumIndicator"] == "N"
 
 
-def test_each_change_flag_reads_its_own_field() -> None:
-    source = record(RevClosingDateIndicator="Y", NewAddendumIndicator="N")
+def test_a_missing_change_flag_is_not_invented() -> None:
+    notice = only(RevClosingDateIndicator="", NewAddendumIndicator="")
 
-    (tender,) = parse(feed([source])).tenders
-
-    assert (tender.closing_date_revised, tender.new_addendum) == (True, False)
+    assert not {"RevClosingDateIndicator", "NewAddendumIndicator"} & set(values(notice.details))
 
 
 def test_missing_generation_date_is_not_invented() -> None:
     assert parse(feed([record()], generated="")).generated_at is None
+
+
+def test_the_source_downloads_after_its_checks_and_reads_what_it_downloaded() -> None:
+    site = FakeSite({FEED_URL: (200, feed([record()]))})
+    source = HkGld()
+
+    result = source.read(source.download(site))
+
+    assert [url.rsplit("/", 1)[1] for url in site.requested] == [
+        "robots.txt",
+        "tdmrep.json",
+        "TenderNotice.xml",
+    ]
+    assert len(result.notices) == 1

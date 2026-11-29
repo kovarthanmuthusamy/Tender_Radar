@@ -1,4 +1,4 @@
-"""HTTP GET with a generic client name and no redirects to another host."""
+"""HTTP GET and POST with a generic client name, no cookies and no redirects to another host."""
 
 import http.client
 import urllib.error
@@ -6,7 +6,7 @@ import urllib.request
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from email.message import Message
-from typing import IO
+from typing import IO, Protocol
 from urllib.parse import urljoin, urlsplit
 
 from tender_radar.errors import FetchError
@@ -14,6 +14,9 @@ from tender_radar.errors import FetchError
 # Deliberately generic: it carries no personal or project details.
 USER_AGENT = "notice-feed-reader/0.1"
 TIMEOUT_SECONDS = 30
+# The one posted request builds a large file. On 28 November 2026 it took about 37 seconds
+# (docs/sources.md, KR-5). This limits each wait, not the whole download.
+POST_TIMEOUT_SECONDS = 90
 MAX_BYTES = 20_000_000
 MAX_REDIRECTS = 3
 REDIRECT_STATUSES = frozenset({301, 302, 303, 307, 308})
@@ -28,8 +31,16 @@ class Response:
     body: bytes
 
 
-Transport = Callable[[str], Response]
-"""Sends one request and never follows a redirect."""
+@dataclass(frozen=True)
+class Post:
+    content_type: str
+    body: bytes
+
+
+class Transport(Protocol):
+    def __call__(self, url: str, post: Post | None = None) -> Response:
+        """Send one request and never follow a redirect. With `post`, send it as a POST."""
+        ...
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -64,14 +75,22 @@ def _read(url: str, status: int, message: Message, stream: IO[bytes]) -> Respons
     return Response(url=url, status=status, headers=headers, body=body)
 
 
-def send(url: str) -> Response:
+def send(url: str, post: Post | None = None) -> Response:
     if urlsplit(url).scheme not in {"http", "https"}:
         raise FetchError(f"{url}: only http and https URLs are allowed")
+    # The opener has no cookie handling, so cookies are neither kept nor sent back.
     opener = urllib.request.build_opener(_NoRedirect)
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # noqa: S310
+    headers = {"User-Agent": USER_AGENT}
+    data = None
+    timeout = TIMEOUT_SECONDS
+    if post is not None:
+        headers["Content-Type"] = post.content_type
+        data = post.body
+        timeout = POST_TIMEOUT_SECONDS
+    request = urllib.request.Request(url, data=data, headers=headers)  # noqa: S310
     try:
         try:
-            with opener.open(request, timeout=TIMEOUT_SECONDS) as reply:
+            with opener.open(request, timeout=timeout) as reply:
                 return _read(url, reply.status, reply.headers, reply)
         except urllib.error.HTTPError as error:
             # 3xx, 4xx and 5xx are answers the caller has to judge.

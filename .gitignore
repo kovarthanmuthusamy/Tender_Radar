@@ -4,6 +4,9 @@ info.txt
 # Run output holds the real feed, including contact details
 runs/
 
+# Local API key - never commit
+config/secrets.env
+
 # Local Python environment and tool caches
 .venv/
 __pycache__/
