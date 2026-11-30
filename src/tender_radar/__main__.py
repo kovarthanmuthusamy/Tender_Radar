@@ -1,20 +1,25 @@
-"""Command line entry point: read every source, record what it sent and shortlist.
+"""Command line entry point: read every source, shortlist, then run the agent's steps.
 
-Exit codes: 0 means every source was read. 2 means some were not, and the saved result
-leaves them out. 1 means none was read or the run could not start, so no result is saved.
+Exit codes: 0 means every source was read and every step worked. 2 means the result is
+incomplete: a source was not read, or Claude could not screen or assess everything (for
+example, no API key). The report says what is missing. 1 means no source was read or the
+run could not start, so no result is saved.
 """
 
 import argparse
 import datetime as dt
+import hashlib
 import json
 import sys
+import time
 import traceback
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import NoReturn
 
+from tender_radar import llm, pipeline
 from tender_radar.errors import ProfileError, SourceError
 from tender_radar.fetch import Snapshot
 from tender_radar.notice import Notice, Parsed
@@ -28,7 +33,7 @@ from tender_radar.shortlist import (
 )
 from tender_radar.sources.base import Source, SourceInfo
 from tender_radar.sources.registry import SOURCES
-from tender_radar.transport import Transport, send
+from tender_radar.transport import Post, Transport, send
 
 DEFAULT_PROFILE = Path("config/product_profile.toml")
 EXIT_ALL_READ = 0
@@ -73,7 +78,9 @@ def _saved_file(info: SourceInfo) -> str:
     return f"{info.id}/{info.snapshot_name}"
 
 
-def _save_snapshot(run_dir: Path, info: SourceInfo, snapshot: Snapshot) -> None:
+def _save_snapshot(
+    run_dir: Path, info: SourceInfo, snapshot: Snapshot, reused_from: Path | None = None
+) -> None:
     """Saved before parsing, so data that fails to parse can still be examined."""
     saved = run_dir / _saved_file(info)
     saved.parent.mkdir()
@@ -91,8 +98,32 @@ def _save_snapshot(run_dir: Path, info: SourceInfo, snapshot: Snapshot) -> None:
             "sha256": snapshot.sha256,
             "bytes": len(snapshot.body),
             "access_checks": snapshot.access_checks,
+            "reused_from": None if reused_from is None else str(reused_from),
         },
     )
+
+
+def load_saved(folder: Path, info: SourceInfo) -> Snapshot:
+    """A source's data as saved by an earlier run, instead of downloading it again."""
+    saved = folder / _saved_file(info)
+    meta_path = saved.parent / "fetch.json"
+    try:
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        body = saved.read_bytes()
+    except (OSError, ValueError) as error:
+        raise SourceError(f"no saved copy in {folder}: {error}") from error
+    sent = meta.get("sent")
+    snapshot = Snapshot(
+        url=meta["url"],
+        fetched_at=dt.datetime.fromisoformat(meta["fetched_at"]),
+        body=body,
+        sha256=meta["sha256"],
+        access_checks=tuple(meta["access_checks"]),
+        sent=None if sent is None else Post(sent["content_type"], sent["body"].encode("utf-8")),
+    )
+    if hashlib.sha256(body).hexdigest() != snapshot.sha256:
+        raise SourceError(f"{saved}: the saved file does not match its recorded SHA-256")
+    return snapshot
 
 
 def _failure(info: SourceInfo, error: Exception, snapshot: Snapshot | None = None) -> SourceFailure:
@@ -107,7 +138,7 @@ def _failure(info: SourceInfo, error: Exception, snapshot: Snapshot | None = Non
 
 
 def _read_sources(
-    sources: Sequence[Source], transport: Transport, out: Path
+    sources: Sequence[Source], transport: Transport, out: Path, from_run: Path | None = None
 ) -> tuple[list[SourceRead], list[SourceFailure], Path | None]:
     """Read each source on its own. The run folder is made on the first download.
 
@@ -119,14 +150,19 @@ def _read_sources(
     for source in sources:
         info = source.info
         try:
-            snapshot = source.download(transport)
+            if from_run is None:
+                snapshot = source.download(transport)
+            else:
+                snapshot = load_saved(from_run, info)
         except Exception as error:
             failures.append(_failure(info, error))
             continue
         if run_dir is None:
-            run_dir = out / snapshot.fetched_at.strftime("%Y%m%dT%H%M%S%fZ")
+            # A rerun of saved data is named by the time it ran, not the saved time.
+            moment = snapshot.fetched_at if from_run is None else dt.datetime.now(dt.UTC)
+            run_dir = out / moment.strftime("%Y%m%dT%H%M%S%fZ")
             run_dir.mkdir(parents=True)
-        _save_snapshot(run_dir, info, snapshot)
+        _save_snapshot(run_dir, info, snapshot, from_run)
         try:
             parsed = source.read(snapshot)
         except Exception as error:
@@ -262,11 +298,29 @@ def main(
     argv: Sequence[str] | None = None,
     transport: Transport = send,
     sources: Sequence[Source] = SOURCES,
+    claude_factory: Callable[[llm.ModelSettings, Path], llm.Claude | None] = (llm.from_environment),
+    sleep: Callable[[float], None] = time.sleep,
 ) -> int:
     parser = _Parser(prog="tender_radar", description=__doc__)
     parser.add_argument("--out", type=Path, default=Path("runs"), help="folder for run output")
     parser.add_argument(
-        "--profile", type=Path, default=DEFAULT_PROFILE, help="file with the search terms"
+        "--profile",
+        type=Path,
+        default=DEFAULT_PROFILE,
+        help="file with the search terms; the other settings are read from its folder",
+    )
+    parser.add_argument(
+        "--selection",
+        choices=pipeline.SELECTIONS,
+        default="keywords",
+        help="none: shortlist only; keywords; screened: keywords plus Claude screening; "
+        "compare: both reports from one run",
+    )
+    parser.add_argument(
+        "--from-run",
+        type=Path,
+        default=None,
+        help="reuse the source files saved in this earlier run folder instead of downloading",
     )
     args = parser.parse_args(argv)
 
@@ -274,12 +328,13 @@ def main(
         # Checked before any request, so a faulty profile costs the sources nothing.
         terms = load_search_terms(args.profile)
         terms.require([language for source in sources for language in source.info.languages])
+        settings = None if args.selection == "none" else pipeline.load_settings(args.profile.parent)
     except ProfileError as error:
         print(f"RUN FAILED: {error}", file=sys.stderr)
         print("This does not mean there are no tenders.", file=sys.stderr)
         return EXIT_NONE_READ
 
-    reads, failures, run_dir = _read_sources(sources, transport, args.out)
+    reads, failures, run_dir = _read_sources(sources, transport, args.out, args.from_run)
     if not reads or run_dir is None:
         print("RUN FAILED: no source could be read.", file=sys.stderr)
         print("This does not mean there are no tenders.", file=sys.stderr)
@@ -297,6 +352,20 @@ def main(
     result = build_result(reads, failures, chosen)
     write_json(run_dir / "selection.json", result)
     _report(result, reads, chosen)
+    if args.from_run is not None:
+        print(f"Reused saved source files from {args.from_run}; nothing was downloaded.")
+
+    incomplete: list[str] = []
+    if settings is not None:
+        claude = claude_factory(settings.model, run_dir / "claude.jsonl")
+        agent = pipeline.run_agent(
+            args.selection, chosen, result, run_dir, settings, claude, transport, sleep
+        )
+        for path in agent.reports:
+            print(f"Report: {path}")
+        incomplete = agent.incomplete
+        for reason in incomplete:
+            print(f"INCOMPLETE: {reason}", file=sys.stderr)
     print(f"Output: {run_dir}")
 
     if failures:
@@ -307,7 +376,7 @@ def main(
             file=sys.stderr,
         )
         return EXIT_SOME_NOT_READ
-    return EXIT_ALL_READ
+    return EXIT_SOME_NOT_READ if incomplete else EXIT_ALL_READ
 
 
 if __name__ == "__main__":

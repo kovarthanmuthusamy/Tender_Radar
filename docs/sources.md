@@ -11,7 +11,7 @@ A source is excluded if its terms on automated access are missing or unclear, or
 **Decisions by the project lead on 2026-11-28, for ALIO (KR-5) only:**
 
 1. The bid page's CSV button counts as an official download under the interpretation above. A government listing read later supports this (see KR-5, official listing).
-2. **Withdrawn later the same day.** An earlier decision allowed `findBidList.json` and `findBidDtl.json`, two requests the website itself makes, for selected tenders. No documentation for them was seen, so this relaxed the strict rule. The project lead then asked for a clean method and chose the listed CSV only. **The agent uses neither request.** The one-record check under KR-5 stays here as a record of what was done.
+2. **Withdrawn later the same day.** An earlier decision allowed `findBidList.json` and `findBidDtl.json`, two requests the website itself makes, for selected tenders. No documentation for them was seen, so this relaxed the strict rule. The project lead then asked for a clean method and chose the listed CSV only. **The agent uses neither request.** The one-record check under KR-5 stays here as a record of what was done. **Allowed again on 2026-11-29** for selected tenders only (GO and REVIEW), to find each tender's buyer link and document names; see "Buyer documents" below.
 
 These decisions lift no other exclusion. `robots.txt` and the AI opt-out file are to be checked on every run.
 
@@ -587,3 +587,40 @@ CN-3: `robots.txt` and `tdmrep.json` on `www.ggzy.gov.cn` returned HTTP 404. The
 - The `data.go.kr` home, English home and policy pages have a `noindex, nofollow` robots tag. It is an indexing instruction and does not name AI use.
 - ALIO was checked separately on 28 November; see KR-5. Its `robots.txt` was also searched for the names listed above, with no match.
 - These checks are limited to the responses above. They must be repeated on the actual data endpoints of any source we select.
+
+## Buyer documents
+
+**Decision by the project lead on 2026-11-29:** ALIO's `findBidList.json` and `findBidDtl.json` may be used again, for selected tenders only, to find each tender's buyer notice and document names. Since 2026-11-30 the program uses them only for tenders that end as GO or REVIEW, with a one-second pause between requests (`src/tender_radar/documents.py`). They remain undocumented by ALIO.
+
+MING Labs asked, on 2026-11-30, that missing specifications be marked "not in source" and that the report count tenders with full documents and with titles only (`docs/answers-round-2.txt`).
+
+### Check of three tenders on ALIO, 2026-11-29
+
+Eight requests to `www.alio.go.kr` from 17:12 to 17:14 UTC. `robots.txt` was unchanged since 28 November and `tdmrep.json` returned HTTP 404. Local copies: `runs/alio-detail-check-20261129/` (Git-ignored).
+
+| Tender | Buyer portal | Notice link | Documents listed |
+|---|---|---|---|
+| LH, `(사회적협동조합)울산다운2 … 지급자재(분전반) 제작 및 납품` | `ebid.lh.or.kr` | Yes | 1 HWP notice |
+| Korail, `재공고 외자 EL8500 주회로차단기 1품목 총액` | `ebid.korail.com` | No | 1 HWP notice |
+| KEPCO, `[G012606094]신남원S/S FACTs 제어동 분전반 (19면)` | `srm.kepco.net` | Yes | 5 PDFs, including the purchase and standard specifications |
+
+ALIO wrote Korail's end date as `20261202`, while the others use `2026.12.03`.
+
+### Buyer portals
+
+No buyer document has been requested. Decisions are kept in `config/document_sites.toml`. Local copies: `runs/buyer-site-check-20261129/` (Git-ignored).
+
+| Portal | Checked (UTC) | Result | Status |
+|---|---|---|---|
+| `ebid.lh.or.kr` | 2026-11-29 17:15 | `robots.txt` allows all; `tdmrep.json` HTTP 404; no opt-out header. The footer's usage guide, privacy and "Email 무단수집거부" (email collection refused) links call page scripts that were not found in the home page, main page, `main.js` or `ebid_common.js` (6 requests) | Not cleared: terms not found |
+| `ebid.korail.com` | 2026-11-29 17:17 | `robots.txt` returned HTTP 307 to `/common/error.html`. Nothing more was requested | Excluded: no rules file |
+| `srm.kepco.net` | 2026-11-30 13:00 | `robots.txt` connection timed out after 30 seconds, one attempt. Its maintenance notice gave an end of 30 November 08:00 (no time zone seen) | Not reached |
+
+## Test datasets (not delivery sources)
+
+Checked on 2026-11-29 to test the agent outside East Asia. Neither is used by the program.
+
+| Source | Result |
+|---|---|
+| EU TED, `ted.europa.eu` | `robots.txt` returned HTTP 429 from CloudFront on the first request, with no body. Treated as a block; nothing more was sent. `api.ted.europa.eu` and `docs.ted.europa.eu` had no `robots.txt` or `tdmrep.json`. The reuse terms are only on `ted.europa.eu`, so TED is not cleared. Local copies: `runs/ted-check-20261129/` |
+| UK Find a Tender, `www.find-tender.service.gov.uk` | No `robots.txt` or `tdmrep.json`. The developer page says notice data is under the Open Government Licence. The terms allow reuse under that licence, offer feeds for applications, and prohibit crawling that impairs or disrupts the service. Passes for test use; no notice data downloaded. Local copies: `runs/uk-fts-check-20261129/` |

@@ -1,0 +1,194 @@
+"""All tenders and answers are SYNTHETIC."""
+
+import datetime as dt
+import json
+from pathlib import Path
+from typing import Any
+
+from tender_radar.assessment import Assessment, Outcome, evaluate, load_rules
+from tender_radar.decision import decide
+from tender_radar.documents import Access, Document, DocumentStatus, Why
+from tender_radar.notice import Link, LinkKind, Notice, SourceDate, SourceText
+from tender_radar.report import APPROVAL, RunFacts, build, code, link, write
+from tender_radar.screening import Instructions, Screened, ScreeningRun, Verdict
+
+RULES = load_rules(Path(__file__).parents[1] / "config" / "assessment.toml")
+SOURCE = {
+    "id": "synthetic",
+    "country": "Testland",
+    "attribution": "Source: a synthetic test feed.",
+    "saved_file": "synthetic/feed.csv",
+    "sha256": "a" * 64,
+}
+FACTS = RunFacts(
+    "2999-01-01T00:00:00+00:00",
+    "keywords",
+    [SOURCE],
+    model="claude-test",
+    requests=3,
+    cost_usd=0.0123,
+    instructions={"assessment.txt": "abc"},
+)
+
+
+def notice(title: str, position: int = 1) -> Notice:
+    return Notice(
+        source_id="synthetic",
+        positions=(position,),
+        title=(SourceText("제목", "ko", title),),
+        buyer=(SourceText("기관명", "ko", "합성 시험기관"),),
+        link=Link("https://example.invalid/list", LinkKind.LIST),
+        closes=SourceDate("입찰종료일", "2999.01.02", dt.date(2999, 1, 2), None),
+    )
+
+
+def decision(
+    title: str,
+    category: str = "distribution_board",
+    purchase: str = "direct_supply_stated",
+    position: int = 1,
+) -> Any:
+    answer = {
+        "equipment": [{"category": category, "quote": "분전반"}],
+        "item_kind": {"answer": "complete_equipment", "quote": "분전반"},
+        "purchase_type": {"answer": purchase, "quote": "구매"},
+        "voltage": {"describes": "none_stated", "quote": ""},
+        "title_requirements": [{"kind": "quantity", "value": "19 panels", "quote": "19면"}],
+        "title_english": "Synthetic distribution boards, 19 panels",
+    }
+    return decide(evaluate(notice(title, position), answer, RULES))
+
+
+def titles_only(item: Notice) -> DocumentStatus:
+    return DocumentStatus(
+        item,
+        Access.TITLES_ONLY,
+        Why.PORTAL_NOT_CLEARED,
+        "portal.example.invalid: not reached",
+        "portal.example.invalid",
+        "https://portal.example.invalid/n?id=1",
+        "https://example.invalid/page?seq=1",
+        (Document("규격서.pdf", "https://portal.example.invalid/f?id=2"),),
+    )
+
+
+def report(*decisions: Any, screening: ScreeningRun | None = None) -> tuple[str, dict[str, Any]]:
+    docs = {d.assessment.notice: titles_only(d.assessment.notice) for d in decisions}
+    return build(FACTS, list(decisions), docs, screening)
+
+
+def test_sections_counts_and_approval_appear() -> None:
+    md, data = report(
+        decision("합성 분전반 19면 구매", position=1),
+        decision("합성 분전반 19면 구매", purchase="works_supply_not_shown", position=2),
+        decision("합성 분전반 19면 구매", category="transformer", position=3),
+    )
+    assert md.startswith("# Tender radar report")
+    assert md.count(APPROVAL) == 2
+    for heading in (
+        "## GO (1)",
+        "## REVIEW (1)",
+        "### Supplied through a contractor (1)",
+        "## NO-GO (1)",
+        "## Requirements not available",
+        "## Document coverage",
+    ):
+        assert heading in md
+    assert "**0 had full documents** and **2 had titles only**" in md
+    assert data["counts"] == {
+        "go": 1,
+        "review": 1,
+        "no_go": 1,
+        "full_documents": 0,
+        "titles_only": 2,
+        "titles_only_by_reason": {"buyer portal not cleared": 2},
+        "not_screened": 0,
+        "not_assessed": 0,
+    }
+    assert data["approval_required"] is True
+
+
+def test_a_card_shows_facts_quotes_labels_and_missing_requirements() -> None:
+    md, data = report(decision("합성 분전반 19면 구매"))
+    assert "machine translation by Claude, not evidence" in md
+    assert "Quantity: 19 panels (`19면`)" in md
+    assert "Model or type code: not in source" in md
+    assert (
+        "Technical requirements (ratings, standards, certificates, delivery terms): "
+        "not in source; documents not reached" in md
+    )
+    assert "<https://example.invalid/page?seq=1>" in md
+    assert "synthetic record 1 in `synthetic/feed.csv`" in md
+    tender = data["tenders"][0]
+    assert tender["requirements"][0]["value_english_by_claude"] == "19 panels"
+    assert tender["documents"]["listed"][0]["name"] == "규격서.pdf"
+
+
+def test_tender_text_cannot_add_links_or_formatting() -> None:
+    title = "합성 분전반 19면 구매 `x` [click](https://evil.invalid) <script>\n# heading"
+    md, _ = report(decision(title))
+    assert "[click](https://evil.invalid)" not in md.replace(code(title), "")
+    assert "\n# heading" not in md
+    assert code(title).count("`") == 2
+
+
+def test_only_well_formed_web_addresses_become_links() -> None:
+    assert link("https://example.invalid/a?b=1") == "<https://example.invalid/a?b=1>"
+    assert link("ebid.example.invalid/x?y=1") == "<https://ebid.example.invalid/x?y=1>"
+    assert link("javascript:alert(1)").startswith("`")
+    assert link("https://example.invalid/a b").startswith("`")
+    assert link(None) == "none"
+    assert link("data:text/html,x").startswith("`")
+    assert link("ftp://example.invalid/x").startswith("`")
+
+
+def test_not_assessed_and_not_screened_are_listed() -> None:
+    lost = decide(Assessment(notice("합성 공고"), Outcome.NOT_ASSESSED, "cut off: limit"))
+    screening = ScreeningRun(
+        (
+            Screened(
+                notice("합성 미선별 공고", 9),
+                Verdict.NOT_SCREENED,
+                "",
+                "not screened: Claude gave no answer",
+            ),
+        ),
+        "v1",
+        1,
+        (),
+    )
+    md, data = report(lost, screening=screening)
+    assert "### Not assessed by Claude (1)" in md
+    assert "Not screened by Claude: 1" in md
+    assert data["counts"]["not_screened"] == 1
+    assert data["counts"]["not_assessed"] == 1
+
+
+def test_failed_sources_and_an_early_stop_are_stated() -> None:
+    facts = RunFacts(
+        "t",
+        "keywords",
+        [SOURCE],
+        failed_sources=[{"id": "x", "country": "Elsewhere", "reason": "timeout"}],
+        claude_stopped="spending limit reached",
+    )
+    md, _ = build(facts, [], {})
+    assert "**Sources not read:** Elsewhere (x): timeout" in md
+    assert "**Claude stopped early:** spending limit reached" in md
+
+
+def test_write_saves_both_files(tmp_path: Path) -> None:
+    item = decision("합성 분전반 19면 구매")
+    md_path, json_path = write(
+        tmp_path,
+        "report",
+        FACTS,
+        [item],
+        {item.assessment.notice: titles_only(item.assessment.notice)},
+    )
+    assert md_path.read_text(encoding="utf-8").startswith("# Tender radar report")
+    assert json.loads(json_path.read_text(encoding="utf-8"))["counts"]["go"] == 1
+
+
+def test_instructions_type_is_used() -> None:
+    assert Instructions("x", "v").version == "v"

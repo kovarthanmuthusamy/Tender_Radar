@@ -1,0 +1,157 @@
+"""The agent's steps after the shortlist: screen, assess, decide, find documents, report.
+
+Two ways to choose what Claude assesses:
+- keywords: notices with a search term match (and those held for a closing-date check)
+- screened: those, plus every open notice that Claude screening flags yes or unsure
+"compare" screens once, assesses everything once and writes one report for each, so the
+two differ only in selection.
+"""
+
+import json
+import time
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from tender_radar import report
+from tender_radar.assessment import Outcome, Rules, assess, load_rules
+from tender_radar.decision import Decision, Result, decide_all
+from tender_radar.documents import DocumentStatus, Site, find_documents, load_sites
+from tender_radar.llm import Claude, ModelSettings, load_model_settings
+from tender_radar.notice import Notice
+from tender_radar.screening import Instructions, ScreeningRun, Verdict, load_instructions, screen
+from tender_radar.shortlist import Shortlist
+from tender_radar.transport import Transport
+
+SELECTIONS = ("none", "keywords", "screened", "compare")
+LABELS = {
+    "keywords": "keywords only",
+    "screened": "keywords plus Claude screening",
+}
+
+
+@dataclass(frozen=True)
+class Settings:
+    model: ModelSettings
+    screening: Instructions
+    assessment: Instructions
+    rules: Rules
+    sites: dict[str, Site]
+
+
+def load_settings(config: Path) -> Settings:
+    """Read every setting before any request, so a broken file costs nothing."""
+    return Settings(
+        model=load_model_settings(config / "model.toml"),
+        screening=load_instructions(config / "prompts" / "screening.txt"),
+        assessment=load_instructions(config / "prompts" / "assessment.txt"),
+        rules=load_rules(config / "assessment.toml"),
+        sites=load_sites(config / "document_sites.toml"),
+    )
+
+
+@dataclass
+class AgentResult:
+    reports: list[Path] = field(default_factory=list)
+    incomplete: list[str] = field(default_factory=list)
+    """Why the result is not complete. Empty means every step worked."""
+
+
+def run_agent(
+    selection: str,
+    chosen: Shortlist,
+    selection_result: dict[str, Any],
+    run_dir: Path,
+    settings: Settings,
+    claude: Claude | None,
+    transport: Transport,
+    sleep: Callable[[float], None] = time.sleep,
+) -> AgentResult:
+    started = time.monotonic()
+    outcome = AgentResult()
+    if claude is None:
+        outcome.incomplete.append("no API key was set, so nothing was screened or assessed")
+
+    keyword_notices = [item.notice for item in chosen.selected]
+    holds = {
+        len(keyword_notices) + i: str(item.reason) for i, item in enumerate(chosen.manual_check)
+    }
+    keyword_notices += [item.notice for item in chosen.manual_check]
+
+    screening: ScreeningRun | None = None
+    flagged: list[Notice] = []
+    if selection in ("screened", "compare"):
+        screening = screen([u.notice for u in chosen.unmatched_open], claude, settings.screening)
+        flagged = [
+            s.notice for s in screening.results if s.verdict in (Verdict.YES, Verdict.UNSURE)
+        ]
+        missed = sum(s.verdict is Verdict.NOT_SCREENED for s in screening.results)
+        if missed and claude is not None:
+            outcome.incomplete.append(f"{missed} open notices were not screened")
+
+    to_assess = keyword_notices + flagged
+    assessments = assess(to_assess, claude, settings.assessment, settings.rules)
+    decisions = decide_all(assessments, holds)
+    lost = sum(a.outcome is Outcome.NOT_ASSESSED for a in assessments)
+    if lost and claude is not None:
+        outcome.incomplete.append(f"{lost} selected notices were not assessed")
+
+    documents: dict[Notice, DocumentStatus] = {}
+    if claude is not None:
+        wanted = [d.assessment.notice for d in decisions if d.result is not Result.NO_GO]
+        found = find_documents(wanted, settings.sites, transport, sleep, save=run_dir / "documents")
+        documents = {status.notice: status for status in found}
+    if claude is not None and claude.stopped:
+        outcome.incomplete.append(claude.stopped)
+
+    keyword_ids = {id(n) for n in keyword_notices}
+    plans: list[tuple[str, str, Sequence[Decision], ScreeningRun | None, int]] = []
+    unmatched = len(chosen.unmatched_open)
+    if selection in ("keywords", "compare"):
+        keyword_decisions = [d for d in decisions if id(d.assessment.notice) in keyword_ids]
+        name = "report-keywords" if selection == "compare" else "report"
+        plans.append((name, "keywords", keyword_decisions, None, unmatched))
+    if selection in ("screened", "compare"):
+        name = "report-screened" if selection == "compare" else "report"
+        plans.append((name, "screened", decisions, screening, unmatched - len(flagged)))
+
+    for name, kind, chosen_decisions, screened, not_selected in plans:
+        facts = report.RunFacts(
+            run_at=str(selection_result["rule"]["run_at"]),
+            selection=LABELS[kind],
+            sources=selection_result["sources"],
+            failed_sources=selection_result["failed_sources"],
+            model=settings.model.model if claude else "",
+            requests=claude.requests if claude else 0,
+            cost_usd=claude.spent_usd if claude else 0.0,
+            claude_stopped=claude.stopped if claude else None,
+            instructions={
+                "screening": settings.screening.version,
+                "assessment": settings.assessment.version,
+            },
+            open_not_selected=not_selected,
+        )
+        md, _ = report.write(run_dir, name, facts, chosen_decisions, documents, screened)
+        outcome.reports.append(md)
+
+    summary = {
+        "selection": selection,
+        "seconds": round(time.monotonic() - started, 1),
+        "model": settings.model.model,
+        "claude_requests": claude.requests if claude else 0,
+        "estimated_cost_usd": round(claude.spent_usd, 4) if claude else 0.0,
+        "keyword_selected": len(keyword_notices),
+        "screened": 0 if screening is None else len(screening.results),
+        "screening_flagged": len(flagged),
+        "screening_problems": [] if screening is None else list(screening.problems),
+        "assessed": len(assessments) - lost,
+        "not_assessed": lost,
+        "document_lookups": len(documents),
+        "incomplete": outcome.incomplete,
+        "reports": [p.name for p in outcome.reports],
+    }
+    (run_dir / "agent.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    return outcome

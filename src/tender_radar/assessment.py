@@ -1,0 +1,368 @@
+"""Claude describes each selected notice; code checks every quote and turns the answers into
+facts, flags and a fit score.
+
+One request per notice. Claude never decides the outcome: decision.py does, from what is
+here. An answer whose quote is not in the notice is treated as unclear, so it can never
+exclude a notice. A requirement whose quote or numbers do not check out is left out and
+listed as not verified.
+"""
+
+import json
+import re
+import tomllib
+import unicodedata
+from collections.abc import Sequence
+from dataclasses import dataclass
+from enum import StrEnum
+from pathlib import Path
+from typing import Any
+
+from tender_radar.errors import ProfileError
+from tender_radar.llm import Claude, Status
+from tender_radar.notice import Notice
+from tender_radar.screening import Instructions, notice_text
+
+CATEGORIES = (
+    "switchgear",
+    "load_switch",
+    "distribution_board",
+    "power_monitoring",
+    "protection_relay_or_panel",
+    "substation_automation",
+    "circuit_breaker",
+    "motor_or_control_panel",
+    "transformer",
+    "cable_or_line",
+    "generation_or_storage",
+    "electrical_system_unspecified",
+    "other_equipment",
+    "unclear",
+)
+ITEM_KINDS = ("complete_equipment", "part_or_kit", "service", "unclear")
+PURCHASES = (
+    "direct_supply_stated",
+    "direct_supply_inferred",
+    "works_with_supply_stated",
+    "works_supply_not_shown",
+    "service_only",
+    "unclear",
+)
+VOLTAGES = ("equipment", "site_or_system", "unclear", "none_stated")
+REQUIREMENT_KINDS = (
+    "quantity",
+    "model_or_type_code",
+    "bidder_restriction",
+    "contract_type",
+    "delivery_place",
+)
+WORKS = ("works_with_supply_stated", "works_supply_not_shown")
+
+
+def _object(properties: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "type": "object",
+        "properties": properties,
+        "required": list(properties),
+        "additionalProperties": False,
+    }
+
+
+def _choice(values: Sequence[str]) -> dict[str, Any]:
+    return {"type": "string", "enum": list(values)}
+
+
+TEXT = {"type": "string"}
+SCHEMA = _object(
+    {
+        "equipment": {
+            "type": "array",
+            "items": _object({"category": _choice(CATEGORIES), "quote": TEXT}),
+        },
+        "item_kind": _object({"answer": _choice(ITEM_KINDS), "quote": TEXT}),
+        "purchase_type": _object({"answer": _choice(PURCHASES), "quote": TEXT}),
+        "voltage": _object({"describes": _choice(VOLTAGES), "quote": TEXT}),
+        "title_requirements": {
+            "type": "array",
+            "items": _object({"kind": _choice(REQUIREMENT_KINDS), "value": TEXT, "quote": TEXT}),
+        },
+        "title_english": TEXT,
+    }
+)
+
+VOLTAGE = re.compile(r"(\d+(?:\.\d+)?(?:\s*/\s*\d+(?:\.\d+)?)*)\s*(kv|v)(?![a-z])", re.IGNORECASE)
+NUMBER = re.compile(r"\d+(?:\.\d+)?")
+
+
+class Flag(StrEnum):
+    """Reasons a person should look. Listed in the report in this order."""
+
+    NOT_ENOUGH_INFORMATION = "not enough information to identify in-scope equipment"
+    THROUGH_CONTRACTOR = "equipment would be supplied through a works contract (contractor)"
+    PART_OR_KIT = "spare part or kit, not complete equipment"
+    VOLTAGE_UNCLEAR = "a voltage is written but it is not clear what it describes"
+    BIDDER_RESTRICTION = "the text states a restriction on who may bid"
+    UNCHECKED_ANSWER = "an answer's quote is not in the notice and was ignored"
+
+
+@dataclass(frozen=True)
+class Rules:
+    low_max_kv: float
+    medium_max_kv: float
+    in_scope: frozenset[str]
+    possibly_in_scope: frozenset[str]
+    excluded: frozenset[str]
+    no_points: frozenset[str]
+    points: dict[str, int]
+
+
+POINT_KEYS = (
+    "equipment_in_scope",
+    "equipment_possibly_in_scope",
+    "part_or_kit",
+    "direct_supply_stated",
+    "direct_supply_inferred",
+    "works_with_supply_stated",
+    "works_supply_not_shown",
+    "equipment_voltage_within_limit",
+)
+
+
+def load_rules(path: Path) -> Rules:
+    try:
+        document = tomllib.loads(path.read_text(encoding="utf-8"))
+        groups = document["categories"]
+        rules = Rules(
+            low_max_kv=float(document["voltage"]["low_max_kv"]),
+            medium_max_kv=float(document["voltage"]["medium_max_kv"]),
+            in_scope=frozenset(groups["in_scope"]),
+            possibly_in_scope=frozenset(groups["possibly_in_scope"]),
+            excluded=frozenset(groups["excluded"]),
+            no_points=frozenset(groups["no_points"]),
+            points={key: int(document["points"][key]) for key in POINT_KEYS},
+        )
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
+        raise ProfileError(f"{path}: cannot read the assessment rules ({error})") from error
+    except (KeyError, TypeError, ValueError) as error:
+        raise ProfileError(f"{path}: missing or invalid assessment rule ({error!r})") from error
+    listed = [rules.in_scope, rules.possibly_in_scope, rules.excluded, rules.no_points]
+    every = [category for group in listed for category in group]
+    if sorted(every) != sorted(CATEGORIES):
+        raise ProfileError(f"{path}: every category must be listed in exactly one group")
+    if not 0 < rules.low_max_kv < rules.medium_max_kv:
+        raise ProfileError(f"{path}: voltage limits must satisfy 0 < low_max_kv < medium_max_kv")
+    return rules
+
+
+@dataclass(frozen=True)
+class Quoted:
+    answer: str
+    quote: str
+
+
+@dataclass(frozen=True)
+class Requirement:
+    kind: str
+    value: str
+    """Claude's English wording, checked: every number in it appears in the quote."""
+    quote: str
+
+
+class Outcome(StrEnum):
+    ASSESSED = "assessed"
+    NOT_ASSESSED = "not assessed"
+
+
+@dataclass(frozen=True)
+class Assessment:
+    notice: Notice
+    outcome: Outcome
+    detail: str
+    """Why the notice was not assessed, if it was not."""
+    equipment: tuple[Quoted, ...] = ()
+    item_kind: Quoted | None = None
+    purchase: Quoted | None = None
+    voltage: Quoted | None = None
+    kilovolts: tuple[float, ...] = ()
+    """Voltages read by code from the quote, only when the voltage describes the equipment."""
+    voltage_band: str = ""
+    """low, medium, above the limit, mixed, or empty if no equipment voltage is known."""
+    requirements: tuple[Requirement, ...] = ()
+    not_verified: tuple[str, ...] = ()
+    """Answers and requirements left out because their quote or numbers did not check out."""
+    points: tuple[tuple[str, int], ...] = ()
+    score: int = 0
+    exclusions: tuple[str, ...] = ()
+    """Checked reasons that nothing in scope is bought. Empty if none."""
+    flags: tuple[Flag, ...] = ()
+    title_english: str = ""
+    """Claude's machine translation of the title. Shown labelled; never used as evidence."""
+
+
+def _nfc(value: str) -> str:
+    return unicodedata.normalize("NFC", value)
+
+
+def _in_text(quote: str, text: str) -> bool:
+    return bool(quote.strip()) and _nfc(quote) in _nfc(text)
+
+
+def kilovolts(text: str) -> list[float]:
+    """Every voltage written in `text`, in kV. NFKC turns the single kV sign into letters."""
+    found: list[float] = []
+    for numbers, unit in VOLTAGE.findall(unicodedata.normalize("NFKC", text)):
+        scale = 1.0 if unit.lower() == "kv" else 0.001
+        found += [float(number) * scale for number in numbers.split("/")]
+    return found
+
+
+def _numbers(text: str) -> set[str]:
+    return set(NUMBER.findall(unicodedata.normalize("NFKC", text).replace(",", "")))
+
+
+def _band(values: Sequence[float], rules: Rules) -> str:
+    if not values:
+        return ""
+    if max(values) <= rules.low_max_kv:
+        return "low"
+    if min(values) > rules.low_max_kv and max(values) <= rules.medium_max_kv:
+        return "medium"
+    if min(values) > rules.medium_max_kv:
+        return "above the limit"
+    return "mixed"
+
+
+def evaluate(notice: Notice, answer: dict[str, Any], rules: Rules) -> Assessment:
+    """Check Claude's answer against the notice and apply the rules. Pure code."""
+    text = notice_text(notice)
+    not_verified: list[str] = []
+
+    def checked(name: str, given: str, quote: str, quote_optional: tuple[str, ...]) -> Quoted:
+        """A given quote must be in the notice; only `quote_optional` answers may have none."""
+        if given in quote_optional and not quote.strip():
+            return Quoted(given, "")
+        if _in_text(quote, text):
+            return Quoted(given, quote)
+        not_verified.append(f"{name} {given!r}: quote not in the notice: {quote!r}")
+        return Quoted("unclear", "")
+
+    equipment = tuple(
+        checked("equipment", item["category"], item["quote"], ("unclear",))
+        for item in answer["equipment"]
+    )
+    item_kind = checked(
+        "item kind", answer["item_kind"]["answer"], answer["item_kind"]["quote"], ("unclear",)
+    )
+    purchase = checked(
+        "purchase type",
+        answer["purchase_type"]["answer"],
+        answer["purchase_type"]["quote"],
+        ("unclear",),
+    )
+    voltage = checked(
+        "voltage",
+        answer["voltage"]["describes"],
+        answer["voltage"]["quote"],
+        ("none_stated", "unclear"),
+    )
+    if voltage.quote and not kilovolts(voltage.quote):
+        not_verified.append(f"voltage quote has no voltage in it: {voltage.quote!r}")
+        voltage = Quoted("unclear", "")
+    values = tuple(kilovolts(voltage.quote)) if voltage.answer == "equipment" else ()
+
+    requirements = []
+    for item in answer["title_requirements"]:
+        kind, value, quote = item["kind"], item["value"].strip(), item["quote"]
+        if not value or not _in_text(quote, text):
+            not_verified.append(f"{kind} {value!r}: quote not in the notice: {quote!r}")
+        elif not _numbers(value) <= _numbers(quote):
+            not_verified.append(f"{kind} {value!r}: has numbers that are not in {quote!r}")
+        else:
+            requirements.append(Requirement(kind, value, quote))
+
+    categories = [item.answer for item in equipment]
+    is_part = item_kind.answer == "part_or_kit"
+    points: dict[str, int] = {}
+    if any(c in rules.in_scope for c in categories):
+        if is_part:
+            points["part_or_kit"] = rules.points["part_or_kit"]
+        else:
+            points["equipment_in_scope"] = rules.points["equipment_in_scope"]
+    elif any(c in rules.possibly_in_scope for c in categories):
+        points["equipment_possibly_in_scope"] = rules.points["equipment_possibly_in_scope"]
+    if points:
+        if purchase.answer in rules.points:
+            points[purchase.answer] = rules.points[purchase.answer]
+        if values and max(values) <= rules.medium_max_kv:
+            points["equipment_voltage_within_limit"] = rules.points[
+                "equipment_voltage_within_limit"
+            ]
+
+    exclusions = []
+    if categories and all(c in rules.excluded for c in categories):
+        exclusions.append("all named equipment is outside the product scope")
+    if purchase.answer == "service_only" or item_kind.answer == "service":
+        exclusions.append("a service only; no goods are bought")
+    if values and min(values) > rules.medium_max_kv:
+        exclusions.append(f"equipment voltage above {rules.medium_max_kv:g} kV")
+
+    flags = []
+    if not any(c in rules.in_scope for c in categories):
+        flags.append(Flag.NOT_ENOUGH_INFORMATION)
+    if purchase.answer in WORKS:
+        flags.append(Flag.THROUGH_CONTRACTOR)
+    if is_part:
+        flags.append(Flag.PART_OR_KIT)
+    if voltage.answer == "unclear" or _band(values, rules) == "mixed":
+        flags.append(Flag.VOLTAGE_UNCLEAR)
+    if any(r.kind == "bidder_restriction" for r in requirements):
+        flags.append(Flag.BIDDER_RESTRICTION)
+    if not_verified:
+        flags.append(Flag.UNCHECKED_ANSWER)
+
+    return Assessment(
+        notice=notice,
+        outcome=Outcome.ASSESSED,
+        detail="",
+        equipment=equipment,
+        item_kind=item_kind,
+        purchase=purchase,
+        voltage=voltage,
+        kilovolts=values,
+        voltage_band=_band(values, rules),
+        requirements=tuple(requirements),
+        not_verified=tuple(not_verified),
+        points=tuple(points.items()),
+        score=0 if exclusions else sum(points.values()),
+        exclusions=tuple(exclusions),
+        flags=tuple(flags),
+        title_english=str(answer.get("title_english") or "").strip(),
+    )
+
+
+def _message(notice: Notice) -> str:
+    data = {"buyer": notice.buyer[0].value, "text": notice_text(notice)}
+    return "Tender data:\n" + json.dumps(data, ensure_ascii=False)
+
+
+def assess(
+    notices: Sequence[Notice], claude: Claude | None, instructions: Instructions, rules: Rules
+) -> tuple[Assessment, ...]:
+    """One request per notice, in the given order."""
+    results = []
+    for number, notice in enumerate(notices, start=1):
+        if claude is None:
+            results.append(Assessment(notice, Outcome.NOT_ASSESSED, "no API key was set"))
+            continue
+        reply = claude.ask(f"assessment {number}", instructions.text, _message(notice), SCHEMA)
+        if reply.status is not Status.OK:
+            results.append(
+                Assessment(notice, Outcome.NOT_ASSESSED, f"{reply.status}: {reply.detail}")
+            )
+            continue
+        try:
+            results.append(evaluate(notice, reply.answer, rules))
+        except (KeyError, TypeError, AttributeError) as error:
+            results.append(
+                Assessment(notice, Outcome.NOT_ASSESSED, f"reply has a missing field: {error!r}")
+            )
+    return tuple(results)

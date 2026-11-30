@@ -1,0 +1,274 @@
+"""Every request to Claude goes through here.
+
+A reply that is not usable is never read as an answer: callers get a status and must treat
+anything but OK as "not screened" or "not assessed". The API key is read only from the
+ANTHROPIC_API_KEY environment variable and is never printed or saved.
+"""
+
+import datetime as dt
+import json
+import os
+import time
+import tomllib
+from collections.abc import Callable
+from dataclasses import dataclass
+from enum import StrEnum
+from pathlib import Path
+from typing import Any
+
+from tender_radar.errors import ProfileError
+
+KEY_VARIABLE = "ANTHROPIC_API_KEY"
+API_URL = "https://api.anthropic.com"
+# Server-side retry on another model when a request is declined for policy reasons.
+FALLBACK_BETA = "server-side-fallback-2026-07-01"
+TIMEOUT_SECONDS = 600.0
+PRICE_KINDS = ("input", "output", "cache_write", "cache_read")
+
+
+@dataclass(frozen=True)
+class ModelSettings:
+    model: str
+    effort: str
+    max_tokens: int
+    spend_limit_usd: float
+    prices: dict[str, float]
+    """USD per million tokens, by kind."""
+    prices_checked: str
+
+
+def load_model_settings(path: Path) -> ModelSettings:
+    try:
+        document = tomllib.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
+        raise ProfileError(f"{path}: cannot read the model settings ({error})") from error
+    try:
+        prices = document["prices"]
+        settings = ModelSettings(
+            model=str(document["model"]),
+            effort=str(document["effort"]),
+            max_tokens=int(document["max_tokens"]),
+            spend_limit_usd=float(document["spend_limit_usd"]),
+            prices={kind: float(prices[kind]) for kind in PRICE_KINDS},
+            prices_checked=str(prices["checked"]),
+        )
+    except (KeyError, TypeError, ValueError) as error:
+        raise ProfileError(f"{path}: missing or invalid model setting ({error!r})") from error
+    if settings.max_tokens < 1 or settings.spend_limit_usd <= 0:
+        raise ProfileError(f"{path}: max_tokens and spend_limit_usd must be above 0")
+    if any(price < 0 for price in settings.prices.values()):
+        raise ProfileError(f"{path}: prices must not be negative")
+    return settings
+
+
+class Status(StrEnum):
+    OK = "ok"
+    REFUSED = "refused"
+    CUT_OFF = "cut off"
+    BAD_FORMAT = "wrong format"
+    FAILED = "request failed"
+    NOT_SENT = "not sent"
+
+
+@dataclass(frozen=True)
+class Reply:
+    status: Status
+    answer: Any
+    """The parsed JSON answer. None unless the status is OK."""
+    detail: str
+    """Why the status is not OK, for the report."""
+    model: str | None
+    """The model that served the reply."""
+    fallback: bool
+    """True if another model answered after a policy decline."""
+    request_id: str | None
+    input_tokens: int
+    output_tokens: int
+    cost_usd: float
+    seconds: float
+
+
+class ClaudeError(Exception):
+    """A request failed. `fatal` means every further request would fail the same way."""
+
+    def __init__(self, message: str, *, fatal: bool) -> None:
+        super().__init__(message)
+        self.fatal = fatal
+
+
+RawSend = Callable[[dict[str, Any]], dict[str, Any]]
+"""Sends one request (keyword arguments for the Messages API) and returns the reply as a
+plain dict. Raises ClaudeError."""
+
+
+def estimate_cost(usage: dict[str, Any], prices: dict[str, float]) -> float:
+    """From reported tokens. If attempts on several models are listed, every one is counted."""
+    attempts = usage.get("iterations") or [usage]
+    total = 0.0
+    for part in attempts:
+        total += (part.get("input_tokens") or 0) * prices["input"]
+        total += (part.get("output_tokens") or 0) * prices["output"]
+        total += (part.get("cache_creation_input_tokens") or 0) * prices["cache_write"]
+        total += (part.get("cache_read_input_tokens") or 0) * prices["cache_read"]
+    return total / 1_000_000
+
+
+def _judge(raw: dict[str, Any]) -> tuple[Status, Any, str]:
+    stop = raw.get("stop_reason")
+    if stop == "refusal":
+        return Status.REFUSED, None, "Claude declined the request"
+    if stop == "max_tokens":
+        return Status.CUT_OFF, None, "the reply was cut off at the length limit"
+    if stop != "end_turn":
+        return Status.BAD_FORMAT, None, f"unexpected stop reason: {stop!r}"
+    text = "".join(
+        block.get("text", "") for block in raw.get("content") or [] if block.get("type") == "text"
+    )
+    try:
+        return Status.OK, json.loads(text), ""
+    except ValueError:
+        return Status.BAD_FORMAT, None, "the reply is not valid JSON"
+
+
+class Claude:
+    """Sends requests one at a time, keeps the run's spending under its limit and records
+    every request and reply in `log` (JSON lines) if given."""
+
+    def __init__(
+        self,
+        settings: ModelSettings,
+        send: RawSend,
+        log: Path | None = None,
+        clock: Callable[[], float] = time.monotonic,
+        redact: Callable[[str], str] = lambda text: text,
+    ) -> None:
+        self.settings = settings
+        self._send = send
+        self._log = log
+        self._clock = clock
+        self._redact = redact
+        self.spent_usd = 0.0
+        self.requests = 0
+        self.stopped: str | None = None
+        """Why no further request will be sent, once that is so."""
+
+    def ask(self, purpose: str, system: str, user: str, schema: dict[str, Any]) -> Reply:
+        """`purpose` labels the request in the record, for example "screening batch 3"."""
+        if self.stopped is None and self.spent_usd >= self.settings.spend_limit_usd:
+            self.stopped = (
+                f"spending limit of ${self.settings.spend_limit_usd:.2f} for this run reached"
+            )
+        if self.stopped is not None:
+            return self._unsent(self.stopped)
+        request = {
+            "model": self.settings.model,
+            "max_tokens": self.settings.max_tokens,
+            "system": system,
+            "output_config": {
+                "effort": self.settings.effort,
+                "format": {"type": "json_schema", "schema": schema},
+            },
+            "messages": [{"role": "user", "content": user}],
+        }
+        started = self._clock()
+        self.requests += 1
+        try:
+            raw = self._send(request)
+        except ClaudeError as error:
+            message = self._redact(str(error))
+            if error.fatal:
+                self.stopped = f"Claude requests stopped: {message}"
+            reply = Reply(
+                Status.FAILED,
+                None,
+                message,
+                None,
+                False,
+                None,
+                0,
+                0,
+                0.0,
+                round(self._clock() - started, 2),
+            )
+            self._record(purpose, request, None, reply)
+            return reply
+        usage = raw.get("usage") or {}
+        cost = estimate_cost(usage, self.settings.prices)
+        self.spent_usd += cost
+        status, answer, detail = _judge(raw)
+        reply = Reply(
+            status=status,
+            answer=answer,
+            detail=detail,
+            model=raw.get("model"),
+            fallback=any(
+                part.get("type") == "fallback_message" for part in usage.get("iterations") or []
+            ),
+            request_id=raw.get("request_id"),
+            input_tokens=usage.get("input_tokens") or 0,
+            output_tokens=usage.get("output_tokens") or 0,
+            cost_usd=cost,
+            seconds=round(self._clock() - started, 2),
+        )
+        self._record(purpose, request, raw, reply)
+        return reply
+
+    def _unsent(self, why: str) -> Reply:
+        return Reply(Status.NOT_SENT, None, why, None, False, None, 0, 0, 0.0, 0.0)
+
+    def _record(
+        self, purpose: str, request: dict[str, Any], raw: dict[str, Any] | None, reply: Reply
+    ) -> None:
+        if self._log is None:
+            return
+        entry = {
+            "at": dt.datetime.now(dt.UTC).isoformat(),
+            "purpose": purpose,
+            "status": reply.status,
+            "detail": reply.detail,
+            "cost_usd": reply.cost_usd,
+            "seconds": reply.seconds,
+            "request": request,
+            "reply": raw,
+        }
+        text = self._redact(json.dumps(entry, ensure_ascii=False))
+        with self._log.open("a", encoding="utf-8") as handle:
+            handle.write(text + "\n")
+
+
+def anthropic_sender(key: str, fallback: bool = True) -> RawSend:  # pragma: no cover
+    """The real connection, through the official SDK. Not used by the tests."""
+    import anthropic
+
+    client = anthropic.Anthropic(api_key=key, base_url=API_URL, timeout=TIMEOUT_SECONDS)
+    extra: dict[str, Any] = {"betas": [FALLBACK_BETA], "fallbacks": "default"} if fallback else {}
+    fatal = (
+        anthropic.AuthenticationError,
+        anthropic.PermissionDeniedError,
+        anthropic.NotFoundError,
+        anthropic.BadRequestError,
+    )
+
+    def send(request: dict[str, Any]) -> dict[str, Any]:
+        try:
+            response = client.beta.messages.create(**request, **extra)
+        except fatal as error:
+            raise ClaudeError(f"{type(error).__name__}: {error}", fatal=True) from error
+        except anthropic.APIError as error:
+            raise ClaudeError(f"{type(error).__name__}: {error}", fatal=False) from error
+        return {**response.to_dict(mode="json"), "request_id": response._request_id}
+
+    return send
+
+
+def from_environment(settings: ModelSettings, log: Path | None = None) -> Claude | None:
+    """None if the key is not set: the caller must report that Claude steps were skipped."""
+    key = os.environ.get(KEY_VARIABLE, "").strip()
+    if not key:
+        return None
+    # Nothing in the environment may redirect the key or log requests with it.
+    for name in ("ANTHROPIC_LOG", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_CUSTOM_HEADERS"):
+        os.environ.pop(name, None)
+    return Claude(
+        settings, anthropic_sender(key), log, redact=lambda text: text.replace(key, "[hidden]")
+    )

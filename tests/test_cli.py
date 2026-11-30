@@ -42,7 +42,8 @@ def load(path: Path) -> Any:
 
 
 def arguments(out: Path, *extra: str) -> list[str]:
-    return ["--out", str(out), "--profile", PROFILE, *extra]
+    """Shortlist only: the agent's steps are tested in test_pipeline.py."""
+    return ["--out", str(out), "--profile", PROFILE, "--selection", "none", *extra]
 
 
 def test_a_run_reads_both_sources_and_writes_traceable_output(

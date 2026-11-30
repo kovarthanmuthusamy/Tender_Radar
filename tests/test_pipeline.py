@@ -1,0 +1,170 @@
+"""The whole program with a fake Claude and fake sites. All tenders are SYNTHETIC."""
+
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from synthetic import FakeSite, bid_csv, feed, kr_row, record
+from tender_radar import llm
+from tender_radar.__main__ import main
+from tender_radar.sources.hk_gld import FEED_URL
+from tender_radar.sources.kr_alio import CSV_URL
+
+PROFILE = str(Path(__file__).parents[1] / "config" / "product_profile.toml")
+BOARD = "합성 시험용 분전반 구매"
+PANEL = "합성 시험용 전원분배판넬 구매"
+CHAIR = "합성 시험용 의자 구매"
+
+
+def site() -> FakeSite:
+    rows = [kr_row(title=BOARD), kr_row(title=PANEL), kr_row(title=CHAIR)]
+    return FakeSite({CSV_URL: (200, bid_csv(rows)), FEED_URL: (200, feed([record()]))})
+
+
+def fake_reply(request: dict[str, Any]) -> dict[str, Any]:
+    """Screening flags panels; assessment finds boards and panels. Everything else: nothing."""
+    content = request["messages"][0]["content"]
+    if "results" in request["output_config"]["format"]["schema"]["properties"]:
+        rows = []
+        for line in content.splitlines():
+            number, _, text = line.partition(". ")
+            if number.isdigit():
+                hit = "판넬" in text
+                rows.append(
+                    {
+                        "number": int(number),
+                        "answer": "yes" if hit else "no",
+                        "quote": "판넬" if hit else "",
+                    }
+                )
+        body: Any = {"results": rows}
+    else:
+        word = "분전반" if "분전반" in content else "판넬" if "판넬" in content else None
+        body = {
+            "equipment": [{"category": "distribution_board", "quote": word}] if word else [],
+            "item_kind": {
+                "answer": "complete_equipment" if word else "unclear",
+                "quote": word or "",
+            },
+            "purchase_type": {"answer": "direct_supply_stated", "quote": "구매"},
+            "voltage": {"describes": "none_stated", "quote": ""},
+            "title_requirements": [],
+            "title_english": "Synthetic test purchase",
+        }
+    return {
+        "model": "claude-test",
+        "stop_reason": "end_turn",
+        "content": [{"type": "text", "text": json.dumps(body, ensure_ascii=False)}],
+        "usage": {"input_tokens": 100, "output_tokens": 20},
+    }
+
+
+def factory(limit: float = 5.0) -> Any:
+    def make(settings: llm.ModelSettings, log: Path) -> llm.Claude:
+        test_settings = llm.ModelSettings(
+            "claude-test", "medium", 100, limit, settings.prices, "test"
+        )
+        return llm.Claude(test_settings, fake_reply, log)
+
+    return make
+
+
+def run(tmp_path: Path, *extra: str, **kwargs: Any) -> tuple[int, Path]:
+    out = tmp_path / "out"
+    code = main(
+        ["--out", str(out), "--profile", PROFILE, *extra],
+        sleep=lambda s: None,
+        **{"transport": site(), "claude_factory": factory(), **kwargs},
+    )
+    (run_dir,) = out.iterdir()
+    return code, run_dir
+
+
+def load(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def titles(report: Any) -> list[str]:
+    return [t["title"][0]["value"] for t in report["tenders"]]
+
+
+def test_compare_writes_two_reports_that_differ_only_in_selection(tmp_path: Path) -> None:
+    code, run_dir = run(tmp_path, "--selection", "compare")
+    assert code == 0
+    keywords = load(run_dir / "report-keywords.json")
+    screened = load(run_dir / "report-screened.json")
+    assert titles(keywords) == [BOARD]
+    assert sorted(titles(screened)) == sorted([BOARD, PANEL])
+    board = [t for t in screened["tenders"] if t["title"][0]["value"] == BOARD]
+    assert board[0] == keywords["tenders"][0]
+    summary = load(run_dir / "agent.json")
+    assert summary["keyword_selected"] == 1
+    assert summary["screening_flagged"] == 1
+    assert summary["incomplete"] == []
+    assert (run_dir / "claude.jsonl").exists()
+    assert (run_dir / "report-keywords.md").read_text(encoding="utf-8").startswith("# Tender")
+
+
+def test_documents_are_looked_up_for_go_and_review_only_and_failures_are_titles_only(
+    tmp_path: Path,
+) -> None:
+    sites = site()
+    code, run_dir = run(tmp_path, "--selection", "screened", transport=sites)
+    assert code == 0
+    searches = [u for u in sites.requested if "findBidList" in u]
+    assert len(searches) == 2
+    report = load(run_dir / "report.json")
+    assert report["counts"]["titles_only_by_reason"] == {"document lookup failed": 2}
+
+
+def test_without_a_key_the_run_is_incomplete_and_says_so(tmp_path: Path) -> None:
+    sites = site()
+    code, run_dir = run(
+        tmp_path,
+        "--selection",
+        "keywords",
+        transport=sites,
+        claude_factory=lambda settings, log: None,
+    )
+    assert code == 2
+    report = load(run_dir / "report.json")
+    assert report["counts"]["not_assessed"] == 1
+    assert report["counts"]["go"] == 0
+    assert not any("findBidList" in u for u in sites.requested)
+    assert "no API key" in " ".join(load(run_dir / "agent.json")["incomplete"])
+
+
+def test_the_spending_limit_makes_the_run_incomplete(tmp_path: Path) -> None:
+    code, run_dir = run(tmp_path, "--selection", "screened", claude_factory=factory(0.0001))
+    assert code == 2
+    assert any("spending limit" in r for r in load(run_dir / "agent.json")["incomplete"])
+
+
+def test_a_saved_run_is_reused_without_downloading(tmp_path: Path) -> None:
+    first, first_dir = run(tmp_path / "a", "--selection", "none")
+    assert first == 0
+    sites = site()
+    code, run_dir = run(
+        tmp_path / "b", "--selection", "keywords", "--from-run", str(first_dir), transport=sites
+    )
+    assert code == 0
+    assert CSV_URL not in sites.requested
+    assert FEED_URL not in sites.requested
+    fetch = load(run_dir / "kr-alio" / "fetch.json")
+    assert fetch["reused_from"] == str(first_dir)
+    assert (run_dir / "kr-alio" / "bid-list.csv").read_bytes() == (
+        first_dir / "kr-alio" / "bid-list.csv"
+    ).read_bytes()
+
+
+def test_a_changed_saved_file_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _, first_dir = run(tmp_path / "a", "--selection", "none")
+    with (first_dir / "kr-alio" / "bid-list.csv").open("ab") as handle:
+        handle.write(b"tampered\n")
+    code, _ = run(tmp_path / "b", "--selection", "none", "--from-run", str(first_dir))
+    assert code == 2
+    assert "does not match its recorded SHA-256" in capsys.readouterr().err

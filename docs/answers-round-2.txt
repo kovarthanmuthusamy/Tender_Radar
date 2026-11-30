@@ -1,0 +1,11 @@
+Reply from MING Labs to the second round of questions (sent by the project lead, received 2026-11-30).
+Their numbers do not match ours: their 4 answers our question 5. Our question 4 (all matches instead of up to 20) was not answered.
+
+Short answers:
+
+1. Rerun feed: we rerun it on the public sources you chose. We won't give it our own data.
+2. Production: in practice the tenders that matter sit behind supplier logins, so keeping collection separate from assessment is exactly right. For this test, public portals only.
+3. Specifications: yes, mark it "not in source" and never infer. Please also report how many of your tenders had full documents and how many had titles only.
+4. Scope: your limits are fine. Load-break switches in scope, low voltage up to 1 kV, medium voltage above 1 kV up to 52 kV, and spare parts and repair kits flagged for the account manager rather than rejected.
+
+Delivery on 4 December stands.

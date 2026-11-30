@@ -1,0 +1,137 @@
+"""All notices and answers are SYNTHETIC."""
+
+import datetime as dt
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from tender_radar.assessment import Assessment, Outcome, evaluate, load_rules
+from tender_radar.decision import Result, decide, decide_all, ordered
+from tender_radar.notice import Link, LinkKind, Notice, SourceDate, SourceText
+
+RULES = load_rules(Path(__file__).parents[1] / "config" / "assessment.toml")
+TITLE = "합성 23kV 분전반 19면 구매 - 지역제한"
+
+
+def notice(closes: str = "2999-01-02") -> Notice:
+    day = dt.date.fromisoformat(closes)
+    return Notice(
+        source_id="synthetic",
+        positions=(1,),
+        title=(SourceText("title", "ko", TITLE),),
+        buyer=(SourceText("buyer", "ko", "합성 시험기관"),),
+        link=Link("https://example.invalid/list", LinkKind.LIST),
+        closes=SourceDate("closes", closes, day, None),
+    )
+
+
+def assessed(
+    category: str = "distribution_board",
+    kind: str = "complete_equipment",
+    purchase: str = "direct_supply_stated",
+    voltage: tuple[str, str] = ("none_stated", ""),
+    requirements: list[tuple[str, str, str]] | None = None,
+    closes: str = "2999-01-02",
+    quote: str = "분전반",
+) -> Assessment:
+    answer: dict[str, Any] = {
+        "equipment": [{"category": category, "quote": quote}],
+        "item_kind": {"answer": kind, "quote": "분전반"},
+        "purchase_type": {"answer": purchase, "quote": "구매"},
+        "voltage": {"describes": voltage[0], "quote": voltage[1]},
+        "title_requirements": [
+            {"kind": k, "value": v, "quote": q} for k, v, q in (requirements or [])
+        ],
+    }
+    return evaluate(notice(closes), answer, RULES)
+
+
+def test_go_needs_complete_in_scope_equipment_bought_directly_with_no_doubt() -> None:
+    decision = decide(assessed())
+    assert decision.result is Result.GO
+    assert decision.reasons == ()
+    assert decision.score == 55 + 35
+
+
+@pytest.mark.parametrize(
+    ("changes", "reason"),
+    [
+        ({"kind": "part_or_kit"}, "spare part or kit"),
+        ({"kind": "unclear"}, "not shown to be complete equipment"),
+        ({"purchase": "works_supply_not_shown"}, "contractor"),
+        ({"purchase": "unclear"}, "direct purchase not shown"),
+        ({"category": "circuit_breaker"}, "not enough information"),
+        ({"voltage": ("unclear", "23kV")}, "not clear what it describes"),
+        ({"requirements": [("bidder_restriction", "regional", "지역제한")]}, "who may bid"),
+        ({"quote": "없는 말"}, "quote is not in the notice"),
+    ],
+)
+def test_any_doubt_sends_it_to_review(changes: dict[str, Any], reason: str) -> None:
+    decision = decide(assessed(**changes))
+    assert decision.result is Result.REVIEW
+    assert any(reason in item for item in decision.reasons), decision.reasons
+
+
+def test_a_closing_date_hold_sends_it_to_review() -> None:
+    decision = decide(assessed(), hold="no closing date given")
+    assert decision.result is Result.REVIEW
+    assert "no closing date given" in decision.reasons
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [{"category": "transformer"}, {"purchase": "service_only"}, {"voltage": ("equipment", "23kV")}],
+)
+def test_no_go_only_with_a_checked_exclusion(changes: dict[str, Any]) -> None:
+    decision = decide(assessed(**changes))
+    excluded = bool(decision.assessment.exclusions)
+    assert (decision.result is Result.NO_GO) is excluded
+    if excluded:
+        assert decision.score == 0
+        assert decision.reasons == decision.assessment.exclusions
+
+
+def test_not_assessed_is_review_never_no_go() -> None:
+    item = Assessment(notice(), Outcome.NOT_ASSESSED, "cut off: the reply was cut off")
+    decision = decide(item)
+    assert decision.result is Result.REVIEW
+    assert "Not assessed" in decision.reasoning
+
+
+def test_reasoning_names_each_checked_fact_and_says_what_is_missing() -> None:
+    text = decide(
+        assessed(
+            purchase="direct_supply_inferred",
+            requirements=[("quantity", "19 panels", "19면")],
+        )
+    ).reasoning
+    assert "distribution board (`분전반`)" in text
+    assert "purchase inferred" in text
+    assert "Voltage: not in source" in text
+    assert "19 panels (`19면`" in text
+
+
+def test_order_is_go_review_no_go_then_score_then_closing_date() -> None:
+    decisions = decide_all(
+        [
+            assessed(category="transformer"),
+            assessed(purchase="works_supply_not_shown", closes="2999-01-05"),
+            assessed(purchase="works_supply_not_shown", closes="2999-01-03"),
+            assessed(purchase="direct_supply_inferred"),
+            assessed(),
+        ]
+    )
+    result = [(d.result, d.score, d.closes_sort_key) for d in ordered(decisions)]
+    assert result == [
+        (Result.GO, 90, "2999-01-02"),
+        (Result.GO, 85, "2999-01-02"),
+        (Result.REVIEW, 65, "2999-01-03"),
+        (Result.REVIEW, 65, "2999-01-05"),
+        (Result.NO_GO, 0, "2999-01-02"),
+    ]
+
+
+def test_holds_are_matched_by_position() -> None:
+    decisions = decide_all([assessed(), assessed()], {1: "closes on the run date"})
+    assert [d.result for d in decisions] == [Result.GO, Result.REVIEW]

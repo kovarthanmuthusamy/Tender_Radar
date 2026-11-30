@@ -1,0 +1,155 @@
+"""Claude is replaced by fake replies here. No test sends a request."""
+
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from tender_radar import llm
+from tender_radar.errors import ProfileError
+from tender_radar.llm import Claude, ClaudeError, ModelSettings, Status
+
+PROJECT_SETTINGS = Path(__file__).parents[1] / "config" / "model.toml"
+PRICES = {"input": 2.0, "output": 10.0, "cache_write": 2.5, "cache_read": 0.1}
+SETTINGS = ModelSettings("claude-test", "medium", 1000, 0.05, PRICES, "2000-01-01")
+SCHEMA: dict[str, Any] = {"type": "object"}
+
+
+def raw(text: str = '{"answer": 1}', stop: str = "end_turn", **usage: Any) -> dict[str, Any]:
+    return {
+        "model": "claude-test",
+        "stop_reason": stop,
+        "request_id": "req_test",
+        "content": [{"type": "thinking", "thinking": ""}, {"type": "text", "text": text}],
+        "usage": {"input_tokens": 1000, "output_tokens": 100, **usage},
+    }
+
+
+class Fake:
+    def __init__(self, *replies: dict[str, Any] | ClaudeError) -> None:
+        self.replies = list(replies)
+        self.sent: list[dict[str, Any]] = []
+
+    def __call__(self, request: dict[str, Any]) -> dict[str, Any]:
+        self.sent.append(request)
+        reply = self.replies.pop(0)
+        if isinstance(reply, ClaudeError):
+            raise reply
+        return reply
+
+
+def ask(claude: Claude) -> llm.Reply:
+    return claude.ask("test", "instructions", "tender text", SCHEMA)
+
+
+def test_the_project_settings_load() -> None:
+    settings = llm.load_model_settings(PROJECT_SETTINGS)
+    assert settings.model == "claude-sonnet-5-5"
+    assert settings.spend_limit_usd == 5.0
+
+
+def test_a_good_reply_is_parsed_and_costed_and_the_request_has_the_settings() -> None:
+    fake = Fake(raw())
+    reply = ask(Claude(SETTINGS, fake))
+    assert reply.status is Status.OK
+    assert reply.answer == {"answer": 1}
+    assert reply.model == "claude-test"
+    assert reply.cost_usd == pytest.approx((1000 * 2.0 + 100 * 10.0) / 1_000_000)
+    request = fake.sent[0]
+    assert request["model"] == "claude-test"
+    assert request["output_config"]["effort"] == "medium"
+    assert request["output_config"]["format"]["schema"] == SCHEMA
+    assert request["messages"] == [{"role": "user", "content": "tender text"}]
+
+
+@pytest.mark.parametrize(
+    ("reply", "status"),
+    [
+        (raw("", "refusal"), Status.REFUSED),
+        (raw('{"ans', "max_tokens"), Status.CUT_OFF),
+        (raw("not json"), Status.BAD_FORMAT),
+        (raw("{}", "pause_turn"), Status.BAD_FORMAT),
+    ],
+)
+def test_an_unusable_reply_has_no_answer(reply: dict[str, Any], status: Status) -> None:
+    result = ask(Claude(SETTINGS, Fake(reply)))
+    assert result.status is status
+    assert result.answer is None
+    assert result.detail
+
+
+def test_a_fallback_answer_is_marked_and_every_attempt_is_costed() -> None:
+    iterations = [
+        {"type": "message", "input_tokens": 1000, "output_tokens": 0},
+        {"type": "fallback_message", "input_tokens": 1000, "output_tokens": 100},
+    ]
+    reply = ask(Claude(SETTINGS, Fake(raw(iterations=iterations))))
+    assert reply.fallback
+    assert reply.cost_usd == pytest.approx((2000 * 2.0 + 100 * 10.0) / 1_000_000)
+
+
+def test_a_passing_failure_affects_one_request_only() -> None:
+    claude = Claude(SETTINGS, Fake(ClaudeError("overloaded", fatal=False), raw()))
+    assert ask(claude).status is Status.FAILED
+    assert ask(claude).status is Status.OK
+
+
+def test_a_fatal_failure_stops_every_further_request() -> None:
+    fake = Fake(ClaudeError("invalid key", fatal=True), raw())
+    claude = Claude(SETTINGS, fake)
+    assert ask(claude).status is Status.FAILED
+    later = ask(claude)
+    assert later.status is Status.NOT_SENT
+    assert "invalid key" in later.detail
+    assert len(fake.sent) == 1
+
+
+def test_nothing_is_sent_once_the_spending_limit_is_reached() -> None:
+    # Each reply costs 0.003 USD; the limit is 0.05.
+    fake = Fake(*[raw() for _ in range(30)])
+    claude = Claude(SETTINGS, fake)
+    statuses = [ask(claude).status for _ in range(30)]
+    assert statuses.count(Status.OK) == 17
+    assert set(statuses[17:]) == {Status.NOT_SENT}
+    assert claude.stopped is not None and "spending limit" in claude.stopped
+    assert len(fake.sent) == 17
+
+
+def test_every_request_and_reply_is_recorded_without_the_key(tmp_path: Path) -> None:
+    log = tmp_path / "claude.jsonl"
+    secret = "sk-test-SECRET"  # noqa: S105 - a fake key for the redaction check
+    fake = Fake(raw(), ClaudeError(f"bad key {secret}", fatal=True))
+    claude = Claude(SETTINGS, fake, log, redact=lambda text: text.replace(secret, "[hidden]"))
+    ask(claude)
+    failed = ask(claude)
+    assert secret not in failed.detail
+    text = log.read_text(encoding="utf-8")
+    assert secret not in text
+    entries = [json.loads(line) for line in text.splitlines()]
+    assert [entry["status"] for entry in entries] == ["ok", "request failed"]
+    assert entries[0]["request"]["system"] == "instructions"
+    assert entries[0]["reply"]["request_id"] == "req_test"
+
+
+def test_without_a_key_there_is_no_client(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv(llm.KEY_VARIABLE, raising=False)
+    assert llm.from_environment(SETTINGS) is None
+    monkeypatch.setenv(llm.KEY_VARIABLE, "  ")
+    assert llm.from_environment(SETTINGS) is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "not toml [",
+        'model = "m"\neffort = "low"\nmax_tokens = 10\nspend_limit_usd = 1\n',
+        'model = "m"\neffort = "low"\nmax_tokens = 0\nspend_limit_usd = 1\n'
+        '[prices]\nchecked = "x"\ninput = 1\noutput = 1\ncache_write = 1\ncache_read = 1\n',
+    ],
+)
+def test_bad_settings_are_refused(tmp_path: Path, text: str) -> None:
+    path = tmp_path / "model.toml"
+    path.write_text(text, encoding="utf-8")
+    with pytest.raises(ProfileError):
+        llm.load_model_settings(path)
