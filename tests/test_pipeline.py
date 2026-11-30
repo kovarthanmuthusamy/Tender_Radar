@@ -198,3 +198,19 @@ def test_tenders_not_assessed_get_no_document_lookups(tmp_path: Path) -> None:
     assert code == 2
     assert not any("findBidList" in u for u in sites.requested)
     assert "credit balance" in " ".join(load(run_dir / "agent.json")["incomplete"])
+
+
+def test_screened_is_the_default_selection(tmp_path: Path) -> None:
+    code, run_dir = run(tmp_path)
+    assert code == 0
+    assert load(run_dir / "agent.json")["selection"] == "screened"
+
+
+def test_file_test_mode_needs_no_key_and_says_so(tmp_path: Path) -> None:
+    files = tmp_path / "files"
+    code, run_dir = run(tmp_path, "--claude-files", str(files), claude_factory=llm.from_environment)
+    assert code == 2
+    assert any((files / "requests").iterdir())
+    report = (run_dir / "report.md").read_text(encoding="utf-8")
+    assert llm.FILE_MODEL in report
+    assert "claude-sonnet" not in report

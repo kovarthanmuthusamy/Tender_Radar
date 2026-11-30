@@ -15,7 +15,7 @@ import time
 import traceback
 from collections import Counter
 from collections.abc import Callable, Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import NoReturn
 
@@ -318,8 +318,10 @@ def main(
     parser.add_argument(
         "--selection",
         choices=pipeline.SELECTIONS,
-        default="keywords",
-        help="none: shortlist only; keywords; screened: keywords plus Claude screening; "
+        # Default chosen by the project lead on 2026-11-30 after the live compare run
+        # runs/20261130T190823406455Z: screening cost $0.01 and found a tender keywords missed.
+        default="screened",
+        help="none: shortlist only; keywords; screened (default): keywords plus Claude screening; "
         "compare: both reports from one run",
     )
     parser.add_argument(
@@ -335,7 +337,20 @@ def main(
         default=None,
         help="reuse the source files saved in this earlier run folder instead of downloading",
     )
+    parser.add_argument(
+        "--claude-files",
+        type=Path,
+        default=None,
+        help="test mode without an API key: save each Claude request in this folder and read "
+        "its answer from a file there; reports name the model as answered from files",
+    )
     args = parser.parse_args(argv)
+    if args.claude_files is not None:
+        folder = args.claude_files
+
+        def claude_factory(settings: llm.ModelSettings, log: Path) -> llm.Claude | None:
+            return llm.Claude(settings, llm.file_sender(folder), log)
+
     if args.dataset:
         if args.from_run is not None:
             parser.error("--dataset and --from-run cannot be used together")
@@ -350,6 +365,21 @@ def main(
         terms = load_search_terms(args.profile)
         terms.require([language for source in sources for language in source.info.languages])
         settings = None if args.selection == "none" else pipeline.load_settings(args.profile.parent)
+        if settings is not None and args.claude_files is not None:
+            # Every report and log must show the answers did not come from Claude.
+            model = settings.model
+            screening = model.screening
+            settings = replace(
+                settings,
+                model=replace(
+                    model,
+                    model=llm.FILE_MODEL,
+                    fallback=False,
+                    screening=replace(screening, model=llm.FILE_MODEL, fallback=False)
+                    if screening
+                    else None,
+                ),
+            )
     except ProfileError as error:
         print(f"RUN FAILED: {error}", file=sys.stderr)
         print("This does not mean there are no tenders.", file=sys.stderr)

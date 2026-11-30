@@ -16,6 +16,7 @@ from typing import Any
 
 from tender_radar import report
 from tender_radar.assessment import Outcome, Rules, assess, load_rules
+from tender_radar.bidder_rules import BidderRules, load_bidder_rules
 from tender_radar.decision import Decision, Result, decide_all
 from tender_radar.documents import DocumentStatus, Site, find_documents, load_sites
 from tender_radar.llm import Claude, ModelSettings, load_model_settings
@@ -40,6 +41,7 @@ class Settings:
     requirements: Instructions
     rules: Rules
     sites: dict[str, Site]
+    bidders: BidderRules
 
 
 def load_settings(config: Path) -> Settings:
@@ -51,6 +53,7 @@ def load_settings(config: Path) -> Settings:
         requirements=load_instructions(config / "prompts" / "requirements.txt"),
         rules=load_rules(config / "assessment.toml"),
         sites=load_sites(config / "document_sites.toml"),
+        bidders=load_bidder_rules(config / "bidder_rules.toml"),
     )
 
 
@@ -109,7 +112,7 @@ def run_agent(
 
     to_assess = keyword_notices + flagged
     assessments = assess(to_assess, claude, settings.assessment, settings.rules)
-    decisions = decide_all(assessments, holds)
+    decisions = decide_all(assessments, holds, settings.bidders.reasons)
     lost = sum(a.outcome is Outcome.NOT_ASSESSED for a in assessments)
     if lost and claude is not None:
         outcome.incomplete.append(f"{lost} selected notices were not assessed")
@@ -164,6 +167,11 @@ def run_agent(
                 "requirements": settings.requirements.version,
             },
             open_not_selected=not_selected,
+            notes=tuple(
+                note.text
+                for note in settings.bidders.notes
+                if any(s["id"] == note.source for s in selection_result["sources"])
+            ),
         )
         md, _ = report.write(run_dir, name, facts, chosen_decisions, documents, screened, extracted)
         outcome.reports.append(md)

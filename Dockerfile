@@ -21,7 +21,7 @@ RUN pip install --no-deps .
 
 # Settings only. The API key is never copied in: it is passed at run time.
 COPY config/product_profile.toml config/model.toml config/assessment.toml \
-     config/document_sites.toml ./config/
+     config/document_sites.toml config/bidder_rules.toml ./config/
 COPY config/prompts ./config/prompts
 
 RUN mkdir /app/runs && chown radar:radar /app/runs

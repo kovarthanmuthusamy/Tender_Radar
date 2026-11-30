@@ -136,3 +136,30 @@ def test_order_is_go_review_no_go_then_score_then_closing_date() -> None:
 def test_holds_are_matched_by_position() -> None:
     decisions = decide_all([assessed(), assessed()], {1: "closes on the run date"})
     assert [d.result for d in decisions] == [Result.GO, Result.REVIEW]
+
+
+def test_a_bidder_restriction_reason_says_what_it_is_with_its_quote() -> None:
+    decision = decide(assessed(requirements=[("bidder_restriction", "regional", "지역제한")]))
+
+    assert decision.result is Result.REVIEW
+    assert "the text states a restriction on who may bid: regional (`지역제한`)" in decision.reasons
+
+
+def test_review_and_no_go_cannot_exist_without_a_reason() -> None:
+    from tender_radar.decision import Decision
+
+    go = decide(assessed())
+    with pytest.raises(ValueError):
+        Decision(go.assessment, Result.REVIEW, 0, (), "x")
+    with pytest.raises(ValueError):
+        Decision(go.assessment, Result.NO_GO, 0, (), "x")
+    with pytest.raises(ValueError):
+        Decision(go.assessment, Result.GO, 90, ("a doubt",), "x")
+
+
+def test_bidder_rule_reasons_make_review_but_never_no_go() -> None:
+    go = decide(assessed(), bidders=("restricted to small and medium companies (`중기간`)",))
+    assert go.result is Result.REVIEW
+    assert go.reasons == ("restricted to small and medium companies (`중기간`)",)
+    excluded = decide(assessed(category="transformer"), bidders=("x",))
+    assert excluded.result is Result.NO_GO

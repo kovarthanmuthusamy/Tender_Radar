@@ -6,11 +6,12 @@ account manager. Closed notices never reach this step (shortlist.py leaves them 
 NO-GO here always means a checked exclusion.
 """
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
 from tender_radar.assessment import Assessment, Flag, Outcome
+from tender_radar.notice import Notice
 
 DIRECT = ("direct_supply_stated", "direct_supply_inferred")
 PURCHASE_WORDS = {
@@ -42,6 +43,11 @@ class Decision:
     reasoning: str
     """Written by code from checked facts only."""
     closes_sort_key: str = "9999-12-31"
+
+    def __post_init__(self) -> None:
+        # Every REVIEW and NO-GO must say why; a GO must have no doubt left.
+        if (self.result is Result.GO) == bool(self.reasons):
+            raise ValueError(f"{self.result} with reasons {self.reasons!r}")
 
 
 def _quoted(answer: str, quote: str) -> str:
@@ -86,8 +92,23 @@ def reasoning(assessment: Assessment) -> str:
     return ". ".join(parts) + "."
 
 
-def decide(assessment: Assessment, hold: str | None = None) -> Decision:
-    """`hold` is why the closing date needs a person (from shortlist.py), if it does."""
+def _reason(flag: Flag, assessment: Assessment) -> str:
+    """The flag's text; a bidder restriction also says what it is, with its quote."""
+    if flag is not Flag.BIDDER_RESTRICTION:
+        return str(flag)
+    stated = [
+        f"{r.value} (`{r.quote}`)"
+        for r in assessment.requirements
+        if r.kind == "bidder_restriction"
+    ]
+    return f"{flag}: {'; '.join(stated)}" if stated else str(flag)
+
+
+def decide(
+    assessment: Assessment, hold: str | None = None, bidders: Sequence[str] = ()
+) -> Decision:
+    """`hold` is why the closing date needs a person (from shortlist.py), if it does.
+    `bidders` are reasons from the fixed bidder rules (bidder_rules.py); they never exclude."""
     closes = assessment.notice.closes
     key = closes.day.isoformat() if closes else "9999-12-31"
     text = reasoning(assessment)
@@ -95,11 +116,12 @@ def decide(assessment: Assessment, hold: str | None = None) -> Decision:
         reasons = [f"not assessed: {assessment.detail}"]
         if hold:
             reasons.append(hold)
+        reasons += bidders
         return Decision(assessment, Result.REVIEW, 0, tuple(reasons), text, key)
     if assessment.exclusions:
         return Decision(assessment, Result.NO_GO, 0, assessment.exclusions, text, key)
 
-    reasons = [str(flag) for flag in assessment.flags]
+    reasons = [_reason(flag, assessment) for flag in assessment.flags]
     kind = assessment.item_kind.answer if assessment.item_kind else "unclear"
     if kind != "complete_equipment" and Flag.PART_OR_KIT not in assessment.flags:
         reasons.append("not shown to be complete equipment")
@@ -108,16 +130,23 @@ def decide(assessment: Assessment, hold: str | None = None) -> Decision:
         reasons.append("direct purchase not shown")
     if hold:
         reasons.append(hold)
+    reasons += bidders
     result = Result.REVIEW if reasons else Result.GO
     return Decision(assessment, result, assessment.score, tuple(reasons), text, key)
 
 
 def decide_all(
-    assessments: Iterable[Assessment], holds: dict[int, str] | None = None
+    assessments: Iterable[Assessment],
+    holds: dict[int, str] | None = None,
+    bidders: Callable[[Notice], Sequence[str]] | None = None,
 ) -> tuple[Decision, ...]:
-    """`holds` maps a position in `assessments` to a closing-date hold."""
+    """`holds` maps a position in `assessments` to a closing-date hold. `bidders` gives the
+    fixed bidder-rule reasons for a notice."""
     holds = holds or {}
-    return tuple(decide(item, holds.get(index)) for index, item in enumerate(assessments))
+    return tuple(
+        decide(item, holds.get(index), bidders(item.notice) if bidders else ())
+        for index, item in enumerate(assessments)
+    )
 
 
 def ordered(decisions: Sequence[Decision]) -> list[Decision]:

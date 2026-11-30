@@ -1,0 +1,59 @@
+# Tender radar: approach
+
+**The idea:** the model reads, code decides. Claude answers narrow questions about each tender, and every answer must quote the source exactly. Plain code checks the quotes, then decides, scores and writes the brief. A person approves before any contact.
+
+## Where the obvious approach fails
+| Obvious approach | What we saw on real tenders | What we do instead |
+|---|---|---|
+| Let an LLM read each tender and decide | It fills gaps with plausible ratings. Its verdicts drift: 13 of 179 changed between two identical runs | Claude only describes; code decides from checked quotes. A missing value is shown as "not in source" |
+| Keyword search | It misses wording: 분전함 and 配電設備 were missed, and on Taiwan data keywords found 1 of 3 clear fits. It also hits noise: "GIS" in "DGIST", and GIS mapping software | Keywords **plus** a cheap model screen of the day's new titles. Ignore rules for known false hits |
+| Model screening alone | Haiku said "no" to 3 relevant tenders that keywords caught | The union of both. Screening can only add tenders, never remove one |
+| "Top 20" by score | A cap drops tenders silently | Every match is assessed. Order handles the reading load |
+| Scrape portals for full specs | Specs sit behind supplier logins or terms that forbid it (KEPCO, Taiwan PCC's "retrieval system" clause) | Respect the terms. Report requirements from titles only and say so. A buyer portal opens only when it is cleared |
+
+## Model or code
+- **Code:**
+  - downloading, after checking robots.txt and AI opt-outs; saving each file with its SHA-256
+  - dates, open or closed, deduplication and keyword selection
+  - checking every quote and number
+  - the GO, REVIEW or NO-GO decision and the fit score
+  - document lookups, the report, and the approval record
+- **Model:**
+  - **Screening:** Claude Haiku, about 1 cent a day.
+  - **Assessment:** Claude Sonnet. It names the equipment, says whether the tender is a part or a whole product and how it is bought, says what any voltage describes, and lists the requirements stated.
+  - **Requirement extraction from full text,** when a source has full text. Tested on real Taiwan notices: 28 of 28 expected fields found.
+- **Rule:** no model output reaches the report unless code has found its quote in the source.
+
+## What the agent decides alone
+- **NO-GO,** but only with a checked reason that nothing in scope is bought: a service only, excluded equipment, or equipment above 52 kV. It is listed in one table, so a person can overrule it.
+- **Order, score, and what to look up.**
+- **What it never decides:**
+  - GO is a recommendation.
+  - A person approves or rejects each tender with the `approve` command. That decision is saved with the report's SHA-256.
+  - The program has no code that contacts anyone.
+
+## Reconciling the two voices
+"Missing one costs more than reading ten" governs **selection**: wide, union-based, and nothing dropped silently. Doubt means REVIEW, never NO-GO.
+
+"Send me noise and I stop opening it" governs **presentation**:
+- GO comes first.
+- REVIEW is grouped: supplied through a contractor, spare parts and kits, other doubts, and last, "No in-scope equipment named".
+- NO-GO is a single table.
+- Every card gives the reason in one line, with the source link.
+
+The account manager reads the top; the regional lead can audit everything.
+
+## Measuring success
+| Measure | How | Today (live, 30 Nov 2026) |
+|---|---|---|
+| Missed tenders | Weekly sample of unselected open titles, read by a person | On the 28 Nov data, current keywords missed 3 of 63 clear fits. Haiku screening caught 6 of the 8 that the earlier keywords missed |
+| Noise | Share of GO and REVIEW the account manager rejects (`approvals.jsonl`) | Not measured yet: no approvals so far |
+| Speed | Days from publication to the report | Daily run; new titles screened the same day |
+| Invented facts | Quote and number checks; count of rejected answers | 0 unchecked facts reach the report |
+| Runs unattended | Exit code: 0 complete, 2 incomplete with the reason stated | 2,606 open tenders → 85 assessed → 22 GO, 53 REVIEW, 10 NO-GO; $0.74; 16 minutes |
+| Spec coverage | Tenders with full documents vs titles only | 0 full, 75 titles only: no buyer portal is cleared |
+
+## Stack
+Python 3.12 in Docker, the official Anthropic SDK with structured outputs, and 337 tests that use a fake Claude. It is plain code rather than an agent framework, because the steps are fixed and each must be reproducible. Sources: Korea's ALIO bid list and Hong Kong's GLD feed.
+
+**In production:** the tenders that matter sit behind supplier logins. The customer's own accounts would feed the same collection step, for example Hong Kong's e-Tendering System, which foreign suppliers may join, or PCC with its consent. Assessment would not change.

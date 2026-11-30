@@ -73,6 +73,8 @@ class RunFacts:
     instructions: Mapping[str, str] = field(default_factory=dict)
     """Instruction file name to version."""
     open_not_selected: int = 0
+    notes: Sequence[str] = ()
+    """Caveats about a source read in this run, shown in the Run section."""
 
 
 def code(text: str) -> str:
@@ -320,6 +322,7 @@ def build(
         f"- Results: GO {counts[Result.GO]}, REVIEW {counts[Result.REVIEW]}, "
         f"NO-GO {counts[Result.NO_GO]}",
         f"- Open tenders not selected: {facts.open_not_selected}",
+        *(f"- **Note:** {note}" for note in facts.notes),
         "",
         "## Document coverage",
         "",
@@ -410,6 +413,7 @@ def build(
             "claude_stopped": facts.claude_stopped,
             "instructions": dict(facts.instructions),
             "open_not_selected": facts.open_not_selected,
+            "notes": list(facts.notes),
         },
         "counts": {
             "go": counts[Result.GO],

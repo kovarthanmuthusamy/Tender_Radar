@@ -196,3 +196,19 @@ def test_bad_settings_are_refused(tmp_path: Path, text: str) -> None:
     path.write_text(text, encoding="utf-8")
     with pytest.raises(ProfileError):
         llm.load_model_settings(path)
+
+
+def test_the_file_test_mode_saves_requests_and_reads_answers(tmp_path: Path) -> None:
+    claude = Claude(SETTINGS, llm.file_sender(tmp_path))
+    first = ask(claude)
+    assert first.status is Status.FAILED
+    (saved,) = (tmp_path / "requests").iterdir()
+    assert json.loads(saved.read_text(encoding="utf-8"))["messages"][0]["content"] == "tender text"
+    (tmp_path / "replies").mkdir()
+    (tmp_path / "replies" / saved.name).write_text('{"answer": 1}', encoding="utf-8")
+    second = ask(claude)
+    assert second.status is Status.OK
+    assert second.answer == {"answer": 1}
+    assert second.cost_usd == 0.0
+    (tmp_path / "replies" / saved.name).write_text("not json", encoding="utf-8")
+    assert ask(claude).status is Status.FAILED

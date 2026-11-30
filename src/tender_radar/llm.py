@@ -6,6 +6,7 @@ ANTHROPIC_API_KEY environment variable and is never printed or saved.
 """
 
 import datetime as dt
+import hashlib
 import json
 import os
 import time
@@ -307,6 +308,41 @@ def anthropic_sender(key: str) -> RawSend:  # pragma: no cover
         except anthropic.APIError as error:
             raise ClaudeError(f"{type(error).__name__}: {error}", fatal=False) from error
         return {**response.to_dict(mode="json"), "request_id": response._request_id}
+
+    return send
+
+
+FILE_MODEL = "answered from files (test mode, not a Claude model)"
+
+
+def file_sender(folder: Path) -> RawSend:
+    """Test mode: nothing is sent. Each request is saved as requests/<key>.json and its answer
+    is read from replies/<key>.json, where <key> comes from the request's SHA-256. A missing
+    reply fails that request like any failed request, so the run says what is missing; answer
+    the waiting files and run again."""
+    requests, replies = folder / "requests", folder / "replies"
+
+    def send(request: dict[str, Any]) -> dict[str, Any]:
+        text = json.dumps(request, ensure_ascii=False, sort_keys=True)
+        key = hashlib.sha256(text.encode()).hexdigest()[:16]
+        reply = replies / f"{key}.json"
+        if not reply.exists():
+            requests.mkdir(parents=True, exist_ok=True)
+            (requests / f"{key}.json").write_text(
+                json.dumps(request, ensure_ascii=False, indent=1), encoding="utf-8"
+            )
+            raise ClaudeError(f"no reply file yet for request {key}", fatal=False)
+        try:
+            answer = json.loads(reply.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, ValueError) as error:
+            raise ClaudeError(f"unreadable reply file {key}: {error}", fatal=False) from error
+        return {
+            "model": request["model"],
+            "stop_reason": "end_turn",
+            "request_id": f"file-{key}",
+            "content": [{"type": "text", "text": json.dumps(answer, ensure_ascii=False)}],
+            "usage": {"input_tokens": 0, "output_tokens": 0},
+        }
 
     return send
 
