@@ -234,3 +234,14 @@ def test_rules_must_place_every_category_once(tmp_path: Path) -> None:
     path.write_text(text.replace('no_points = ["other_equipment"]', "no_points = []"), "utf-8")
     with pytest.raises(ProfileError):
         load_rules(path)
+
+
+def test_a_works_contract_called_a_service_is_not_excluded_but_flagged() -> None:
+    result = evaluate(
+        notice(),
+        answer(equipment=[], kind=("service", "19면"), purchase=("works_supply_not_shown", "19면")),
+        RULES,
+    )
+
+    assert result.exclusions == ()
+    assert Flag.THROUGH_CONTRACTOR in result.flags

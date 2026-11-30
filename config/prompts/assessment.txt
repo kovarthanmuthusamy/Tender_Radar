@@ -7,7 +7,8 @@ Answer six things.
   switchgear: switchgear or switching assemblies
   load_switch: load-break switches and similar line switches
   distribution_board: boards or panels that distribute power
-  power_monitoring: power monitoring or power metering systems
+  power_monitoring: systems that measure and monitor electrical power in switchboards or distribution networks
+  electricity_meter: a standalone electricity meter, or a device for reading meters
   protection_relay_or_panel: protection relays, or panels used for protection
   substation_automation: substation automation or SCADA
   circuit_breaker: a circuit breaker, or parts of one, on its own
@@ -16,7 +17,7 @@ Answer six things.
   cable_or_line: cables and power lines
   generation_or_storage: generators, batteries or energy storage
   electrical_system_unspecified: a general name for an electrical installation, such as power-receiving or substation equipment, that may include any of the above but does not say which
-  other_equipment: a named item that is clearly not electrical power equipment
+  other_equipment: a named item that is clearly not electrical power equipment, including water and gas meters
   unclear: the text does not show what kind of equipment it is
 - quote: the exact characters from the text that name it
 If the text names no equipment, return an empty list.
@@ -24,7 +25,7 @@ If the text names no equipment, return an empty list.
 2. item_kind, one of:
   complete_equipment: whole equipment, such as switchboards or switchgear units
   part_or_kit: spare parts, components, repair kits or maintenance kits for equipment
-  service: a service only, with no goods
+  service: a service only, with no goods and no construction, installation or replacement work. A construction or installation contract (for example 신축공사, 설치공사, 新建工程, 機電工程) is not a service, even when it names no goods
   unclear
 Give a quote: the exact characters from the text that support your answer. Leave it empty only for unclear.
 
@@ -51,7 +52,7 @@ Give a quote: only the voltage characters, with their unit, that your answer is 
   bidder_restriction: who may bid, such as a region, licence, engineer or maker restriction. In Korean titles, (일반) means open to all bidders and is not a restriction; (지역) or 지역제한 is a regional restriction.
   contract_type: the kind of contract or price, such as an annual unit price or lump sum
   delivery_place: where the goods go, such as a site or substation name
-- value: a short English description of the fact, using only numbers written in the quote
+- value: a short English description of the fact. Write every number exactly as it appears in the quote: do not convert units, currencies, number words or calendar years
 - quote: the exact characters from the text that state it
 Return an empty list if the text states none. Do not add facts the text does not state.
 

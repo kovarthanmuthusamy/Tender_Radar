@@ -316,3 +316,20 @@ def test_a_notice_needs_a_position_a_title_and_a_buyer(missing: str) -> None:
             link=Link("https://example.invalid", LinkKind.LIST),
             **fields,  # type: ignore[arg-type]
         )
+
+
+def test_a_notice_whose_only_hit_was_ignored_stays_listed_with_the_reason() -> None:
+    from tender_radar.search_terms import IgnoreRule
+
+    terms = SearchTerms(
+        {
+            "ko": LanguageTerms(
+                core=("분전반",), broader=("GIS",), ignore={"GIS": IgnoreRule(("DB",))}
+            )
+        }
+    )
+    result = shortlist([notice("합성 GIS DB 구축")], terms, ZONES, MONDAY_RUN)
+
+    assert result.selected == ()
+    (item,) = result.unmatched_open
+    assert item.ignored == ("GIS: ignored because the text has 'DB' (title)",)

@@ -153,3 +153,21 @@ def test_a_broken_dataset_is_refused(tmp_path: Path) -> None:
     path.write_text("{}", encoding="utf-8")
     with pytest.raises(SourceError):
         DatasetSource(path)
+
+
+def test_quotes_may_differ_only_in_spacing_and_character_width() -> None:
+    from tender_radar.quotes import quoted_in
+
+    source = "[預算金額]\xa06,953,180元\n[履約地點]　高雄市"
+    assert quoted_in("[預算金額] 6,953,180元", source)
+    assert quoted_in("[履約地點] 高雄市", source)
+    full_width_ks_c_iec = "\uff2b\uff33 \uff23 \uff29\uff25\uff23"
+    assert quoted_in(full_width_ks_c_iec, "KS C IEC 62271")
+    assert not quoted_in("[預算金額] 6,953,181元", source)
+    assert not quoted_in("  ", source)
+
+
+def test_a_converted_number_is_still_refused() -> None:
+    result = check(notice(), "總價350萬元", answer(("contract_value", "3.5 million", "350萬元")))
+    assert result.items == ()
+    assert result.not_verified

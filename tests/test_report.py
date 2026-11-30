@@ -192,3 +192,41 @@ def test_write_saves_both_files(tmp_path: Path) -> None:
 
 def test_instructions_type_is_used() -> None:
     assert Instructions("x", "v").version == "v"
+
+
+def assessed_title(
+    title: str, position: int, equipment: list[dict[str, str]], purchase: str
+) -> Any:
+    answer = {
+        "equipment": equipment,
+        "item_kind": {"answer": "unclear", "quote": ""},
+        "purchase_type": {"answer": purchase, "quote": "공사"},
+        "voltage": {"describes": "none_stated", "quote": ""},
+        "title_requirements": [],
+        "title_english": "Synthetic",
+    }
+    return decide(evaluate(notice(title, position), answer, RULES))
+
+
+def test_review_with_no_in_scope_equipment_named_goes_last_in_its_own_group() -> None:
+    building = assessed_title("합성 신축공사", 1, [], "works_supply_not_shown")
+    contractor = assessed_title(
+        "합성 분전반 설치공사",
+        2,
+        [{"category": "distribution_board", "quote": "분전반"}],
+        "works_supply_not_shown",
+    )
+    breaker = decision("합성 차단기 분전반 구매", category="circuit_breaker", position=3)
+    md, data = report(building, contractor, breaker)
+
+    contractor_at = md.index("### Supplied through a contractor (1)")
+    doubts_at = md.index("### Other doubts (1)")
+    nothing_at = md.index("### No in-scope equipment named (1)")
+    assert contractor_at < doubts_at < nothing_at
+    assert md.index("합성 신축공사") > nothing_at
+    groups = {t["title"][0]["value"]: t["review_group"] for t in data["tenders"]}
+    assert groups == {
+        "합성 신축공사": "No in-scope equipment named",
+        "합성 분전반 설치공사": "Supplied through a contractor",
+        "합성 차단기 분전반 구매": "Other doubts",
+    }

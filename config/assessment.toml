@@ -11,8 +11,11 @@ medium_max_kv = 52.0
 
 [categories]
 in_scope = ["switchgear", "load_switch", "distribution_board", "power_monitoring"]
+# electricity_meter: added 2026-11-30 after handheld meter-reading computers were rated GO
+# as power monitoring (runs/pcc-dataset-20261130). Meters are a doubt, not a fit.
 possibly_in_scope = [
     "circuit_breaker",
+    "electricity_meter",
     "motor_or_control_panel",
     "electrical_system_unspecified",
     "unclear",

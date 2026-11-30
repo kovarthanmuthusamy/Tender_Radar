@@ -434,6 +434,36 @@ All requests made to read the pages for KR-5 (official listing), KR-7 and JP-5, 
 
 One request was made to each. We did not change our client identity or try another way in. Their rules and terms are unread. The cause of each block is unknown.
 
+### TW-1 recheck, 2026-11-30
+
+| Request | Response |
+|---|---|
+| <https://web.pcc.gov.tw/robots.txt> | HTTP 302 to `/pis`: no rules file (before: HTTP 500, `Web Page Blocked!`) |
+| <https://data.gov.tw/robots.txt> | HTTP 500 error page: no rules file |
+
+The portal's own statements were read:
+
+- [安全保護聲明](https://web.pcc.gov.tw/pis/prac/declarationClient/security) (Security Protection Statement, updated 98/02/17):
+  > 非經行政院公共工程委員會或各權利人之同意，使用者不得以任何形式利用 政府電子採購網上之內容，使其存在於任何出版物、網站、檢索系統或相類似之場所
+  
+  Machine translation: Without the consent of the Public Construction Commission or the rights holders, users may not use the content of the Government e-Procurement System in any form so that it exists in any publication, website, retrieval system or similar place.
+  
+  It also says: `依據電子採購作業辦法第八條：機關之電子招標文件，廠商不得任意重製、轉載或篡改。但經招標機關同意者，不在此限。` (Machine translation: Under Article 8 of the Regulations for Electronic Procurement, suppliers may not freely reproduce, republish or alter an agency's electronic tender documents, unless the procuring agency consents.)
+- [著作權聲明](https://web.pcc.gov.tw/pis/prac/declarationClient/right) (Copyright Statement, updated 105/02/19): reproduction for personal or household non-profit use, and quotation "within a reasonable scope" for reporting, comment, teaching, research or other proper purposes with attribution.
+
+**Result:** live notice pages and tender documents are **not used**. A daily tool is a retrieval system, so it needs PCC's consent. A draft request is in `docs/drafts/pcc-consent-request.md`.
+
+#### PCC dataset downloads (招標資料)
+
+<https://web.pcc.gov.tw/tps/tp/OpenData/showList> lists tender data files, one for each half month, from 2015 to 16–30 September 2026. The page states `授權方式: 政府資料開放授權條款-第1版` (Open Government Data License, version 1). It also says `每個月 5 號會產出 2 個月前的資料` (Machine translation: on the 5th of each month, data from two months earlier is produced). This falls under the approved interpretation (Rule applied).
+
+- **Two files downloaded on 2026-11-30**, for 1–15 and 16–30 September 2026: 358 and 376 records. The files are saved with their SHA-256 in `runs/pcc-dataset-20261130` (Git-ignored).
+- **Six fields:** `TENDER_SPDT`, `TENDER_ORG_NAME`, `TENDER_CASE_NO`, `TENDER_NAME`, `PROCUREMENT_TYPE`, `PROCUREMENT_ATTR`. There is no notice text, link, closing time or contact detail. `TENDER_SPDT` is read as the closing date. The file does not name it, but PCC's GPA dataset (172020) lists the same fields with `截標日期` (closing date) first, and every value falls after the file's period.
+- **Why it is not a live source:** two months' delay, titles only, and fewer records than the portal shows. Why only these records are included is not stated.
+- **Used as:** a test dataset of real Taiwan tenders (`--dataset`).
+
+No other daily PCC tender notice dataset was found in the data.gov.tw catalogue (52,870 rows, 2026-11-30). Taipower publishes none.
+
 ### TW-3: open data
 
 Licence: <https://data.gov.tw/license>

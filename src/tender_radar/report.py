@@ -28,11 +28,31 @@ APPROVAL = (
     "**Approval required.** No buyer may be contacted about any tender in this report until "
     "a person has approved it."
 )
+EQUIPMENT_POINTS = frozenset({"equipment_in_scope", "equipment_possibly_in_scope"})
+
+
+def no_equipment_named(d: Decision) -> bool:
+    """Assessed, but no in-scope or possibly in-scope equipment was found in the text."""
+    return d.assessment.outcome is Outcome.ASSESSED and not any(
+        key in EQUIPMENT_POINTS for key, _ in d.assessment.points
+    )
+
+
+NO_EQUIPMENT_GROUP = "No in-scope equipment named"
+# Shown in this order. A tender goes in the first group it belongs to, except that one with
+# no in-scope equipment named always goes in the last group, so real doubts come first.
 REVIEW_GROUPS: tuple[tuple[str, Callable[[Decision], bool]], ...] = (
     ("Not assessed by Claude", lambda d: d.assessment.outcome is Outcome.NOT_ASSESSED),
-    ("Supplied through a contractor", lambda d: Flag.THROUGH_CONTRACTOR in d.assessment.flags),
-    ("Spare parts and kits", lambda d: Flag.PART_OR_KIT in d.assessment.flags),
-    ("Other doubts", lambda d: True),
+    (
+        "Supplied through a contractor",
+        lambda d: Flag.THROUGH_CONTRACTOR in d.assessment.flags and not no_equipment_named(d),
+    ),
+    (
+        "Spare parts and kits",
+        lambda d: Flag.PART_OR_KIT in d.assessment.flags and not no_equipment_named(d),
+    ),
+    ("Other doubts", lambda d: not no_equipment_named(d)),
+    (NO_EQUIPMENT_GROUP, no_equipment_named),
 )
 
 
@@ -91,6 +111,12 @@ def _trace(notice: Notice, sources: Mapping[str, Mapping[str, Any]]) -> str:
     )
 
 
+def review_group(decision: Decision) -> str | None:
+    if decision.result is not Result.REVIEW:
+        return None
+    return next(title for title, belongs in REVIEW_GROUPS if belongs(decision))
+
+
 def tender_id(notice: Notice) -> str:
     """Stable within one run: the source and the record's place in the saved file."""
     return f"{notice.source_id}-{notice.positions[0]}"
@@ -118,6 +144,7 @@ def _tender_json(
     return {
         "id": tender_id(notice),
         "result": decision.result,
+        "review_group": review_group(decision),
         "score": decision.score,
         "reasons": list(decision.reasons),
         "reasoning": decision.reasoning,
@@ -306,16 +333,18 @@ def build(
         if d.result is Result.GO:
             md += _card(d, documents, sources, extracted)
     md += [f"## REVIEW ({counts[Result.REVIEW]})", ""]
-    placed: set[int] = set()
-    for title, belongs in REVIEW_GROUPS:
-        group = [
-            d for d in decisions if d.result is Result.REVIEW and id(d) not in placed and belongs(d)
-        ]
+    for title, _ in REVIEW_GROUPS:
+        group = [d for d in decisions if review_group(d) == title]
         if not group:
             continue
         md += [f"### {title} ({len(group)})", ""]
+        if title == NO_EQUIPMENT_GROUP:
+            md += [
+                "Claude found no in-scope or possibly in-scope equipment in these titles. They "
+                "are REVIEW, not NO-GO, because that is not proof nothing in scope is bought.",
+                "",
+            ]
         for d in group:
-            placed.add(id(d))
             md += _card(d, documents, sources, extracted)
     md += [
         f"## NO-GO ({counts[Result.NO_GO]})",

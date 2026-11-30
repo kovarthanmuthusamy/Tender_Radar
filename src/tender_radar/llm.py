@@ -35,6 +35,23 @@ class ModelSettings:
     prices: dict[str, float]
     """USD per million tokens, by kind."""
     prices_checked: str
+    fallback: bool = True
+    """Ask the server to retry on another model if a request is declined."""
+    screening: "ModelSettings | None" = None
+    """A different model for screening, if set. It shares this run's spending limit."""
+    screen_only_new: bool = False
+    """Screen only titles first published since the previous weekday."""
+
+
+def _prices(table: Any) -> tuple[dict[str, float], str]:
+    return {kind: float(table[kind]) for kind in PRICE_KINDS}, str(table["checked"])
+
+
+def _flag(document: dict[str, Any], name: str, default: bool) -> bool:
+    value = document.get(name, default)
+    if not isinstance(value, bool):
+        raise TypeError(f"{name} must be true or false")
+    return value
 
 
 def load_model_settings(path: Path) -> ModelSettings:
@@ -43,20 +60,43 @@ def load_model_settings(path: Path) -> ModelSettings:
     except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
         raise ProfileError(f"{path}: cannot read the model settings ({error})") from error
     try:
-        prices = document["prices"]
+        prices, checked = _prices(document["prices"])
+        max_tokens = int(document["max_tokens"])
+        spend_limit = float(document["spend_limit_usd"])
+        screening = None
+        only_new = False
+        table = document.get("screening")
+        if table is not None:
+            if not isinstance(table, dict):
+                raise TypeError("screening must be a table")
+            screening_prices, screening_checked = _prices(table["prices"])
+            screening = ModelSettings(
+                model=str(table["model"]),
+                effort=str(table["effort"]),
+                max_tokens=max_tokens,
+                spend_limit_usd=spend_limit,
+                prices=screening_prices,
+                prices_checked=screening_checked,
+                fallback=_flag(table, "fallback", True),
+            )
+            only_new = _flag(table, "only_new", False)
         settings = ModelSettings(
             model=str(document["model"]),
             effort=str(document["effort"]),
-            max_tokens=int(document["max_tokens"]),
-            spend_limit_usd=float(document["spend_limit_usd"]),
-            prices={kind: float(prices[kind]) for kind in PRICE_KINDS},
-            prices_checked=str(prices["checked"]),
+            max_tokens=max_tokens,
+            spend_limit_usd=spend_limit,
+            prices=prices,
+            prices_checked=checked,
+            fallback=_flag(document, "fallback", True),
+            screening=screening,
+            screen_only_new=only_new,
         )
     except (KeyError, TypeError, ValueError) as error:
         raise ProfileError(f"{path}: missing or invalid model setting ({error!r})") from error
     if settings.max_tokens < 1 or settings.spend_limit_usd <= 0:
         raise ProfileError(f"{path}: max_tokens and spend_limit_usd must be above 0")
-    if any(price < 0 for price in settings.prices.values()):
+    every_price = [*settings.prices.values(), *(screening.prices.values() if screening else [])]
+    if any(price < 0 for price in every_price):
         raise ProfileError(f"{path}: prices must not be negative")
     return settings
 
@@ -152,24 +192,35 @@ class Claude:
         self.stopped: str | None = None
         """Why no further request will be sent, once that is so."""
 
-    def ask(self, purpose: str, system: str, user: str, schema: dict[str, Any]) -> Reply:
-        """`purpose` labels the request in the record, for example "screening batch 3"."""
+    def ask(
+        self,
+        purpose: str,
+        system: str,
+        user: str,
+        schema: dict[str, Any],
+        use: ModelSettings | None = None,
+    ) -> Reply:
+        """`purpose` labels the request in the record, for example "screening batch 3".
+        `use` picks another model for this request; the run's spending limit still applies."""
+        model = use or self.settings
         if self.stopped is None and self.spent_usd >= self.settings.spend_limit_usd:
             self.stopped = (
                 f"spending limit of ${self.settings.spend_limit_usd:.2f} for this run reached"
             )
         if self.stopped is not None:
             return self._unsent(self.stopped)
-        request = {
-            "model": self.settings.model,
-            "max_tokens": self.settings.max_tokens,
+        request: dict[str, Any] = {
+            "model": model.model,
+            "max_tokens": model.max_tokens,
             "system": system,
             "output_config": {
-                "effort": self.settings.effort,
+                "effort": model.effort,
                 "format": {"type": "json_schema", "schema": schema},
             },
             "messages": [{"role": "user", "content": user}],
         }
+        if model.fallback:
+            request |= {"betas": [FALLBACK_BETA], "fallbacks": "default"}
         started = self._clock()
         self.requests += 1
         try:
@@ -193,7 +244,7 @@ class Claude:
             self._record(purpose, request, None, reply)
             return reply
         usage = raw.get("usage") or {}
-        cost = estimate_cost(usage, self.settings.prices)
+        cost = estimate_cost(usage, model.prices)
         self.spent_usd += cost
         status, answer, detail = _judge(raw)
         reply = Reply(
@@ -236,12 +287,11 @@ class Claude:
             handle.write(text + "\n")
 
 
-def anthropic_sender(key: str, fallback: bool = True) -> RawSend:  # pragma: no cover
+def anthropic_sender(key: str) -> RawSend:  # pragma: no cover
     """The real connection, through the official SDK. Not used by the tests."""
     import anthropic
 
     client = anthropic.Anthropic(api_key=key, base_url=API_URL, timeout=TIMEOUT_SECONDS)
-    extra: dict[str, Any] = {"betas": [FALLBACK_BETA], "fallbacks": "default"} if fallback else {}
     fatal = (
         anthropic.AuthenticationError,
         anthropic.PermissionDeniedError,
@@ -251,7 +301,7 @@ def anthropic_sender(key: str, fallback: bool = True) -> RawSend:  # pragma: no 
 
     def send(request: dict[str, Any]) -> dict[str, Any]:
         try:
-            response = client.beta.messages.create(**request, **extra)
+            response = client.beta.messages.create(**request)
         except fatal as error:
             raise ClaudeError(f"{type(error).__name__}: {error}", fatal=True) from error
         except anthropic.APIError as error:

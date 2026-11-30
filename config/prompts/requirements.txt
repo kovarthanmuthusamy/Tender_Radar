@@ -9,15 +9,17 @@ List every requirement the text states that belongs to one of these fields:
   certification: a certificate, approval or test report required
   quantity: how many units, panels, sets or lots
   delivery_place: where goods are delivered or work is done
-  delivery_date: a delivery date, deadline or period
+  delivery_date: when goods must be delivered or work completed
   contract_period: how long the contract runs
   contract_value: a budget or estimated value
+  bid_deadline: when bids must be submitted
+  bid_security: a bid bond, deposit or guarantee bidders must provide
   bidder_qualification: who may bid, such as licences, registration, experience or region. In Korean titles, (일반) means open to all bidders and is not a restriction; (지역) or 지역제한 is a regional restriction.
   other_technical: another technical requirement of the goods
 
 For each give:
 - field: one of the fields above
-- value: a short English statement of the requirement, using only numbers written in the quote
+- value: a short English statement of the requirement. Write every number and date exactly as it appears in the quote: do not convert units, currencies, number words or calendar years
 - quote: the exact characters from the text that state it
 
 Rules:

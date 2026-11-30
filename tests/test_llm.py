@@ -47,6 +47,28 @@ def test_the_project_settings_load() -> None:
     settings = llm.load_model_settings(PROJECT_SETTINGS)
     assert settings.model == "claude-sonnet-5-5"
     assert settings.spend_limit_usd == 5.0
+    assert settings.fallback is True
+    assert settings.screening is not None
+    assert settings.screening.model == "claude-haiku-5-5"
+    assert settings.screening.fallback is False
+    assert settings.screen_only_new is True
+
+
+def test_another_model_can_be_used_for_one_request_under_the_same_limit() -> None:
+    cheap = llm.ModelSettings(
+        "claude-cheap", "low", 50, 99.0, {k: 1.0 for k in llm.PRICE_KINDS}, "x", fallback=False
+    )
+    fake = Fake(raw(), raw())
+    claude = Claude(SETTINGS, fake)
+    reply = claude.ask("test", "instructions", "tender text", SCHEMA, cheap)
+    request = fake.sent[0]
+    assert (request["model"], request["max_tokens"]) == ("claude-cheap", 50)
+    assert request["output_config"]["effort"] == "low"
+    assert "betas" not in request and "fallbacks" not in request
+    assert reply.cost_usd == pytest.approx(1100 / 1_000_000)
+    assert claude.spent_usd == reply.cost_usd
+    ask(claude)
+    assert fake.sent[1]["betas"] == [llm.FALLBACK_BETA]
 
 
 def test_a_good_reply_is_parsed_and_costed_and_the_request_has_the_settings() -> None:
@@ -139,6 +161,16 @@ def test_without_a_key_there_is_no_client(monkeypatch: pytest.MonkeyPatch) -> No
     assert llm.from_environment(SETTINGS) is None
 
 
+GOOD = 'model = "m"\neffort = "low"\nmax_tokens = 10\nspend_limit_usd = 1\n'
+PRICES_TABLE = '[prices]\nchecked = "x"\ninput = 1\noutput = 1\ncache_write = 1\ncache_read = 1\n'
+
+
+def test_good_settings_with_these_tables_load(tmp_path: Path) -> None:
+    path = tmp_path / "model.toml"
+    path.write_text(GOOD + PRICES_TABLE, encoding="utf-8")
+    assert llm.load_model_settings(path).screening is None
+
+
 @pytest.mark.parametrize(
     "text",
     [
@@ -146,6 +178,17 @@ def test_without_a_key_there_is_no_client(monkeypatch: pytest.MonkeyPatch) -> No
         'model = "m"\neffort = "low"\nmax_tokens = 10\nspend_limit_usd = 1\n',
         'model = "m"\neffort = "low"\nmax_tokens = 0\nspend_limit_usd = 1\n'
         '[prices]\nchecked = "x"\ninput = 1\noutput = 1\ncache_write = 1\ncache_read = 1\n',
+        GOOD + 'fallback = "yes"\n' + PRICES_TABLE,
+        "screening = 1\n" + GOOD + PRICES_TABLE,
+        GOOD + PRICES_TABLE + '[screening]\nmodel = "s"\neffort = "low"\n',
+        GOOD
+        + PRICES_TABLE
+        + '[screening]\nmodel = "s"\neffort = "low"\nonly_new = 1\n'
+        + PRICES_TABLE.replace("[prices]", "[screening.prices]"),
+        GOOD
+        + PRICES_TABLE
+        + '[screening]\nmodel = "s"\neffort = "low"\n'
+        + PRICES_TABLE.replace("[prices]", "[screening.prices]").replace("input = 1", "input = -1"),
     ],
 )
 def test_bad_settings_are_refused(tmp_path: Path, text: str) -> None:

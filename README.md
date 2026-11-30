@@ -43,7 +43,7 @@ Each tender in the report has an ID for this. The decision is saved in `approval
 | Option | Effect |
 |---|---|
 | `--selection keywords` | Default. Claude assesses notices whose title or description has a product search term |
-| `--selection screened` | Also has Claude read every other open title and flag possible fits. Finds more, costs more |
+| `--selection screened` | Also has Claude Haiku read the day's new open titles without a search term and flag possible fits. Set in the `[screening]` table of `config/model.toml` |
 | `--selection compare` | Both, as two reports from one run |
 | `--selection none` | Download and shortlist only; no Claude |
 | `--from-run <folder>` | Reuse the source files saved in an earlier run instead of downloading |
@@ -52,7 +52,7 @@ Each tender in the report has an ID for this. The decision is saved in `approval
 ## What it does
 
 1. **Collect** (code). Downloads the Korean ALIO bid list and the Hong Kong GLD tender feed after checking each site's `robots.txt` and AI opt-out signals. Saves the exact files.
-2. **Select** (code). Keeps open notices with a product search term. The terms are in `config/product_profile.toml`.
+2. **Select** (code). Keeps open notices with a product search term. The terms are in `config/product_profile.toml`. Capital-letter terms such as GIS match only as whole words. An ignore rule drops GIS hits for mapping and software, or where every stated voltage is above 52 kV. Dropped hits are listed with their reason in `selection.json`.
 3. **Assess** (Claude, one request per notice). Names the equipment, whether it is a part, how it is bought, what any voltage describes, the requirements the title states and an English title. Every answer must quote the notice exactly.
 4. **Check** (code). Every quote must appear in the notice. Every number in a requirement must appear in its quote. Anything else is ignored and listed as not verified.
 5. **Decide** (code). NO-GO only with a checked reason that nothing in scope is bought: a service only, excluded equipment, or equipment above 52 kV. GO needs complete in-scope equipment bought directly, with no doubt. Everything else is REVIEW, with its reasons. Supply through a contractor is its own REVIEW group. The rules are in `config/assessment.toml`.
@@ -63,19 +63,19 @@ Claude's settings, including the spending limit per run, are in `config/model.to
 
 ## Cost
 
-Estimated from test runs on the 28 November 2026 data with Claude Sonnet 5.5 (about $0.0075 per assessment, $1 for screening every open title). The keyword figure includes the search terms added on 30 November and has not been measured as a whole run:
+Assessment uses Claude Sonnet 5.5. The keyword figure is from the live run on 30 November 2026 (95 assessments, 14 minutes), before the GIS ignore rule; that rule would have cut it to 74. Screening all 3,157 open titles of 28 November cost $0.10 with Haiku 5.5 and $0.99 with Sonnet 5.5. About a tenth of titles are new each day:
 
 | Selection | Claude requests | Estimated cost per run |
 |---|---|---|
-| keywords | about 90 | about $0.70 |
-| screened | about 400 | about $3.50 |
+| keywords | 95 | $0.79 |
+| screened (Haiku, new titles only) | keywords plus a few batches and what they flag | estimated $0.10–$0.20 more |
 
 Costs are estimates from token counts and the prices in `config/model.toml`. Real billing is in the Claude Console. A run stops sending requests at $5.
 
 ## Limits
 
 - **Specifications.** The Korean source lists titles only. No buyer portal has passed the access check yet, so technical requirements are "not in source" for every tender. See `docs/sources.md`.
-- **Keywords miss tenders** with other wording. `--selection screened` found some on the test data, at about five times the cost.
+- **Keywords miss tenders** with other wording. On the 28 November data, keywords missed 3 of 63 titles the assessment found clearly in scope. `--selection screened` flags about half of the titles keywords miss.
 - **Sources.** Many tenders sit behind supplier logins. Other public sites block automated access, publish no rules or have unclear terms. Every source and the reason it was used or not is in `docs/sources.md`.
 - **Fit score.** The points are this project's choice. No salesperson has checked them.
 - **Rerunning.** Claude's answers can differ between runs. In a repeat test, 13 of 179 assessments changed result.

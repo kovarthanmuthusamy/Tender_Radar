@@ -1,5 +1,6 @@
 """The whole program with a fake Claude and fake sites. All tenders are SYNTHETIC."""
 
+import datetime as dt
 import json
 from pathlib import Path
 from typing import Any
@@ -18,8 +19,12 @@ PANEL = "합성 시험용 동력판넬 구매"
 CHAIR = "합성 시험용 의자 구매"
 
 
+# The project's settings screen only new titles: the panel is posted today, the chair long ago.
+TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y.%m.%d")
+
+
 def site() -> FakeSite:
-    rows = [kr_row(title=BOARD), kr_row(title=PANEL), kr_row(title=CHAIR)]
+    rows = [kr_row(title=BOARD), kr_row(title=PANEL, posted=TODAY), kr_row(title=CHAIR)]
     return FakeSite({CSV_URL: (200, bid_csv(rows)), FEED_URL: (200, feed([record()]))})
 
 
@@ -103,6 +108,15 @@ def test_compare_writes_two_reports_that_differ_only_in_selection(tmp_path: Path
     assert summary["keyword_selected"] == 1
     assert summary["screening_flagged"] == 1
     assert summary["incomplete"] == []
+    # Only the new title without a search term was screened, with the screening model.
+    assert summary["screened"] == 1
+    assert summary["screening_model"] == "claude-haiku-5-5"
+    assert summary["screening_scope"].startswith("1 new of ")
+    sent = [json.loads(line) for line in (run_dir / "claude.jsonl").open(encoding="utf-8")]
+    screening = [e for e in sent if e["purpose"].startswith("screening")]
+    assert [e["request"]["model"] for e in screening] == ["claude-haiku-5-5"]
+    assert "betas" not in screening[0]["request"]
+    assert all(e["request"]["model"] == "claude-test" for e in sent if e not in screening)
     assert (run_dir / "claude.jsonl").exists()
     assert (run_dir / "report-keywords.md").read_text(encoding="utf-8").startswith("# Tender")
 

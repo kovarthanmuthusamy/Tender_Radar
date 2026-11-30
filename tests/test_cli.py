@@ -130,6 +130,7 @@ def test_a_run_reads_both_sources_and_writes_traceable_output(
     assert chosen["kr-alio"]["match"] == {
         "tier": "core",
         "hits": [{"term": "분전반", "field": "제목"}],
+        "ignored": [],
     }
     assert chosen["hk-gld"]["feed_link"] == f"{FEED_URL}#record-1"
     assert chosen["hk-gld"]["link"]["kind"] == "notice"

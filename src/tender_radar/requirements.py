@@ -13,6 +13,7 @@ from typing import Any
 
 from tender_radar.llm import Claude, Status
 from tender_radar.notice import Notice
+from tender_radar.quotes import quoted_in
 from tender_radar.screening import Instructions
 
 FIELDS = (
@@ -27,6 +28,8 @@ FIELDS = (
     "delivery_date",
     "contract_period",
     "contract_value",
+    "bid_deadline",
+    "bid_security",
     "bidder_qualification",
     "other_technical",
 )
@@ -84,10 +87,6 @@ def _numbers(text: str) -> set[str]:
     return set(NUMBER.findall(unicodedata.normalize("NFKC", text).replace(",", "")))
 
 
-def _nfc(text: str) -> str:
-    return unicodedata.normalize("NFC", text)
-
-
 def check(notice: Notice, text: str, answer: Any) -> Extracted:
     rows = answer.get("requirements") if isinstance(answer, dict) else None
     if not isinstance(rows, list):
@@ -103,7 +102,7 @@ def check(notice: Notice, text: str, answer: Any) -> Extracted:
             continue
         if field not in FIELDS or not value:
             problems.append(f"unknown field or empty value: {field!r} {value!r}")
-        elif not quote.strip() or _nfc(quote) not in _nfc(text):
+        elif not quoted_in(quote, text):
             problems.append(f"{field} {value!r}: quote not in the text: {quote!r}")
         elif not _numbers(value) <= _numbers(quote):
             problems.append(f"{field} {value!r}: has numbers that are not in {quote!r}")

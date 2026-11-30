@@ -62,6 +62,7 @@ def test_go_needs_complete_in_scope_equipment_bought_directly_with_no_doubt() ->
         ({"purchase": "works_supply_not_shown"}, "contractor"),
         ({"purchase": "unclear"}, "direct purchase not shown"),
         ({"category": "circuit_breaker"}, "not enough information"),
+        ({"category": "electricity_meter"}, "not enough information"),
         ({"voltage": ("unclear", "23kV")}, "not clear what it describes"),
         ({"requirements": [("bidder_restriction", "regional", "지역제한")]}, "who may bid"),
         ({"quote": "없는 말"}, "quote is not in the notice"),

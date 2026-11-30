@@ -20,6 +20,7 @@ from typing import Any
 from tender_radar.errors import ProfileError
 from tender_radar.llm import Claude, Status
 from tender_radar.notice import Notice
+from tender_radar.quotes import quoted_in
 from tender_radar.screening import Instructions, notice_text
 
 CATEGORIES = (
@@ -27,6 +28,7 @@ CATEGORIES = (
     "load_switch",
     "distribution_board",
     "power_monitoring",
+    "electricity_meter",
     "protection_relay_or_panel",
     "substation_automation",
     "circuit_breaker",
@@ -198,12 +200,8 @@ class Assessment:
     """Claude's machine translation of the title. Shown labelled; never used as evidence."""
 
 
-def _nfc(value: str) -> str:
-    return unicodedata.normalize("NFC", value)
-
-
 def _in_text(quote: str, text: str) -> bool:
-    return bool(quote.strip()) and _nfc(quote) in _nfc(text)
+    return quoted_in(quote, text)
 
 
 def kilovolts(text: str) -> list[float]:
@@ -300,7 +298,10 @@ def evaluate(notice: Notice, answer: dict[str, Any], rules: Rules) -> Assessment
     exclusions = []
     if categories and all(c in rules.excluded for c in categories):
         exclusions.append("all named equipment is outside the product scope")
-    if purchase.answer == "service_only" or item_kind.answer == "service":
+    # A works contract called a service is a contradiction, not proof that nothing is bought:
+    # it must not exclude the tender (found on runs/pcc-dataset-20261130, 2026-11-30).
+    service = item_kind.answer == "service" and purchase.answer not in WORKS
+    if purchase.answer == "service_only" or service:
         exclusions.append("a service only; no goods are bought")
     if values and min(values) > rules.medium_max_kv:
         exclusions.append(f"equipment voltage above {rules.medium_max_kv:g} kV")

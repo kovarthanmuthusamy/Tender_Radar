@@ -22,7 +22,7 @@ from tender_radar.llm import Claude, ModelSettings, load_model_settings
 from tender_radar.notice import Notice
 from tender_radar.requirements import extract
 from tender_radar.screening import Instructions, ScreeningRun, Verdict, load_instructions, screen
-from tender_radar.shortlist import Shortlist
+from tender_radar.shortlist import Label, Shortlist
 from tender_radar.transport import Transport
 
 SELECTIONS = ("none", "keywords", "screened", "compare")
@@ -84,8 +84,22 @@ def run_agent(
 
     screening: ScreeningRun | None = None
     flagged: list[Notice] = []
+    screening_model = settings.model.screening or settings.model
+    pool = list(chosen.unmatched_open)
+    if settings.model.screen_only_new:
+        pool = [u for u in pool if u.label is Label.NEW]
+    scope = (
+        f"{len(pool)} new of {len(chosen.unmatched_open)} open titles without a search term"
+        if settings.model.screen_only_new
+        else f"all {len(pool)} open titles without a search term"
+    )
     if selection in ("screened", "compare"):
-        screening = screen([u.notice for u in chosen.unmatched_open], claude, settings.screening)
+        screening = screen(
+            [u.notice for u in pool],
+            claude,
+            settings.screening,
+            use=settings.model.screening,
+        )
         flagged = [
             s.notice for s in screening.results if s.verdict in (Verdict.YES, Verdict.UNSURE)
         ]
@@ -133,7 +147,11 @@ def run_agent(
     for name, kind, chosen_decisions, screened, not_selected in plans:
         facts = report.RunFacts(
             run_at=str(selection_result["rule"]["run_at"]),
-            selection=LABELS[kind],
+            selection=(
+                f"{LABELS[kind]} ({screening_model.model}; {scope})"
+                if kind == "screened"
+                else LABELS[kind]
+            ),
             sources=selection_result["sources"],
             failed_sources=selection_result["failed_sources"],
             model=settings.model.model if claude else "",
@@ -158,6 +176,8 @@ def run_agent(
         "estimated_cost_usd": round(claude.spent_usd, 4) if claude else 0.0,
         "keyword_selected": len(keyword_notices),
         "screened": 0 if screening is None else len(screening.results),
+        "screening_model": None if screening is None else screening_model.model,
+        "screening_scope": None if screening is None else scope,
         "screening_flagged": len(flagged),
         "screening_problems": [] if screening is None else list(screening.problems),
         "assessed": len(assessments) - lost,

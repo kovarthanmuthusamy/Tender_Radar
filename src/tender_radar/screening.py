@@ -9,7 +9,6 @@ quote is not in the notice's text becomes "unsure".
 import hashlib
 import json
 import random
-import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
@@ -17,8 +16,9 @@ from pathlib import Path
 from typing import Any
 
 from tender_radar.errors import ProfileError
-from tender_radar.llm import Claude, Status
+from tender_radar.llm import Claude, ModelSettings, Status
 from tender_radar.notice import Notice
+from tender_radar.quotes import quoted_in
 
 BATCH_SIZE = 50
 # Fixed, so the same notices always make the same batches.
@@ -95,10 +95,6 @@ def notice_text(notice: Notice) -> str:
     return " | ".join(text.value for text in (*notice.title, *notice.description))
 
 
-def _nfc(value: str) -> str:
-    return unicodedata.normalize("NFC", value)
-
-
 def _message(texts: Sequence[str]) -> str:
     # Each text is JSON-encoded, so a line break inside a title cannot start a new number.
     listed = "\n".join(
@@ -136,7 +132,7 @@ def _read_batch(
         verdict, note = Verdict(given), ""
         if verdict is Verdict.NO:
             quote = ""
-        elif not quote.strip() or _nfc(quote) not in _nfc(texts[number - 1]):
+        elif not quoted_in(quote, texts[number - 1]):
             problems.append(f"{label}: number {number}: quote not in the notice: {quote!r}")
             verdict, note = Verdict.UNSURE, "Claude's quote is not in the notice; kept as unsure"
             quote = ""
@@ -149,7 +145,9 @@ def screen(
     claude: Claude | None,
     instructions: Instructions,
     batch_size: int = BATCH_SIZE,
+    use: ModelSettings | None = None,
 ) -> ScreeningRun:
+    """`use` is the model for screening; None means the run's main model."""
     texts = [notice_text(notice) for notice in notices]
     if claude is None:
         why = "not screened: no API key was set"
@@ -172,7 +170,7 @@ def screen(
             batch = waiting[start : start + batch_size]
             label = f"screening {attempt} batch {start // batch_size + 1}"
             batch_texts = [texts[index] for index in batch]
-            reply = claude.ask(label, instructions.text, _message(batch_texts), SCHEMA)
+            reply = claude.ask(label, instructions.text, _message(batch_texts), SCHEMA, use)
             if reply.status is not Status.OK:
                 problems.append(f"{label}: {reply.status}: {reply.detail}")
                 for index in batch:
