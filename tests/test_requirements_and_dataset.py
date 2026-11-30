@@ -1,0 +1,155 @@
+"""Requirement extraction and test datasets. Claude is faked; all tenders are SYNTHETIC."""
+
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from tender_radar.errors import SourceError
+from tender_radar.llm import Claude, ModelSettings
+from tender_radar.notice import Link, LinkKind, Notice, SourceText
+from tender_radar.requirements import check, extract, full_text
+from tender_radar.screening import Instructions, load_instructions
+from tender_radar.sources.dataset import TEST_NOTE, DatasetSource
+
+ROOT = Path(__file__).parents[1]
+PRICES = {"input": 2.0, "output": 10.0, "cache_write": 2.5, "cache_read": 0.1}
+SETTINGS = ModelSettings("claude-test", "medium", 1000, 5.0, PRICES, "2000-01-01")
+TEXT = "합성 배전반 4면. 정격전압 22.9kV, 정격전류 630A. KS C IEC 62271-200 적합. 납품: 시험변전소."
+
+
+def notice(description: str = TEXT) -> Notice:
+    return Notice(
+        source_id="synthetic",
+        positions=(1,),
+        title=(SourceText("title", "ko", "합성 배전반 구매"),),
+        buyer=(SourceText("buyer", "ko", "합성 시험기관"),),
+        link=Link("https://example.invalid/n/1", LinkKind.NOTICE),
+        description=(SourceText("description", "ko", description),) if description else (),
+    )
+
+
+def answer(*rows: tuple[str, str, str]) -> dict[str, Any]:
+    return {"requirements": [{"field": f, "value": v, "quote": q} for f, v, q in rows]}
+
+
+def test_the_project_instructions_load() -> None:
+    assert "rated_voltage" in load_instructions(ROOT / "config/prompts/requirements.txt").text
+
+
+def test_checked_requirements_are_kept_and_the_rest_listed() -> None:
+    result = check(
+        notice(),
+        TEXT,
+        answer(
+            ("rated_voltage", "22.9 kV", "정격전압 22.9kV"),
+            ("rated_current", "630 A", "정격전류 630A"),
+            ("standard", "KS C IEC 62271-200", "KS C IEC 62271-200"),
+            ("rated_current", "1250 A", "정격전류 630A"),
+            ("breaking_capacity", "25 kA", "차단용량 25kA"),
+            ("quantity", "4 panels", "배전반 4면"),
+            ("quantity", "4 panels", "배전반 4면"),
+            ("colour", "grey", "배전반"),
+        ),
+    )
+    assert [(i.field, i.value) for i in result.items] == [
+        ("rated_voltage", "22.9 kV"),
+        ("rated_current", "630 A"),
+        ("standard", "KS C IEC 62271-200"),
+        ("quantity", "4 panels"),
+    ]
+    assert len(result.not_verified) == 3
+
+
+def fake(body: Any) -> Any:
+    def send(request: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "model": "claude-test",
+            "stop_reason": "end_turn",
+            "content": [{"type": "text", "text": json.dumps(body, ensure_ascii=False)}],
+            "usage": {"input_tokens": 10, "output_tokens": 10},
+        }
+
+    return send
+
+
+def test_extract_skips_title_only_notices_and_reads_the_rest() -> None:
+    claude = Claude(SETTINGS, fake(answer(("quantity", "4 panels", "배전반 4면"))))
+    results = extract([notice(""), notice()], claude, Instructions("x", "v"))
+    assert results[0].status == "no text beyond the title"
+    assert results[1].status == "extracted"
+    assert claude.requests == 1
+
+
+def test_without_a_key_nothing_is_extracted() -> None:
+    (result,) = extract([notice()], None, Instructions("x", "v"))
+    assert result.status.startswith("not extracted")
+
+
+def test_full_text_skips_code_fields() -> None:
+    item = Notice(
+        source_id="s",
+        positions=(1,),
+        title=(SourceText("t", "en", "T"),),
+        buyer=(SourceText("b", "en", "B"),),
+        link=Link("https://example.invalid", LinkKind.NOTICE),
+        description=(SourceText("d", "en", "Ten boards"),),
+        details=(SourceText("Flag", None, "Y"), SourceText("Delivery", "en", "By March")),
+    )
+    assert full_text(item) == "Ten boards\nBy March"
+
+
+def dataset(tmp_path: Path, tenders: list[dict[str, Any]], **meta: Any) -> Path:
+    document = {
+        "dataset": {
+            "id": "synthetic-test",
+            "country": "Testland",
+            "language": "en",
+            "utc_offset_hours": 0,
+            "as_of": "2999-01-01T00:00:00+00:00",
+            "attribution": "Synthetic.",
+            "evidence": "tests",
+            **meta,
+        },
+        "tenders": tenders,
+    }
+    path = tmp_path / "dataset.json"
+    path.write_text(json.dumps(document), encoding="utf-8")
+    return path
+
+
+def test_a_dataset_is_read_without_requests_and_labelled_as_a_test(tmp_path: Path) -> None:
+    path = dataset(
+        tmp_path,
+        [
+            {
+                "title": "Switchboard supply",
+                "buyer": "Test Council",
+                "closes": "2999-02-01",
+                "closes_time": "12:00",
+                "description": "Ten boards",
+                "link": "https://example.invalid/1",
+                "labels": {"expected": "in scope"},
+            },
+            {"buyer": "No title", "link": "https://example.invalid/2"},
+        ],
+    )
+    source = DatasetSource(path)
+    calls: list[str] = []
+    snapshot = source.download(lambda url, post=None: calls.append(url))  # type: ignore[arg-type]
+    parsed = source.read(snapshot)
+    assert calls == []
+    assert TEST_NOTE in source.info.country
+    assert len(parsed.notices) == 1
+    assert len(parsed.errors) == 1
+    first = parsed.notices[0]
+    assert first.closes is not None and first.closes.time is not None
+    assert "labels" not in json.dumps([t.value for t in first.description])
+
+
+def test_a_broken_dataset_is_refused(tmp_path: Path) -> None:
+    path = tmp_path / "broken.json"
+    path.write_text("{}", encoding="utf-8")
+    with pytest.raises(SourceError):
+        DatasetSource(path)

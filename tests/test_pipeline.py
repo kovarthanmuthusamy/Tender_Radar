@@ -14,7 +14,7 @@ from tender_radar.sources.kr_alio import CSV_URL
 
 PROFILE = str(Path(__file__).parents[1] / "config" / "product_profile.toml")
 BOARD = "합성 시험용 분전반 구매"
-PANEL = "합성 시험용 전원분배판넬 구매"
+PANEL = "합성 시험용 동력판넬 구매"
 CHAIR = "합성 시험용 의자 구매"
 
 
@@ -168,3 +168,19 @@ def test_a_changed_saved_file_is_refused(
     code, _ = run(tmp_path / "b", "--selection", "none", "--from-run", str(first_dir))
     assert code == 2
     assert "does not match its recorded SHA-256" in capsys.readouterr().err
+
+
+def test_tenders_not_assessed_get_no_document_lookups(tmp_path: Path) -> None:
+    """Like running out of API credit: every request fails, and nothing is looked up."""
+
+    def broke(request: dict[str, Any]) -> dict[str, Any]:
+        raise llm.ClaudeError("credit balance is too low", fatal=True)
+
+    def make(settings: llm.ModelSettings, log: Path) -> llm.Claude:
+        return llm.Claude(settings, broke, log)
+
+    sites = site()
+    code, run_dir = run(tmp_path, "--selection", "keywords", transport=sites, claude_factory=make)
+    assert code == 2
+    assert not any("findBidList" in u for u in sites.requested)
+    assert "credit balance" in " ".join(load(run_dir / "agent.json")["incomplete"])

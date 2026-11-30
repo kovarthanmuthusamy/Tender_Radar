@@ -19,7 +19,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import NoReturn
 
-from tender_radar import llm, pipeline
+from tender_radar import approvals, llm, pipeline
 from tender_radar.errors import ProfileError, SourceError
 from tender_radar.fetch import Snapshot
 from tender_radar.notice import Notice, Parsed
@@ -32,6 +32,7 @@ from tender_radar.shortlist import (
     shortlist,
 )
 from tender_radar.sources.base import Source, SourceInfo
+from tender_radar.sources.dataset import DatasetSource
 from tender_radar.sources.registry import SOURCES
 from tender_radar.transport import Post, Transport, send
 
@@ -158,8 +159,8 @@ def _read_sources(
             failures.append(_failure(info, error))
             continue
         if run_dir is None:
-            # A rerun of saved data is named by the time it ran, not the saved time.
-            moment = snapshot.fetched_at if from_run is None else dt.datetime.now(dt.UTC)
+            # Named by the time it ran: saved data and test datasets carry an older time.
+            moment = dt.datetime.now(dt.UTC)
             run_dir = out / moment.strftime("%Y%m%dT%H%M%S%fZ")
             run_dir.mkdir(parents=True)
         _save_snapshot(run_dir, info, snapshot, from_run)
@@ -301,6 +302,10 @@ def main(
     claude_factory: Callable[[llm.ModelSettings, Path], llm.Claude | None] = (llm.from_environment),
     sleep: Callable[[float], None] = time.sleep,
 ) -> int:
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    if arguments[:1] in (["approve"], ["status"]):
+        return approvals.main(arguments)
+    argv = arguments
     parser = _Parser(prog="tender_radar", description=__doc__)
     parser.add_argument("--out", type=Path, default=Path("runs"), help="folder for run output")
     parser.add_argument(
@@ -317,12 +322,27 @@ def main(
         "compare: both reports from one run",
     )
     parser.add_argument(
+        "--dataset",
+        type=Path,
+        action="append",
+        default=None,
+        help="read a local test dataset instead of the live sources (no download); repeatable",
+    )
+    parser.add_argument(
         "--from-run",
         type=Path,
         default=None,
         help="reuse the source files saved in this earlier run folder instead of downloading",
     )
     args = parser.parse_args(argv)
+    if args.dataset:
+        if args.from_run is not None:
+            parser.error("--dataset and --from-run cannot be used together")
+        try:
+            sources = tuple(DatasetSource(path) for path in args.dataset)
+        except SourceError as error:
+            print(f"RUN FAILED: {error}", file=sys.stderr)
+            return EXIT_NONE_READ
 
     try:
         # Checked before any request, so a faulty profile costs the sources nothing.

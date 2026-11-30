@@ -20,6 +20,7 @@ from tender_radar.decision import Decision, Result, decide_all
 from tender_radar.documents import DocumentStatus, Site, find_documents, load_sites
 from tender_radar.llm import Claude, ModelSettings, load_model_settings
 from tender_radar.notice import Notice
+from tender_radar.requirements import extract
 from tender_radar.screening import Instructions, ScreeningRun, Verdict, load_instructions, screen
 from tender_radar.shortlist import Shortlist
 from tender_radar.transport import Transport
@@ -36,6 +37,7 @@ class Settings:
     model: ModelSettings
     screening: Instructions
     assessment: Instructions
+    requirements: Instructions
     rules: Rules
     sites: dict[str, Site]
 
@@ -46,6 +48,7 @@ def load_settings(config: Path) -> Settings:
         model=load_model_settings(config / "model.toml"),
         screening=load_instructions(config / "prompts" / "screening.txt"),
         assessment=load_instructions(config / "prompts" / "assessment.txt"),
+        requirements=load_instructions(config / "prompts" / "requirements.txt"),
         rules=load_rules(config / "assessment.toml"),
         sites=load_sites(config / "document_sites.toml"),
     )
@@ -97,9 +100,20 @@ def run_agent(
     if lost and claude is not None:
         outcome.incomplete.append(f"{lost} selected notices were not assessed")
 
+    # Only tenders Claude assessed: one it could not assess gets no lookups, so a stopped
+    # run does not send a request to the source for every remaining tender.
+    wanted = [
+        d.assessment.notice
+        for d in decisions
+        if d.result is not Result.NO_GO and d.assessment.outcome is Outcome.ASSESSED
+    ]
+    extracted = {e.notice: e for e in extract(wanted, claude, settings.requirements)}
+    unextracted = sum(e.status.startswith("not extracted") for e in extracted.values())
+    if unextracted and claude is not None:
+        outcome.incomplete.append(f"{unextracted} notices' requirements were not extracted")
+
     documents: dict[Notice, DocumentStatus] = {}
     if claude is not None:
-        wanted = [d.assessment.notice for d in decisions if d.result is not Result.NO_GO]
         found = find_documents(wanted, settings.sites, transport, sleep, save=run_dir / "documents")
         documents = {status.notice: status for status in found}
     if claude is not None and claude.stopped:
@@ -129,10 +143,11 @@ def run_agent(
             instructions={
                 "screening": settings.screening.version,
                 "assessment": settings.assessment.version,
+                "requirements": settings.requirements.version,
             },
             open_not_selected=not_selected,
         )
-        md, _ = report.write(run_dir, name, facts, chosen_decisions, documents, screened)
+        md, _ = report.write(run_dir, name, facts, chosen_decisions, documents, screened, extracted)
         outcome.reports.append(md)
 
     summary = {
@@ -147,6 +162,7 @@ def run_agent(
         "screening_problems": [] if screening is None else list(screening.problems),
         "assessed": len(assessments) - lost,
         "not_assessed": lost,
+        "requirement_extractions": sum(e.status == "extracted" for e in extracted.values()),
         "document_lookups": len(documents),
         "incomplete": outcome.incomplete,
         "reports": [p.name for p in outcome.reports],

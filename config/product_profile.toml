@@ -10,7 +10,8 @@
 #   core:    terms that name in-scope equipment. At least one is required.
 #   broader: wider terms that also catch items outside the scope. Ranked after core.
 
-# Korean: see docs/sources.md, KR-5.
+# Korean: see docs/sources.md, KR-5. Added on 2026-11-30 from the Claude screening test
+# (runs/screen-test-v2-20261130): 전원분배, GIS, 가스절연개폐, 급전설비, 인입선분기함.
 [search_terms.ko]
 core = [
     "배전반",
@@ -25,6 +26,7 @@ core = [
     "전력모니터링",
     "전력 모니터링",
     "전력관리시스템",
+    "전원분배",
 ]
 broader = [
     "수배전",
@@ -37,10 +39,15 @@ broader = [
     "에너지관리시스템",
     "BEMS",
     "전력량계",
+    "GIS",
+    "가스절연개폐",
+    "급전설비",
+    "인입선분기함",
 ]
 
 # English and Traditional Chinese: the equipment keywords used for the Hong Kong check
 # on 2026-11-27 (docs/sources.md, HK-1). No broader list has been chosen for them.
+# 配電盤 (Taiwan usage) added on 2026-11-30 after the test datasets in runs/dataset-test-20261130.
 [search_terms.en]
 core = [
     "switchgear",
@@ -70,5 +77,6 @@ core = [
     "電力監控",
     "能源監察",
     "電力監察",
+    "配電盤",
 ]
 broader = []

@@ -1,0 +1,14 @@
+# Never in the image: the confidential brief, run output, keys and local tools.
+info.txt
+runs/
+config/secrets.env
+.env
+*.env
+.venv/
+.git/
+**/__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+docs/
+tests/

@@ -1,0 +1,40 @@
+# Runs on every push and pull request. Never calls Claude or any tender website:
+# the tests use fake replies and fake sites, and no API key is available here.
+name: checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --no-deps -r requirements.lock
+          python -m pip install -e ".[dev]"
+      - name: Style
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Types
+        run: mypy
+      - name: Tests
+        run: pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build -t tender-radar .
+      - name: The image starts and shows its options
+        run: docker run --rm tender-radar --help

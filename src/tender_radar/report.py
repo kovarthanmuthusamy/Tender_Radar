@@ -19,6 +19,7 @@ from tender_radar.assessment import REQUIREMENT_KINDS, Flag, Outcome
 from tender_radar.decision import Decision, Result, ordered
 from tender_radar.documents import Access, DocumentStatus
 from tender_radar.notice import Notice
+from tender_radar.requirements import FIELDS, Extracted
 from tender_radar.screening import ScreeningRun, Verdict
 
 NOT_IN_SOURCE = "not in source"
@@ -90,6 +91,11 @@ def _trace(notice: Notice, sources: Mapping[str, Mapping[str, Any]]) -> str:
     )
 
 
+def tender_id(notice: Notice) -> str:
+    """Stable within one run: the source and the record's place in the saved file."""
+    return f"{notice.source_id}-{notice.positions[0]}"
+
+
 def _requirements(decision: Decision) -> list[tuple[str, str]]:
     found = {r.kind: r for r in decision.assessment.requirements}
     rows = []
@@ -104,10 +110,13 @@ def _tender_json(
     decision: Decision,
     documents: Mapping[Notice, DocumentStatus],
     sources: Mapping[str, Mapping[str, Any]],
+    extracted: Mapping[Notice, Extracted],
 ) -> dict[str, Any]:
     a, notice = decision.assessment, decision.assessment.notice
     status = documents.get(notice)
+    found = extracted.get(notice)
     return {
+        "id": tender_id(notice),
         "result": decision.result,
         "score": decision.score,
         "reasons": list(decision.reasons),
@@ -126,6 +135,17 @@ def _tender_json(
             for r in a.requirements
         ],
         "not_verified": list(a.not_verified),
+        "text_requirements": None
+        if found is None
+        else {
+            "status": found.status,
+            "truncated": found.truncated,
+            "items": [
+                {"field": i.field, "value_english_by_claude": i.value, "quote": i.quote}
+                for i in found.items
+            ],
+            "not_verified": list(found.not_verified),
+        },
         "documents": None
         if status is None
         else {
@@ -142,10 +162,31 @@ def _tender_json(
     }
 
 
+def _text_requirements(found: Extracted | None) -> list[str]:
+    if found is None or found.status == "no text beyond the title":
+        return []
+    lines = ["- Key requirements from the notice text:"]
+    if found.status != "extracted":
+        return [*lines, f"  - {found.status}"]
+    by_field: dict[str, list[str]] = {}
+    for item in found.items:
+        by_field.setdefault(item.field, []).append(f"{item.value} ({code(item.quote)})")
+    for name in FIELDS:
+        label = name.replace("_", " ").capitalize()
+        shown = "; ".join(by_field[name]) if name in by_field else NOT_IN_SOURCE
+        lines.append(f"  - {label}: {shown}")
+    if found.truncated:
+        lines.append("  - Note: the text was too long and only its start was read")
+    if found.not_verified:
+        lines.append(f"  - Not verified, ignored: {len(found.not_verified)}; see the JSON")
+    return lines
+
+
 def _card(
     decision: Decision,
     documents: Mapping[Notice, DocumentStatus],
     sources: Mapping[str, Mapping[str, Any]],
+    extracted: Mapping[Notice, Extracted],
 ) -> list[str]:
     a, notice = decision.assessment, decision.assessment.notice
     status = documents.get(notice)
@@ -158,6 +199,7 @@ def _card(
     lines = [
         f"#### {decision.result} · score {decision.score} · {code(notice.title[0].value)}",
         "",
+        f"- ID for approval: `{tender_id(notice)}`",
         f"- English (machine translation by Claude, not evidence): "
         f"{code(a.title_english) if a.title_english else 'not available'}",
         f"- Buyer: {code(notice.buyer[0].value)}",
@@ -180,6 +222,7 @@ def _card(
         else f"{NOT_IN_SOURCE}; documents not reached"
     )
     lines.append(f"  - {TECHNICAL}: {access}")
+    lines += _text_requirements(extracted.get(notice))
     if a.not_verified:
         lines.append(f"- Not verified, ignored: {len(a.not_verified)} answer(s); see the JSON")
     page = status.source_page if status else None
@@ -199,7 +242,9 @@ def build(
     decisions: Sequence[Decision],
     documents: Mapping[Notice, DocumentStatus],
     screening: ScreeningRun | None = None,
+    extracted: Mapping[Notice, Extracted] | None = None,
 ) -> tuple[str, dict[str, Any]]:
+    extracted = extracted or {}
     sources = {str(s["id"]): s for s in facts.sources}
     decisions = ordered(decisions)
     counts = Counter(d.result for d in decisions)
@@ -259,7 +304,7 @@ def build(
     md += ["", f"## GO ({counts[Result.GO]})", ""]
     for d in decisions:
         if d.result is Result.GO:
-            md += _card(d, documents, sources)
+            md += _card(d, documents, sources, extracted)
     md += [f"## REVIEW ({counts[Result.REVIEW]})", ""]
     placed: set[int] = set()
     for title, belongs in REVIEW_GROUPS:
@@ -271,7 +316,7 @@ def build(
         md += [f"### {title} ({len(group)})", ""]
         for d in group:
             placed.add(id(d))
-            md += _card(d, documents, sources)
+            md += _card(d, documents, sources, extracted)
     md += [
         f"## NO-GO ({counts[Result.NO_GO]})",
         "",
@@ -347,7 +392,7 @@ def build(
             "not_screened": len(not_screened),
             "not_assessed": len(not_assessed),
         },
-        "tenders": [_tender_json(d, documents, sources) for d in decisions],
+        "tenders": [_tender_json(d, documents, sources, extracted) for d in decisions],
         "not_screened": [
             {"title": s.notice.title[0].value, "note": s.note, "trace": _trace(s.notice, sources)}
             for s in not_screened
@@ -369,8 +414,9 @@ def write(
     decisions: Sequence[Decision],
     documents: Mapping[Notice, DocumentStatus],
     screening: ScreeningRun | None = None,
+    extracted: Mapping[Notice, Extracted] | None = None,
 ) -> tuple[Path, Path]:
-    markdown, data = build(facts, decisions, documents, screening)
+    markdown, data = build(facts, decisions, documents, screening, extracted)
     md_path, json_path = folder / f"{name}.md", folder / f"{name}.json"
     md_path.write_text(markdown, encoding="utf-8")
     text = json.dumps(data, ensure_ascii=False, indent=2, default=_plain_value)
