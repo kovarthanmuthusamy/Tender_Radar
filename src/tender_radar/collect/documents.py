@@ -23,10 +23,10 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote, urlsplit
 
-from tender_radar.access import check_headers, check_robots, check_tdmrep
-from tender_radar.errors import ProfileError, SourceError
-from tender_radar.notice import Notice
-from tender_radar.transport import Response, Transport, get, send
+from tender_radar.collect.access import check_headers, check_robots, check_tdmrep
+from tender_radar.collect.transport import Response, Transport, get, send
+from tender_radar.core.errors import ProfileError, SourceError
+from tender_radar.core.notice import Notice
 
 ALIO = "https://www.alio.go.kr"
 SEARCH = ALIO + "/occasional/findBidList.json?type=title&word={word}&pageNo=1&area="
@@ -65,6 +65,7 @@ class Site:
 
 
 def load_sites(path: Path) -> dict[str, Site]:
+    """Read config/document_sites.toml: the buyer portals and whether each is cleared."""
     try:
         document = tomllib.loads(path.read_text(encoding="utf-8"))
         sites = [
@@ -97,6 +98,8 @@ def _document(item: dict[str, Any]) -> Document | None:
 
 @dataclass(frozen=True)
 class DocumentStatus:
+    """What is known about one tender's documents, and why they were or were not read."""
+
     notice: Notice
     access: Access
     why: Why | None
@@ -139,6 +142,8 @@ def _host(url: str) -> str | None:
 
 
 class _Alio:
+    """ALIO's search and detail requests, paced and saved with their hashes."""
+
     def __init__(
         self,
         transport: Transport,
@@ -151,6 +156,7 @@ class _Alio:
         self.sent = 0
 
     def json(self, url: str) -> Any:
+        """One ALIO request, after the pause; returns the reply's data or raises SourceError."""
         if self.sent:
             self.sleep(PAUSE_SECONDS)
         self.sent += 1
@@ -168,6 +174,7 @@ class _Alio:
         return body.get("data")
 
     def _keep(self, response: Response) -> None:
+        """Save one ALIO response and its SHA-256 in the run's documents folder."""
         if self.save is None:
             return
         folder = self.save / f"{self.sent:04d}"
@@ -184,6 +191,7 @@ class _Alio:
 
 
 def _match(rows: list[dict[str, Any]], notice: Notice) -> dict[str, Any]:
+    """The one search result with the same title, buyer and closing date, or an error."""
     title, buyer = _plain(notice.title[0].value), notice.buyer[0].value.strip()
     closes = _digits(notice.closes.value) if notice.closes else ""
     found = [
@@ -199,6 +207,8 @@ def _match(rows: list[dict[str, Any]], notice: Notice) -> dict[str, Any]:
 
 
 def _korea(notice: Notice, alio: _Alio, sites: dict[str, Site]) -> DocumentStatus:
+    """Find one Korean tender's detail record on ALIO and list its documents."""
+
     def titles_only(why: Why, detail: str, **known: Any) -> DocumentStatus:
         values = {"portal": None, "notice_url": None, "source_page": None, **known}
         return DocumentStatus(notice, Access.TITLES_ONLY, why, detail, **values)

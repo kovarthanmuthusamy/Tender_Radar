@@ -5,9 +5,9 @@ from itertools import count
 
 import pytest
 
-from tender_radar.notice import Link, LinkKind, Notice, SourceDate, SourceText, Status
-from tender_radar.search_terms import LanguageTerms, SearchTerms
-from tender_radar.shortlist import Hold, Label, Shortlist, new_since, shortlist
+from tender_radar.core.notice import Link, LinkKind, Notice, SourceDate, SourceText, Status
+from tender_radar.selection.search_terms import LanguageTerms, SearchTerms
+from tender_radar.selection.shortlist import Hold, Label, Shortlist, new_since, shortlist
 
 TERMS = SearchTerms(
     {
@@ -319,7 +319,7 @@ def test_a_notice_needs_a_position_a_title_and_a_buyer(missing: str) -> None:
 
 
 def test_a_notice_whose_only_hit_was_ignored_stays_listed_with_the_reason() -> None:
-    from tender_radar.search_terms import IgnoreRule
+    from tender_radar.selection.search_terms import IgnoreRule
 
     terms = SearchTerms(
         {

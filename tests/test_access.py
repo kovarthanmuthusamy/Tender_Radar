@@ -1,8 +1,8 @@
 import pytest
 
-from tender_radar.access import check_headers, check_robots, check_tdmrep
-from tender_radar.errors import AccessRefusedError
-from tender_radar.transport import Response
+from tender_radar.collect.access import check_headers, check_robots, check_tdmrep
+from tender_radar.collect.transport import Response
+from tender_radar.core.errors import AccessRefusedError
 
 TARGET = "https://example.invalid/data/feed.xml"
 

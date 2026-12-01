@@ -7,10 +7,10 @@ from typing import Any
 
 import pytest
 
-from tender_radar.errors import ProfileError
-from tender_radar.llm import Claude, ClaudeError, ModelSettings
-from tender_radar.notice import Link, LinkKind, Notice, SourceText
-from tender_radar.screening import (
+from tender_radar.assess.llm import Claude, ClaudeError, ModelSettings
+from tender_radar.core.errors import ProfileError
+from tender_radar.core.notice import Link, LinkKind, Notice, SourceText
+from tender_radar.selection.screening import (
     Instructions,
     Verdict,
     load_instructions,

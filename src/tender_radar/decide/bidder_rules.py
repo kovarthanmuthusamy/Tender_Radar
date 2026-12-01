@@ -10,8 +10,8 @@ import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
-from tender_radar.errors import ProfileError
-from tender_radar.notice import Notice
+from tender_radar.core.errors import ProfileError
+from tender_radar.core.notice import Notice
 
 
 @dataclass(frozen=True)
@@ -28,6 +28,8 @@ class BuyerNote:
 
 @dataclass(frozen=True)
 class BidderRules:
+    """Rules on who may bid, from config/bidder_rules.toml."""
+
     language: str
     markers: tuple[re.Pattern[str], ...]
     designated: tuple[str, ...]
@@ -41,6 +43,7 @@ class BidderRules:
         return tuple(n.text for n in self.buyer_notes if n.buyer in buyers)
 
     def reasons(self, notice: Notice) -> tuple[str, ...]:
+        """REVIEW reasons for a notice: an SME marker, or an SME-only product."""
         texts = [
             unicodedata.normalize("NFC", t.value)
             for t in (*notice.title, *notice.description)
@@ -63,6 +66,7 @@ class BidderRules:
 
 
 def load_bidder_rules(path: Path) -> BidderRules:
+    """Read config/bidder_rules.toml; a broken rule stops the run."""
     try:
         document = tomllib.loads(path.read_text(encoding="utf-8"))
         table = document["korea_sme"]

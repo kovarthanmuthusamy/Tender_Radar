@@ -6,12 +6,12 @@ from typing import Any
 
 import pytest
 
-from tender_radar.errors import SourceError
-from tender_radar.llm import Claude, ModelSettings
-from tender_radar.notice import Link, LinkKind, Notice, SourceText
-from tender_radar.requirements import check, extract, full_text
-from tender_radar.screening import Instructions, load_instructions
-from tender_radar.sources.dataset import TEST_NOTE, DatasetSource
+from tender_radar.assess.llm import Claude, ModelSettings
+from tender_radar.assess.requirements import check, extract, full_text
+from tender_radar.collect.sources.dataset import TEST_NOTE, DatasetSource
+from tender_radar.core.errors import SourceError
+from tender_radar.core.notice import Link, LinkKind, Notice, SourceText
+from tender_radar.selection.screening import Instructions, load_instructions
 
 ROOT = Path(__file__).parents[1]
 PRICES = {"input": 2.0, "output": 10.0, "cache_write": 2.5, "cache_read": 0.1}
@@ -156,7 +156,7 @@ def test_a_broken_dataset_is_refused(tmp_path: Path) -> None:
 
 
 def test_quotes_may_differ_only_in_spacing_and_character_width() -> None:
-    from tender_radar.quotes import quoted_in
+    from tender_radar.core.quotes import quoted_in
 
     source = "[預算金額]\xa06,953,180元\n[履約地點]　高雄市"
     assert quoted_in("[預算金額] 6,953,180元", source)

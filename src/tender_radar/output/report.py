@@ -1,0 +1,350 @@
+"""The account manager's report, as Markdown, and the same content as JSON.
+
+Nothing reaches a buyer from here: the report only lists tenders for a person to approve.
+Every fact shown is copied from the source or checked against it; Claude's English is
+labelled. Text from tenders is shown in code spans, so it cannot add links or formatting.
+"""
+
+import datetime as dt
+import json
+from collections import Counter
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from tender_radar.assess.assessment import Outcome
+from tender_radar.assess.requirements import Extracted
+from tender_radar.collect.documents import Access, DocumentStatus
+from tender_radar.core.notice import Notice
+from tender_radar.decide.decision import Decision, Result, ordered
+from tender_radar.output.cards import NO_EQUIPMENT_GROUP, REVIEW_GROUPS, cards, review_group
+from tender_radar.output.format import NOT_IN_SOURCE, code, link, tender_id, trace
+from tender_radar.output.lots import lots
+from tender_radar.selection.screening import ScreeningRun, Verdict
+
+APPROVAL = (
+    "**Approval required.** No buyer may be contacted about any tender in this report until "
+    "a person has approved it."
+)
+
+
+@dataclass(frozen=True)
+class RunFacts:
+    """Everything about the run that is not a tender."""
+
+    run_at: str
+    selection: str
+    """Which selection method chose these tenders."""
+    sources: Sequence[Mapping[str, Any]]
+    """The `sources` blocks of selection.json."""
+    failed_sources: Sequence[Mapping[str, Any]] = ()
+    model: str = ""
+    requests: int = 0
+    cost_usd: float = 0.0
+    prices_checked: str = ""
+    """When the prices behind the cost estimate were last checked, per model."""
+    claude_stopped: str | None = None
+    instructions: Mapping[str, str] = field(default_factory=dict)
+    """Instruction file name to version."""
+    open_not_selected: int = 0
+    notes: Sequence[str] = ()
+    """Caveats about a source read in this run, shown in the Run section."""
+
+
+def _tender_json(
+    decision: Decision,
+    documents: Mapping[Notice, DocumentStatus],
+    sources: Mapping[str, Mapping[str, Any]],
+    extracted: Mapping[Notice, Extracted],
+    labels: Mapping[Notice, str],
+    lot_of: Mapping[int, str],
+) -> dict[str, Any]:
+    """One tender in the JSON report, with every fact and where it came from."""
+    a, notice = decision.assessment, decision.assessment.notice
+    status = documents.get(notice)
+    found = extracted.get(notice)
+    return {
+        "id": tender_id(notice),
+        "label": labels.get(notice),
+        "lot_group": lot_of.get(id(decision)),
+        "result": decision.result,
+        "review_group": review_group(decision),
+        "fit": int(decision.fit),
+        "fit_label": decision.fit.label,
+        "days_left": decision.days_left,
+        "eligibility": list(decision.eligibility),
+        "reasons": list(decision.reasons),
+        "reasoning": decision.reasoning,
+        "title": [
+            {"field": t.field, "language": t.language, "value": t.value} for t in notice.title
+        ],
+        "title_english_machine_translation": a.title_english,
+        "buyer": [{"field": b.field, "value": b.value} for b in notice.buyer],
+        "closes": None
+        if notice.closes is None
+        else {"field": notice.closes.field, "value": notice.closes.value},
+        "requirements": [
+            {"kind": r.kind, "value_english_by_claude": r.value, "quote": r.quote}
+            for r in a.requirements
+        ],
+        "not_verified": list(a.not_verified),
+        "text_requirements": None
+        if found is None
+        else {
+            "status": found.status,
+            "truncated": found.truncated,
+            "items": [
+                {"field": i.field, "value_english_by_claude": i.value, "quote": i.quote}
+                for i in found.items
+            ],
+            "not_verified": list(found.not_verified),
+        },
+        "documents": None
+        if status is None
+        else {
+            "access": status.access,
+            "why": status.why,
+            "detail": status.detail,
+            "portal": status.portal,
+            "notice_url": status.notice_url,
+            "source_page": status.source_page,
+            "listed": [{"name": d.name, "url": d.url} for d in status.documents],
+        },
+        "source_list_link": notice.link.url,
+        "trace": trace(notice, sources),
+    }
+
+
+def _run_section(facts: RunFacts, counts: Counter[Result]) -> list[str]:
+    """How the run went: sources, model, cost, instructions and the result counts."""
+    md = [
+        "## Run",
+        "",
+        f"- Run at: {facts.run_at}",
+        f"- Selection: {facts.selection}",
+        "- Sources read: "
+        + (", ".join(f"{s['country']} ({s['id']})" for s in facts.sources) or "none"),
+    ]
+    if facts.failed_sources:
+        md.append(
+            "- **Sources not read:** "
+            + "; ".join(f"{s['country']} ({s['id']}): {s['reason']}" for s in facts.failed_sources)
+            + ". Their tenders are missing from this report."
+        )
+    md += [
+        f"- Model: {facts.model or 'none'}; requests {facts.requests}; "
+        f"estimated cost ${facts.cost_usd:.2f}"
+        + (f" (prices as checked: {facts.prices_checked})" if facts.prices_checked else ""),
+        "- Instructions: "
+        + (", ".join(f"{k} {v}" for k, v in facts.instructions.items()) or "none"),
+    ]
+    if facts.claude_stopped:
+        md.append(f"- **Claude stopped early:** {facts.claude_stopped}")
+    md += [
+        f"- Results: GO {counts[Result.GO]}, REVIEW {counts[Result.REVIEW]}, "
+        f"NO-GO {counts[Result.NO_GO]}",
+        f"- Open tenders not selected: {facts.open_not_selected}",
+        *(f"- **Note:** {note}" for note in facts.notes),
+        "",
+    ]
+    return md
+
+
+def _review_section(
+    decisions: Sequence[Decision],
+    documents: Mapping[Notice, DocumentStatus],
+    sources: Mapping[str, Mapping[str, Any]],
+    extracted: Mapping[Notice, Extracted],
+    labels: Mapping[Notice, str],
+) -> list[str]:
+    """REVIEW tenders in their groups, real doubts first."""
+    md: list[str] = []
+    for title, _ in REVIEW_GROUPS:
+        group = [d for d in decisions if review_group(d) == title]
+        if not group:
+            continue
+        md += [f"### {title} ({len(group)})", ""]
+        if title == NO_EQUIPMENT_GROUP:
+            md += [
+                "Claude found no in-scope or possibly in-scope equipment in these titles. They "
+                "are REVIEW, not NO-GO, because that is not proof nothing in scope is bought.",
+                "",
+            ]
+        md += cards(group, documents, sources, extracted, labels)
+    return md
+
+
+def _no_go_table(decisions: Sequence[Decision]) -> list[str]:
+    """NO-GO tenders in one table, so a person can overrule any of them."""
+    md = [
+        "Decided by the agent alone: each has a checked reason that nothing in scope is bought.",
+        "",
+        "| Title | Buyer | Closes | Reason |",
+        "|---|---|---|---|",
+    ]
+    for d in decisions:
+        if d.result is Result.NO_GO:
+            n = d.assessment.notice
+            closes = code(n.closes.value) if n.closes else NOT_IN_SOURCE
+            md.append(
+                f"| {code(n.title[0].value)} | {code(n.buyer[0].value)} | {closes} | "
+                f"{'; '.join(d.reasons)} |"
+            )
+    return md
+
+
+def _unavailable_table(
+    unreached: Sequence[Decision], documents: Mapping[Notice, DocumentStatus]
+) -> list[str]:
+    """GO and REVIEW tenders whose documents were not reached, with what ALIO lists."""
+    md = [
+        "Tenders whose documents the agent could not reach. Every requirement not in the "
+        'title is marked "not in source". The account manager can open these by hand.',
+        "",
+        "| Title | Portal | Why | Documents listed (not opened) | Links |",
+        "|---|---|---|---|---|",
+    ]
+    for d in unreached:
+        status = documents.get(d.assessment.notice)
+        names = ", ".join(code(x.name) for x in status.documents) if status else ""
+        links = (
+            ", ".join(link(u) for u in (status.source_page, status.notice_url) if u)
+            if status
+            else ""
+        )
+        detail = f"{status.why}: {status.detail}" if status else "document status not checked"
+        md.append(
+            f"| {code(d.assessment.notice.title[0].value)} | "
+            f"{(status.portal if status else None) or 'unknown'} | {detail} | "
+            f"{names or 'none'} | {links or 'none'} |"
+        )
+    return md
+
+
+def build(
+    facts: RunFacts,
+    decisions: Sequence[Decision],
+    documents: Mapping[Notice, DocumentStatus],
+    screening: ScreeningRun | None = None,
+    extracted: Mapping[Notice, Extracted] | None = None,
+    labels: Mapping[Notice, str] | None = None,
+) -> tuple[str, dict[str, Any]]:
+    """The report as Markdown text and as JSON data. `labels` says whether each tender is
+    new or carried over, if known."""
+    extracted = extracted or {}
+    labels = labels or {}
+    sources = {str(s["id"]): s for s in facts.sources}
+    decisions = ordered(decisions)
+    counts = Counter(d.result for d in decisions)
+    selected = [d for d in decisions if d.result is not Result.NO_GO]
+    # Lots of one buy: each lot's JSON names the first lot of its group.
+    lot_of = {
+        id(d): tender_id(group[0].assessment.notice)
+        for group in lots(selected)
+        if len(group) > 1
+        for d in group
+    }
+    # Document coverage: how many GO and REVIEW tenders had full documents, and why not.
+    reached = [
+        d
+        for d in selected
+        if (s := documents.get(d.assessment.notice)) and s.access is Access.FULL_DOCUMENTS
+    ]
+    unreached = [d for d in selected if d not in reached]
+    why = Counter(
+        str(s.why) if (s := documents.get(d.assessment.notice)) else "document status not checked"
+        for d in unreached
+    )
+    not_screened = (
+        [s for s in screening.results if s.verdict is Verdict.NOT_SCREENED] if screening else []
+    )
+    not_assessed = [d for d in decisions if d.assessment.outcome is Outcome.NOT_ASSESSED]
+    go = [d for d in decisions if d.result is Result.GO]
+
+    md = ["# Tender radar report", "", APPROVAL, ""]
+    md += _run_section(facts, counts)
+    md += [
+        "## Document coverage",
+        "",
+        f"Of {len(selected)} GO and REVIEW tenders, **{len(reached)} had full documents** and "
+        f"**{len(unreached)} had titles only**.",
+        "",
+    ]
+    md += [f"- {reason}: {n}" for reason, n in sorted(why.items())]
+    md += ["", f"## GO ({counts[Result.GO]})", ""]
+    md += cards(go, documents, sources, extracted, labels)
+    md += [f"## REVIEW ({counts[Result.REVIEW]})", ""]
+    md += _review_section(decisions, documents, sources, extracted, labels)
+    md += [f"## NO-GO ({counts[Result.NO_GO]})", ""]
+    md += _no_go_table(decisions)
+    md += ["", "## Requirements not available", ""]
+    md += _unavailable_table(unreached, documents)
+    md += ["", "## Problems", ""]
+    md.append(f"- Not screened by Claude: {len(not_screened)}")
+    md += [f"  - {code(s.notice.title[0].value)}: {s.note}" for s in not_screened]
+    md.append(f"- Not assessed by Claude: {len(not_assessed)} (listed under REVIEW)")
+    md += ["", "## Sources", ""]
+    md += [f"- {s['country']}: {s['attribution']}" for s in facts.sources]
+    md += ["", APPROVAL, ""]
+
+    data = {
+        "approval_required": True,
+        "run": {
+            "run_at": facts.run_at,
+            "selection": facts.selection,
+            "sources": list(facts.sources),
+            "failed_sources": list(facts.failed_sources),
+            "model": facts.model,
+            "requests": facts.requests,
+            "estimated_cost_usd": round(facts.cost_usd, 4),
+            "prices_checked": facts.prices_checked,
+            "claude_stopped": facts.claude_stopped,
+            "instructions": dict(facts.instructions),
+            "open_not_selected": facts.open_not_selected,
+            "notes": list(facts.notes),
+        },
+        "counts": {
+            "go": counts[Result.GO],
+            "review": counts[Result.REVIEW],
+            "no_go": counts[Result.NO_GO],
+            "full_documents": len(reached),
+            "titles_only": len(unreached),
+            "titles_only_by_reason": dict(why),
+            "not_screened": len(not_screened),
+            "not_assessed": len(not_assessed),
+        },
+        "tenders": [
+            _tender_json(d, documents, sources, extracted, labels, lot_of) for d in decisions
+        ],
+        "not_screened": [
+            {"title": s.notice.title[0].value, "note": s.note, "trace": trace(s.notice, sources)}
+            for s in not_screened
+        ],
+    }
+    return "\n".join(md), data
+
+
+def _plain_value(value: object) -> str:
+    if isinstance(value, (dt.date, dt.time)):
+        return value.isoformat()
+    raise TypeError(f"cannot write {type(value).__name__} as JSON")
+
+
+def write(
+    folder: Path,
+    name: str,
+    facts: RunFacts,
+    decisions: Sequence[Decision],
+    documents: Mapping[Notice, DocumentStatus],
+    screening: ScreeningRun | None = None,
+    extracted: Mapping[Notice, Extracted] | None = None,
+    labels: Mapping[Notice, str] | None = None,
+) -> tuple[Path, Path]:
+    """Write the Markdown and JSON report into the run folder."""
+    markdown, data = build(facts, decisions, documents, screening, extracted, labels)
+    md_path, json_path = folder / f"{name}.md", folder / f"{name}.json"
+    md_path.write_text(markdown, encoding="utf-8")
+    text = json.dumps(data, ensure_ascii=False, indent=2, default=_plain_value)
+    json_path.write_text(text + "\n", encoding="utf-8")
+    return md_path, json_path

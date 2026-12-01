@@ -10,7 +10,7 @@ from email.message import Message
 from typing import IO, Protocol
 from urllib.parse import urljoin, urlsplit
 
-from tender_radar.errors import FetchError
+from tender_radar.core.errors import FetchError
 
 # Deliberately generic: it carries no personal or project details.
 USER_AGENT = "notice-feed-reader/0.1"
@@ -29,6 +29,8 @@ RETRY_STATUSES = frozenset({500, 502, 503, 504})
 
 @dataclass(frozen=True)
 class Response:
+    """One HTTP response: status, headers and body."""
+
     url: str
     status: int
     headers: Mapping[str, str]
@@ -49,6 +51,8 @@ class Transport(Protocol):
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Redirects are returned, not followed, so each target can be checked first."""
+
     def redirect_request(
         self,
         req: urllib.request.Request,
@@ -58,10 +62,12 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         headers: http.client.HTTPMessage,
         newurl: str,
     ) -> None:
+        """Do not follow: the caller checks the target and follows it itself."""
         return None
 
 
 def _headers(message: Message) -> dict[str, str]:
+    """Response headers with lower-case names; repeated headers are joined."""
     joined: dict[str, str] = {}
     for name, value in message.items():
         key = name.lower()
@@ -70,6 +76,7 @@ def _headers(message: Message) -> dict[str, str]:
 
 
 def _read(url: str, status: int, message: Message, stream: IO[bytes]) -> Response:
+    """Read a response body up to the size limit."""
     headers = _headers(message)
     body = stream.read(MAX_BYTES + 1)
     if len(body) > MAX_BYTES:
@@ -81,6 +88,7 @@ def _read(url: str, status: int, message: Message, stream: IO[bytes]) -> Respons
 
 
 def send(url: str, post: Post | None = None) -> Response:
+    """Send one request and return the response. Network failures raise FetchError."""
     if urlsplit(url).scheme not in {"http", "https"}:
         raise FetchError(f"{url}: only http and https URLs are allowed")
     # The opener has no cookie handling, so cookies are neither kept nor sent back.
@@ -139,6 +147,7 @@ def retrying(
     """The same transport, retrying a request that got no answer or a server error."""
 
     def call(url: str, post: Post | None = None) -> Response:
+        """Send, and retry after a wait if there is no answer or a server error."""
         for attempt, wait in enumerate((*waits, None), start=1):
             try:
                 response = transport(url, post)

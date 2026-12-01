@@ -3,7 +3,7 @@
 from collections.abc import Iterable, Mapping, Sequence
 from xml.sax.saxutils import escape
 
-from tender_radar.transport import Post, Response
+from tender_radar.collect.transport import Post, Response
 
 FAKE_PHONE = "0000 0000"
 FAKE_EMAIL = "synthetic-contact@example.invalid"

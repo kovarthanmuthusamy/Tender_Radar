@@ -11,8 +11,8 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from enum import IntEnum, StrEnum
 
-from tender_radar.assessment import Assessment, Flag, Outcome, Scope
-from tender_radar.notice import Notice
+from tender_radar.assess.assessment import Assessment, Flag, Outcome, Scope
+from tender_radar.core.notice import Notice
 
 DIRECT = ("direct_supply_stated", "direct_supply_inferred")
 PURCHASE_WORDS = {
@@ -62,6 +62,8 @@ FIT_LABELS = {
 
 @dataclass(frozen=True)
 class Decision:
+    """The result for one tender, decided by code, with its reasons."""
+
     assessment: Assessment
     result: Result
     fit: Fit
@@ -86,6 +88,7 @@ def _quoted(answer: str, quote: str) -> str:
 
 
 def reasoning(assessment: Assessment) -> str:
+    """The reasoning text: each checked fact with its quote, and what is not in source."""
     if assessment.outcome is Outcome.NOT_ASSESSED:
         return f"Not assessed: {assessment.detail}. Read the notice in full."
     parts = []
@@ -153,28 +156,25 @@ def decide(
     closes = assessment.notice.closes
     key = closes.day.isoformat() if closes else "9999-12-31"
     text = reasoning(assessment)
-    late = (
-        [
-            f"closes in {days_left} day{'' if days_left == 1 else 's'}; check that a bid can be "
-            f"prepared in time"
-        ]
-        if days_left is not None
-        and short_notice_days
-        and days_left < short_notice_days
-        and not hold
-        else []
-    )
+    late: list[str] = []
+    if days_left is not None and short_notice_days and days_left < short_notice_days and not hold:
+        days = f"{days_left} day{'' if days_left == 1 else 's'}"
+        late.append(f"closes in {days}; check that a bid can be prepared in time")
 
     def made(result: Result, fit: Fit, reasons: Sequence[str]) -> Decision:
         return Decision(assessment, result, fit, tuple(reasons), text, key, days_left)
 
+    # 1. Claude could not assess it: REVIEW, never NO-GO, because nothing was checked.
     if assessment.outcome is Outcome.NOT_ASSESSED:
         reasons = [f"not assessed: {assessment.detail}"]
         if hold:
             reasons.append(hold)
         reasons += [*bidders, *late]
         return made(Result.REVIEW, Fit.NOT_RATED, reasons)
-    if assessment.exclusions and not core_term:
+    # 2. A checked reason that nothing in scope is bought: NO-GO. But if the title has a core
+    #    product search term, Claude's reading alone is not enough, unless the reason is firm
+    #    (a supervision service): then it is REVIEW with the reason stated.
+    if assessment.exclusions and (not core_term or assessment.firm):
         return made(Result.NO_GO, Fit.NONE, assessment.exclusions)
     if assessment.exclusions:
         doubt = (
@@ -185,6 +185,8 @@ def decide(
         reasons = [doubt, *flags, *([hold] if hold else []), *bidders, *late]
         return made(Result.REVIEW, Fit.POSSIBLE, reasons)
 
+    # 3. Any doubt makes it REVIEW. GO needs complete in-scope equipment, bought directly,
+    #    with no doubt, no date hold, no bidder rule and enough time to bid.
     reasons = [_reason(flag, assessment) for flag in assessment.flags]
     kind = assessment.item_kind.answer if assessment.item_kind else "unclear"
     if kind != "complete_equipment" and Flag.PART_OR_KIT not in assessment.flags:

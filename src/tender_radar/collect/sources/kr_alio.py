@@ -14,9 +14,11 @@ import io
 import json
 import re
 
-from tender_radar.errors import FeedError
-from tender_radar.fetch import Snapshot, fetch_feed
-from tender_radar.notice import (
+from tender_radar.collect.fetch import Snapshot, fetch_feed
+from tender_radar.collect.sources.base import SourceInfo
+from tender_radar.collect.transport import Post, Transport
+from tender_radar.core.errors import FeedError
+from tender_radar.core.notice import (
     Link,
     LinkKind,
     Notice,
@@ -25,8 +27,6 @@ from tender_radar.notice import (
     SourceDate,
     SourceText,
 )
-from tender_radar.sources.base import SourceInfo
-from tender_radar.transport import Post, Transport
 
 # South Korea has no daylight saving time, so a fixed offset avoids a timezone database.
 KST = dt.timezone(dt.timedelta(hours=9), "KST")
@@ -60,6 +60,7 @@ DATE_FORMAT = re.compile(r"(\d{4})([.-]?)(\d{2})\2(\d{2})", re.ASCII)
 
 
 def _date(value: str, column: str) -> SourceDate | None:
+    """A date from the ALIO list, as written, or None if the cell is empty."""
     if not value:
         return None
     found = DATE_FORMAT.fullmatch(value)
@@ -73,6 +74,7 @@ def _date(value: str, column: str) -> SourceDate | None:
 
 
 def _notice(row: list[str], position: int) -> Notice:
+    """One ALIO list row as a notice."""
     if len(row) != len(COLUMNS):
         raise ValueError(f"expected {len(COLUMNS)} columns, found {len(row)}")
     # A blank end date arrives as a single space.
@@ -130,6 +132,8 @@ def parse(body: bytes) -> Parsed:
 
 
 class KrAlio:
+    """Korea's ALIO bid list."""
+
     info = INFO
 
     def download(self, transport: Transport) -> Snapshot:

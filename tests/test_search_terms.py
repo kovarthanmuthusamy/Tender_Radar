@@ -5,9 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from tender_radar.errors import ProfileError
-from tender_radar.notice import SourceText
-from tender_radar.search_terms import (
+from tender_radar.collect.sources.registry import SOURCES
+from tender_radar.core.errors import ProfileError
+from tender_radar.core.notice import SourceText
+from tender_radar.selection.search_terms import (
     Hit,
     IgnoreRule,
     LanguageTerms,
@@ -16,7 +17,6 @@ from tender_radar.search_terms import (
     Tier,
     load_search_terms,
 )
-from tender_radar.sources.registry import SOURCES
 
 PROJECT_PROFILE = Path(__file__).parents[1] / "config" / "product_profile.toml"
 TERMS = SearchTerms(

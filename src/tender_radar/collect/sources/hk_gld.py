@@ -8,9 +8,11 @@ import re
 import xml.etree.ElementTree as ET
 from urllib.parse import urlsplit
 
-from tender_radar.errors import FeedError
-from tender_radar.fetch import Snapshot, fetch_feed
-from tender_radar.notice import (
+from tender_radar.collect.fetch import Snapshot, fetch_feed
+from tender_radar.collect.sources.base import SourceInfo
+from tender_radar.collect.transport import Transport
+from tender_radar.core.errors import FeedError
+from tender_radar.core.notice import (
     Link,
     LinkKind,
     Notice,
@@ -20,8 +22,6 @@ from tender_radar.notice import (
     SourceText,
     Status,
 )
-from tender_radar.sources.base import SourceInfo
-from tender_radar.transport import Transport
 
 # Hong Kong has no daylight saving time, so a fixed offset avoids a timezone database.
 HKT = dt.timezone(dt.timedelta(hours=8), "HKT")
@@ -83,6 +83,7 @@ def _required(element: ET.Element, tag: str) -> str:
 
 
 def _time(value: str, tag: str) -> dt.datetime:
+    """A Hong Kong time in the feed's fixed format, or ValueError."""
     if not DATE_FORMAT.fullmatch(value):
         raise ValueError(f"{tag} is not 'YYYY-MM-DD HH:MM:SS': {value!r}")
     try:
@@ -98,6 +99,7 @@ def _date(element: ET.Element, tag: str) -> SourceDate:
 
 
 def _notice(element: ET.Element, position: int) -> Notice:
+    """One feed record as a notice."""
     buyer = _either(element, "ReqDepartmentName")  # the requisitioning department
     title = _either(element, "Subject")
     status_code = _required(element, "Status")
@@ -158,6 +160,8 @@ def parse(body: bytes) -> Parsed:
 
 
 class HkGld:
+    """Hong Kong's GLD tender feed."""
+
     info = INFO
 
     def download(self, transport: Transport) -> Snapshot:

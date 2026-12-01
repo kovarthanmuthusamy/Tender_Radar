@@ -38,6 +38,8 @@
 "Send me noise and I stop opening it" governs **presentation**:
 - GO comes first.
 - REVIEW is grouped: supplied through a contractor, spare parts and kits, other doubts, and last, "No in-scope equipment named".
+- Lots of one buy share one card, with a row and an ID per lot.
+- Each card says whether the tender is new or carried over, and how many days are left.
 - NO-GO is a single table.
 - Every card gives the reason in one line, with the source link.
 
@@ -50,10 +52,10 @@ The account manager reads the top; the regional lead can audit everything.
 | Noise | Share of GO and REVIEW the account manager rejects (`approvals.jsonl`) | Not measured yet: no approvals so far |
 | Speed | Days from publication to the report | Daily run; new titles screened the same day |
 | Invented facts | Code checks every quote and number against the source; a person spot-checks the reading | Every fact shown has its quote, found in the source by code. The check proves the words are there, not that Claude read them right; that is why the quote is always shown |
-| Runs unattended | Exit code: 0 complete, 2 incomplete with the reason stated | Docker, 1 Dec: exit 0. 2,603 open tenders → 86 assessed → 21 GO, 56 REVIEW, 9 NO-GO; $0.75; 17 minutes |
-| Spec coverage | Tenders with full documents vs titles only | 0 full, 77 titles only. ALIO lists the attachments, but 325 of 331 are on buyers' portals, none cleared |
+| Runs unattended | Exit code: 0 complete, 2 incomplete with the reason stated | Docker, 1 Dec: exit 0. 2,655 open tenders → 93 assessed → 22 GO, 63 REVIEW, 8 NO-GO; $0.80; 17 minutes |
+| Spec coverage | Tenders with full documents vs titles only | 0 full, 85 titles only. ALIO lists the attachments, but in the check of 1 Dec, 325 of 331 were on buyers' portals, none cleared |
 
 ## Stack
-Python 3.12 in Docker, the official Anthropic SDK with structured outputs, and 374 tests that use a fake Claude. It is plain code rather than an agent framework, because the steps are fixed and each must be reproducible. Sources: ALIO, which lists the bids of Korean public institutions such as KEPCO and Korail (not the national KONEPS system), and Hong Kong's GLD feed.
+Python 3.12 in Docker, the official Anthropic SDK with structured outputs, and 380 tests that use a fake Claude. It is plain code rather than an agent framework, because the steps are fixed and each must be reproducible. Sources: ALIO, which lists the bids of Korean public institutions such as KEPCO and Korail (not the national KONEPS system), and Hong Kong's GLD feed.
 
 **In production:** the tenders that matter sit behind supplier logins. The customer's own accounts would feed the same collection step, for example Hong Kong's e-Tendering System, which foreign suppliers may join, or PCC with its consent. Assessment would not change.

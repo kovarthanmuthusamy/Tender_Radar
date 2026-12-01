@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from tender_radar.bidder_rules import load_bidder_rules
-from tender_radar.errors import ProfileError
-from tender_radar.notice import Link, LinkKind, Notice, SourceText
+from tender_radar.core.errors import ProfileError
+from tender_radar.core.notice import Link, LinkKind, Notice, SourceText
+from tender_radar.decide.bidder_rules import load_bidder_rules
 
 RULES = load_bidder_rules(Path(__file__).parents[1] / "config" / "bidder_rules.toml")
 

@@ -4,9 +4,9 @@ from dataclasses import asdict
 import pytest
 
 from synthetic import FAKE_EMAIL, FAKE_PHONE, FakeSite, feed, record
-from tender_radar.errors import FeedError
-from tender_radar.notice import LinkKind, Notice, SourceDate, SourceText, Status
-from tender_radar.sources.hk_gld import FEED_URL, HKT, HkGld, parse
+from tender_radar.collect.sources.hk_gld import FEED_URL, HKT, HkGld, parse
+from tender_radar.core.errors import FeedError
+from tender_radar.core.notice import LinkKind, Notice, SourceDate, SourceText, Status
 
 
 def only(**overrides: str) -> Notice:

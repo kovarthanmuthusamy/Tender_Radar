@@ -4,13 +4,15 @@ import datetime as dt
 from dataclasses import dataclass
 from typing import Protocol
 
-from tender_radar.fetch import Snapshot
-from tender_radar.notice import Parsed
-from tender_radar.transport import Transport
+from tender_radar.collect.fetch import Snapshot
+from tender_radar.collect.transport import Transport
+from tender_radar.core.notice import Parsed
 
 
 @dataclass(frozen=True)
 class SourceInfo:
+    """Fixed facts about a source, shown in every report that uses it."""
+
     id: str
     country: str
     zone: dt.timezone
@@ -28,6 +30,8 @@ class SourceInfo:
 
 
 class Source(Protocol):
+    """What every source reader must provide."""
+
     @property
     def info(self) -> SourceInfo: ...
 

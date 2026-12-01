@@ -4,7 +4,7 @@ These are speaker notes for presenting to MING Labs. Each block gives the time, 
 
 **Before the call:**
 - Run once on the day: `docker run --rm --user "$(id -u):$(id -g)" -e ANTHROPIC_API_KEY -v "$PWD/runs:/app/runs" tender-radar`.
-- Keep the new run folder open. If anything fails, show the 1 December Docker run, `runs/20261201T145918491771Z`.
+- Keep the new run folder open. If anything fails, show the final 1 December Docker run, `runs/20261201T162018727290Z`.
 - Have these open:
   - `report.md` from that run
   - `docs/01-approach.md`
@@ -35,7 +35,7 @@ These are speaker notes for presenting to MING Labs. Each block gives the time, 
 
 **Say:**
 - "Each tender traces to the record number and the SHA-256 of the file we downloaded."
-- "The run in Docker on 1 December: 2,603 open tenders, 86 assessed, 21 GO, 56 REVIEW, 9 NO-GO, 17 minutes, $0.75. Every REVIEW states its reason."
+- "The final run in Docker on 1 December: 2,655 open tenders, 93 assessed, 22 GO, 63 REVIEW, 8 NO-GO, 17 minutes, $0.80. Every REVIEW states its reason."
 
 **Show:** `runs/<run>/selection.json`. "Every open notice is listed with why it was or was not selected. Nothing is dropped silently."
 
@@ -54,10 +54,10 @@ These are speaker notes for presenting to MING Labs. Each block gives the time, 
 **3. Keywords and a cheap model, together.**
 - "Keywords alone missed real tenders: 분전함 boxes, and 配電設備 in Taiwan, where they found 1 of 3 clear fits."
 - "The model alone also missed: Haiku said 'no' to 3 relevant tenders that keywords caught. So we use both, and screening can only add."
-- "Haiku screens only the day's new titles: 333 titles for $0.01 on 1 December. If a day is missed, the next run screens everything since the last complete run; on a first run it screens them all."
+- "Haiku screens only the day's new titles: 390 titles for $0.01 on 1 December. If a day is missed, the next run screens everything since the last complete run; on a first run it screens them all."
 
 **4. Specs from titles only, said plainly.**
-- "The tenders that matter sit behind supplier logins, as you said. For Korea, 0 of 77 GO and REVIEW tenders had full documents, and the report says so."
+- "The tenders that matter sit behind supplier logins, as you said. For Korea, 0 of 85 GO and REVIEW tenders had full documents, and the report says so."
 - "ALIO shows an attachment list, but 325 of its 331 files sit on the buyers' portals, none of them cleared. We list each file's name and address and open none."
 - "Extraction itself is built and tested: on real Taiwan notices it found 28 of 28 expected fields. Any number it cannot find in its quote is rejected."
 
@@ -113,8 +113,20 @@ Show `docs/decision-log.md`, entries 17, 21, 23 and 26. Tell four short stories:
 
 **Next:**
 - the customer's portal accounts, for specifications
-- grouping KEPCO's repeated lots into one card
 - a month of approvals, to check the fit classes against the account manager's choices
+
+**Roadmap after delivery** (from our own code review, `docs/review-2026-12-01.md`; say it as one slide, not a list to read out):
+- **Store runs in SQLite** (Python's standard library), with tables for notices, assessments, runs and approvals. It unlocks the next three items and is about a day of work.
+  - Reuse yesterday's assessment when the notice, instructions and model are unchanged: lower cost, and no answer changing from one day to the next.
+  - Approvals that carry over to the next day's run, and "changed since yesterday" on each card.
+- **A scheduler with an alert** on any non-zero exit code: a cron job, a systemd timer or a scheduled CI job.
+- **An approval channel the account manager already uses** instead of the command line: a shared sheet, a ticket per tender, or a small web form with login.
+- **A better report:** HTML or a spreadsheet, and a daily digest of new and changed tenders.
+- **Cheaper Claude calls:** the Message Batches API at half price, if a same-day report can wait up to a day (it cannot use our model fallback); prompt caching for the fixed instructions; real costs from the Usage API instead of estimates.
+- **Standard libraries for the plumbing:** `httpx` and `tenacity` for downloads, `protego` for robots.txt (with our strict AI-crawler rule kept on top), `pydantic` for settings, the `logging` module with JSON output, and `zoneinfo` with `holidays` before any country with daylight saving time is added.
+- **Document lookups** stay while they give the attachment list and the titles-only count. They can be switched off until a buyer portal is cleared.
+- **The quote check** proves the quoted words are in the source, not that Claude read them right. A stricter rule, such as an equipment quote having to contain a search term, would stop screening from ever finding a GO, so the limit is stated instead of hidden.
+- **Brittle points, said openly:** ALIO's download and its undocumented detail requests can change without notice. A daily format check with an alert is the mitigation; the official PPS procurement API needs a data.go.kr key, which appears to be unavailable to foreign individuals.
 
 ---
 
@@ -124,8 +136,9 @@ Show `docs/decision-log.md`, entries 17, 21, 23 and 26. Tell four short stories:
 - The model is used where language is the problem: what is bought, and what a voltage describes.
 - Plain code is cheaper to run, easier to audit, and can't wander off-task.
 
-**"Your GOs look the same."**
-- 20 of the 21 GOs on 1 December are KEPCO lots, with different models and quantities, each biddable.
+**"Your GOs look the same."** (if asked about the 1 December report)
+- 21 of the 22 GOs in the final 1 December run are KEPCO tenders, 16 of them lots of one load-break switch buy, with different models and quantities, each biddable.
+- Lots of one buy now share one card, with a row per lot and its own ID: the 16-lot load-break switch buy is one card. Nothing is hidden, and each lot is approved on its own.
 - Each KEPCO card carries the eligibility note: KEPCO is reported to accept only pre-registered suppliers. **Ask them:** is the client registered with KEPCO?
 - Grouping them into one card is the next presentation change. We chose not to hide lots before you saw them.
 
@@ -143,7 +156,7 @@ Show `docs/decision-log.md`, entries 17, 21, 23 and 26. Tell four short stories:
 - Assessment stays on Sonnet.
 
 **"What does a day cost?"**
-- $0.75 on 1 December, in Docker: 93 Claude requests, 17 minutes.
+- $0.80 on 1 December, in Docker: 101 Claude requests (8 Haiku, 93 Sonnet), 17 minutes.
 - The spending limit is $5.
 
 **"What if ALIO changes its format?"**

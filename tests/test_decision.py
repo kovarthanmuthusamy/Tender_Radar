@@ -6,9 +6,9 @@ from typing import Any
 
 import pytest
 
-from tender_radar.assessment import Assessment, Outcome, evaluate, load_rules
-from tender_radar.decision import Fit, Result, decide, decide_all, ordered
-from tender_radar.notice import Link, LinkKind, Notice, SourceDate, SourceText
+from tender_radar.assess.assessment import Assessment, Outcome, evaluate, load_rules
+from tender_radar.core.notice import Link, LinkKind, Notice, SourceDate, SourceText
+from tender_radar.decide.decision import Fit, Result, decide, decide_all, ordered
 
 RULES = load_rules(Path(__file__).parents[1] / "config" / "assessment.toml")
 TITLE = "합성 23kV 분전반 19면 구매 - 지역제한"
@@ -154,7 +154,7 @@ def test_a_bidder_restriction_reason_says_what_it_is_with_its_quote() -> None:
 
 
 def test_review_and_no_go_cannot_exist_without_a_reason() -> None:
-    from tender_radar.decision import Decision
+    from tender_radar.decide.decision import Decision
 
     go = decide(assessed())
     with pytest.raises(ValueError):

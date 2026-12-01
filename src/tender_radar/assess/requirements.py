@@ -11,10 +11,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from tender_radar.llm import Claude, Status
-from tender_radar.notice import Notice
-from tender_radar.quotes import quoted_in
-from tender_radar.screening import Instructions
+from tender_radar.assess.llm import Claude, Status
+from tender_radar.core.notice import Notice
+from tender_radar.core.quotes import quoted_in
+from tender_radar.selection.screening import Instructions
 
 FIELDS = (
     "rated_voltage",
@@ -64,12 +64,12 @@ class Item:
     value: str
     """Claude's English, checked: every number in it appears in the quote."""
     quote: str
-    origin: str
-    """Which text it came from, for example "description"."""
 
 
 @dataclass(frozen=True)
 class Extracted:
+    """The requirements found in one tender's full text, and what was rejected."""
+
     notice: Notice
     status: str
     """"extracted", "no text beyond the title", or why it failed."""
@@ -88,6 +88,7 @@ def _numbers(text: str) -> set[str]:
 
 
 def check(notice: Notice, text: str, answer: Any) -> Extracted:
+    """Keep an item only if its quote is in the text and its numbers are in the quote."""
     rows = answer.get("requirements") if isinstance(answer, dict) else None
     if not isinstance(rows, list):
         return Extracted(notice, "reply has no requirements list")
@@ -108,7 +109,7 @@ def check(notice: Notice, text: str, answer: Any) -> Extracted:
             problems.append(f"{field} {value!r}: has numbers that are not in {quote!r}")
         elif (field, quote) not in seen:
             seen.add((field, quote))
-            kept.append(Item(field, value, quote, "description"))
+            kept.append(Item(field, value, quote))
     return Extracted(notice, "extracted", tuple(kept), tuple(problems))
 
 

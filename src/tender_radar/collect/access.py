@@ -9,8 +9,8 @@ import re
 from collections.abc import Mapping
 from urllib.parse import urlsplit
 
-from tender_radar.errors import AccessRefusedError
-from tender_radar.transport import USER_AGENT, Response
+from tender_radar.collect.transport import USER_AGENT, Response
+from tender_radar.core.errors import AccessRefusedError
 
 AI_AGENTS = (
     "anthropic-ai",
@@ -36,6 +36,7 @@ AI_OPT_OUT = re.compile(r"\b(ai-train|ai-input)\s*=\s*no\b|\btrain-ai\s*=\s*n\b"
 
 
 def _rule_lines(text: str) -> list[tuple[str, str]]:
+    """robots.txt as (field, value) pairs, with comments removed."""
     lines = []
     for raw in text.splitlines():
         line = raw.split("#", 1)[0].strip()
@@ -100,6 +101,7 @@ def check_robots(response: Response, target_url: str) -> str:
 
 
 def _has_reservation(value: object) -> bool:
+    """Whether tdmrep.json reserves text and data mining rights anywhere."""
     if isinstance(value, dict):
         if str(value.get("tdm-reservation")) == "1":
             return True

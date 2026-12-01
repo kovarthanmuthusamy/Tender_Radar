@@ -18,8 +18,8 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, replace
 from enum import StrEnum
 
-from tender_radar.notice import Notice, SourceDate, Status
-from tender_radar.search_terms import SearchTerms, TermMatch, Tier
+from tender_radar.core.notice import Notice, SourceDate, Status
+from tender_radar.selection.search_terms import SearchTerms, TermMatch, Tier
 
 SATURDAY = 5
 
@@ -152,15 +152,23 @@ def _latest_first(notice: Notice) -> tuple[int, int, int, str, str, tuple[int, .
     return known, day, seconds, notice.title[0].value, notice.source_id, notice.positions
 
 
+def label_of(notice: Notice, window: Window) -> Label:
+    """New if posted since the previous weekday, or if the posting date is not given."""
+    is_new = notice.posted is None or notice.posted.day >= window.new_since
+    return Label.NEW if is_new else Label.CARRIED_OVER
+
+
 def shortlist(
     notices: Iterable[Notice],
     terms: SearchTerms,
     zones: Mapping[str, dt.tzinfo],
     run_at: dt.datetime,
 ) -> Shortlist:
-    """`zones` gives the time zone for each source ID."""
+    """Sort every notice into: selected, open without a search term, a manual date check,
+    or not open (closed, cancelled, suspended). `zones` gives each source's time zone."""
     if run_at.tzinfo is None:
         raise ValueError("run_at must include a timezone")
+    # Each source's "today" is the run moment in its own time zone.
     windows = {}
     for source_id, zone in zones.items():
         run_day = run_at.astimezone(zone).date()
@@ -176,6 +184,7 @@ def shortlist(
     manual: list[ManualCheck] = []
     ends_today = no_closing_date = closed = cancelled = suspended = 0
     for notice in unique:
+        # 1. Not open: cancelled, suspended, or past its closing date and time.
         if notice.status is Status.CANCELLED:
             cancelled += 1
             continue
@@ -198,6 +207,8 @@ def shortlist(
         elif closes.day == window.run_day:
             hold = Hold.ENDS_TODAY
 
+        # 2. A date a person must check (no closing date, or closes today with no time):
+        #    kept for a manual check if it matches, otherwise only counted.
         match, ignored = terms.check((*notice.title, *notice.description))
         if hold is not None:
             if match:
@@ -207,13 +218,14 @@ def shortlist(
             else:
                 no_closing_date += 1
             continue
-        is_new = notice.posted is None or notice.posted.day >= window.new_since
-        label = Label.NEW if is_new else Label.CARRIED_OVER
+        # 3. Open: selected if a search term matches, otherwise left for screening.
+        label = label_of(notice, window)
         if match:
             matches.append(Candidate(label, notice, match))
         else:
             unmatched.append(Unmatched(label, notice, ignored))
 
+    # Order: new before carried over, core terms before broader ones, latest first.
     matches.sort(
         key=lambda item: (
             item.label is not Label.NEW,

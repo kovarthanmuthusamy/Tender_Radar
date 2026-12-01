@@ -6,9 +6,9 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from urllib.parse import urlsplit, urlunsplit
 
-from tender_radar.access import check_headers, check_robots, check_tdmrep
-from tender_radar.errors import FetchError
-from tender_radar.transport import Post, Transport, get, send
+from tender_radar.collect.access import check_headers, check_robots, check_tdmrep
+from tender_radar.collect.transport import Post, Transport, get, send
+from tender_radar.core.errors import FetchError
 
 
 @dataclass(frozen=True)

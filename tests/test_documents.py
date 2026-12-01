@@ -8,15 +8,15 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from tender_radar.documents import (
+from tender_radar.collect.documents import (
     Access,
     Why,
     find_documents,
     load_sites,
     search_word,
 )
-from tender_radar.notice import Link, LinkKind, Notice, SourceDate, SourceText
-from tender_radar.transport import Post, Response
+from tender_radar.collect.transport import Post, Response
+from tender_radar.core.notice import Link, LinkKind, Notice, SourceDate, SourceText
 
 SITES = load_sites(Path(__file__).parents[1] / "config" / "document_sites.toml")
 TITLE = "[T00000001]합성 분전반_옥내_노출형 등 4면 (시험SS)"
@@ -217,7 +217,7 @@ def test_a_file_alio_keeps_gets_alio_link_and_the_no_attachment_entry_is_skipped
 
 
 def test_alio_itself_is_listed_and_not_cleared() -> None:
-    from tender_radar.documents import load_sites
+    from tender_radar.collect.documents import load_sites
 
     sites = load_sites(Path(__file__).parents[1] / "config" / "document_sites.toml")
     assert sites["www.alio.go.kr"].cleared is False

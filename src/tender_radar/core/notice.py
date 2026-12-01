@@ -11,28 +11,34 @@ from enum import StrEnum
 
 
 class Status(StrEnum):
+    """What the source says about the notice."""
+
     ISSUED = "issued"
     CANCELLED = "cancelled"
     SUSPENDED = "suspended"
 
 
 class LinkKind(StrEnum):
+    """What a link points to, so the report never calls a list page a notice page."""
+
     NOTICE = "notice"
     """The source's own link for this notice."""
-    SEARCH = "search"
-    """Built by this project. Opens a search on the source's site."""
     LIST = "list"
     """The source's list of notices, not a page for this one."""
 
 
 @dataclass(frozen=True)
 class Link:
+    """A link and what it points to."""
+
     url: str
     kind: LinkKind
 
 
 @dataclass(frozen=True)
 class SourceText:
+    """One text value exactly as the source wrote it, with where it came from."""
+
     field: str
     """The source's own name for the field, so the value can be traced."""
     language: str | None
@@ -54,6 +60,8 @@ class SourceDate:
 
 @dataclass(frozen=True)
 class Notice:
+    """One tender notice, as every source reader produces it."""
+
     source_id: str
     positions: tuple[int, ...]
     """1-based places in the saved source file, counting rejected records too.
@@ -88,6 +96,8 @@ class RecordError:
 
 @dataclass(frozen=True)
 class Parsed:
+    """What a source reader returns: the notices, the records it rejected, and the file date."""
+
     notices: tuple[Notice, ...]
     errors: tuple[RecordError, ...]
     generated_at: dt.datetime | None

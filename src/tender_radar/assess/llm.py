@@ -17,7 +17,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
-from tender_radar.errors import ProfileError
+from tender_radar.core.errors import ProfileError
 
 KEY_VARIABLE = "ANTHROPIC_API_KEY"
 API_URL = "https://api.anthropic.com"
@@ -29,6 +29,8 @@ PRICE_KINDS = ("input", "output", "cache_write", "cache_read")
 
 @dataclass(frozen=True)
 class ModelSettings:
+    """How to call one Claude model, from config/model.toml."""
+
     model: str
     effort: str
     max_tokens: int
@@ -56,6 +58,7 @@ def _flag(document: dict[str, Any], name: str, default: bool) -> bool:
 
 
 def load_model_settings(path: Path) -> ModelSettings:
+    """Read config/model.toml; a missing or wrong value stops the run."""
     try:
         document = tomllib.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
@@ -103,6 +106,8 @@ def load_model_settings(path: Path) -> ModelSettings:
 
 
 class Status(StrEnum):
+    """How a request to Claude ended."""
+
     OK = "ok"
     REFUSED = "refused"
     CUT_OFF = "cut off"
@@ -113,6 +118,8 @@ class Status(StrEnum):
 
 @dataclass(frozen=True)
 class Reply:
+    """One answer from Claude (or why there is none), with its cost and time."""
+
     status: Status
     answer: Any
     """The parsed JSON answer. None unless the status is OK."""
@@ -122,9 +129,6 @@ class Reply:
     """The model that served the reply."""
     fallback: bool
     """True if another model answered after a policy decline."""
-    request_id: str | None
-    input_tokens: int
-    output_tokens: int
     cost_usd: float
     seconds: float
 
@@ -155,6 +159,7 @@ def estimate_cost(usage: dict[str, Any], prices: dict[str, float]) -> float:
 
 
 def _judge(raw: dict[str, Any]) -> tuple[Status, Any, str]:
+    """Turn the raw API reply into a status and the parsed JSON answer."""
     stop = raw.get("stop_reason")
     if stop == "refusal":
         return Status.REFUSED, None, "Claude declined the request"
@@ -204,12 +209,14 @@ class Claude:
         """`purpose` labels the request in the record, for example "screening batch 3".
         `use` picks another model for this request; the run's spending limit still applies."""
         model = use or self.settings
+        # Stop for good once the run's spending limit is reached or a fatal error happened.
         if self.stopped is None and self.spent_usd >= self.settings.spend_limit_usd:
             self.stopped = (
                 f"spending limit of ${self.settings.spend_limit_usd:.2f} for this run reached"
             )
         if self.stopped is not None:
             return self._unsent(self.stopped)
+        # Structured output: Claude must answer in exactly this JSON schema.
         request: dict[str, Any] = {
             "model": model.model,
             "max_tokens": model.max_tokens,
@@ -221,6 +228,7 @@ class Claude:
             "messages": [{"role": "user", "content": user}],
         }
         if model.fallback:
+            # If the model declines on policy grounds, the API may answer with another model.
             request |= {"betas": [FALLBACK_BETA], "fallbacks": "default"}
         started = self._clock()
         self.requests += 1
@@ -230,20 +238,11 @@ class Claude:
             message = self._redact(str(error))
             if error.fatal:
                 self.stopped = f"Claude requests stopped: {message}"
-            reply = Reply(
-                Status.FAILED,
-                None,
-                message,
-                None,
-                False,
-                None,
-                0,
-                0,
-                0.0,
-                round(self._clock() - started, 2),
-            )
+            seconds = round(self._clock() - started, 2)
+            reply = Reply(Status.FAILED, None, message, None, False, 0.0, seconds)
             self._record(purpose, request, None, reply)
             return reply
+        # The cost is an estimate from the token counts and config/model.toml's prices.
         usage = raw.get("usage") or {}
         cost = estimate_cost(usage, model.prices)
         self.spent_usd += cost
@@ -256,9 +255,6 @@ class Claude:
             fallback=any(
                 part.get("type") == "fallback_message" for part in usage.get("iterations") or []
             ),
-            request_id=raw.get("request_id"),
-            input_tokens=usage.get("input_tokens") or 0,
-            output_tokens=usage.get("output_tokens") or 0,
             cost_usd=cost,
             seconds=round(self._clock() - started, 2),
         )
@@ -266,11 +262,12 @@ class Claude:
         return reply
 
     def _unsent(self, why: str) -> Reply:
-        return Reply(Status.NOT_SENT, None, why, None, False, None, 0, 0, 0.0, 0.0)
+        return Reply(Status.NOT_SENT, None, why, None, False, 0.0, 0.0)
 
     def _record(
         self, purpose: str, request: dict[str, Any], raw: dict[str, Any] | None, reply: Reply
     ) -> None:
+        """Append the request and the reply to claude.jsonl, so every answer is traceable."""
         if self._log is None:
             return
         entry = {
@@ -301,6 +298,7 @@ def anthropic_sender(key: str) -> RawSend:  # pragma: no cover
     )
 
     def send(request: dict[str, Any]) -> dict[str, Any]:
+        """Send one request and return the raw reply as a dictionary."""
         try:
             response = client.beta.messages.create(**request)
         except fatal as error:
@@ -323,6 +321,7 @@ def file_sender(folder: Path) -> RawSend:
     requests, replies = folder / "requests", folder / "replies"
 
     def send(request: dict[str, Any]) -> dict[str, Any]:
+        """Send one request and return the raw reply as a dictionary."""
         text = json.dumps(request, ensure_ascii=False, sort_keys=True)
         key = hashlib.sha256(text.encode()).hexdigest()[:16]
         reply = replies / f"{key}.json"

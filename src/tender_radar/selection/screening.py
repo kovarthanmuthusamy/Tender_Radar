@@ -15,10 +15,10 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
-from tender_radar.errors import ProfileError
-from tender_radar.llm import Claude, ModelSettings, Status
-from tender_radar.notice import Notice
-from tender_radar.quotes import quoted_in
+from tender_radar.assess.llm import Claude, ModelSettings, Status
+from tender_radar.core.errors import ProfileError
+from tender_radar.core.notice import Notice
+from tender_radar.core.quotes import quoted_in
 
 BATCH_SIZE = 50
 # Fixed, so the same notices always make the same batches.
@@ -61,6 +61,7 @@ class Instructions:
 
 
 def load_instructions(path: Path) -> Instructions:
+    """Read an instruction file; its version is a hash of the text."""
     try:
         text = path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as error:
@@ -72,6 +73,8 @@ def load_instructions(path: Path) -> Instructions:
 
 @dataclass(frozen=True)
 class Screened:
+    """Haiku's verdict on one title."""
+
     notice: Notice
     verdict: Verdict
     quote: str
@@ -82,9 +85,10 @@ class Screened:
 
 @dataclass(frozen=True)
 class ScreeningRun:
+    """The screening of one run: a verdict per title, and any problems."""
+
     results: tuple[Screened, ...]
     """In the order the notices were given."""
-    instructions_version: str
     requests: int
     problems: tuple[str, ...]
     """Every answer that was missing, repeated, out of range or unchecked."""
@@ -97,6 +101,7 @@ def notice_text(notice: Notice) -> str:
 
 def _message(texts: Sequence[str]) -> str:
     # Each text is JSON-encoded, so a line break inside a title cannot start a new number.
+    """The numbered list of titles sent to Haiku in one batch."""
     listed = "\n".join(
         f"{number}. {json.dumps(text, ensure_ascii=False)}"
         for number, text in enumerate(texts, start=1)
@@ -153,7 +158,6 @@ def screen(
         why = "not screened: no API key was set"
         return ScreeningRun(
             tuple(Screened(n, Verdict.NOT_SCREENED, "", why) for n in notices),
-            instructions.version,
             0,
             (),
         )
@@ -194,6 +198,4 @@ def screen(
         else:
             why = failures.get(index, "not screened")
             results.append(Screened(notice, Verdict.NOT_SCREENED, "", f"not screened: {why}"))
-    return ScreeningRun(
-        tuple(results), instructions.version, claude.requests - requests_before, tuple(problems)
-    )
+    return ScreeningRun(tuple(results), claude.requests - requests_before, tuple(problems))

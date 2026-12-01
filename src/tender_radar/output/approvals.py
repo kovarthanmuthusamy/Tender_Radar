@@ -29,6 +29,7 @@ class ApprovalError(Exception):
 
 
 def _report(run_dir: Path, name: str) -> tuple[dict[str, Any], str]:
+    """A run's report JSON and the SHA-256 of its Markdown file."""
     path = run_dir / f"{name}.json"
     try:
         raw = path.read_bytes()
@@ -46,6 +47,7 @@ def record(
     report_name: str = "report",
     clock: Callable[[], dt.datetime] = lambda: dt.datetime.now(dt.UTC),
 ) -> dict[str, Any]:
+    """Append one person's decision on one tender to approvals.jsonl."""
     if decision not in DECISIONS:
         raise ApprovalError(f"decision must be one of {', '.join(DECISIONS)}")
     if not by.strip():
@@ -101,6 +103,7 @@ def status(run_dir: Path, report_name: str = "report") -> list[dict[str, Any]]:
 
 
 def main(argv: Sequence[str]) -> int:
+    """The approve and status commands."""
     parser = argparse.ArgumentParser(prog="tender_radar approve|status")
     parser.add_argument("command", choices=("approve", "status"))
     parser.add_argument("run_dir", type=Path)

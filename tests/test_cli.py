@@ -9,11 +9,11 @@ import pytest
 
 from synthetic import FAKE_EMAIL, FAKE_PHONE, FakeSite, bid_csv, feed, kr_row, record
 from tender_radar.__main__ import main
-from tender_radar.fetch import Snapshot
-from tender_radar.notice import Parsed
-from tender_radar.sources.hk_gld import FEED_URL, HkGld
-from tender_radar.sources.kr_alio import CSV_URL, KrAlio
-from tender_radar.transport import Response, Transport
+from tender_radar.collect.fetch import Snapshot
+from tender_radar.collect.sources.hk_gld import FEED_URL, HkGld
+from tender_radar.collect.sources.kr_alio import CSV_URL, KrAlio
+from tender_radar.collect.transport import Response, Transport
+from tender_radar.core.notice import Parsed
 
 PROFILE = str(Path(__file__).parents[1] / "config" / "product_profile.toml")
 HK_ROBOTS = "https://pcms2.gld.gov.hk/robots.txt"

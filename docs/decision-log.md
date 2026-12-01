@@ -1,6 +1,6 @@
 # Decision log
 
-The project lead approved every decision below before it was built. Facts about the sources are in `docs/sources.md`. MING Labs' answers are in `docs/answers for question.txt` and `docs/answers-round-2.txt`.
+The project lead approved every decision below before it was built. Facts about the sources are in `docs/sources.md`. Our questions to MING Labs are in `docs/questions-for-ming.md`; their answers, which refer to the question numbers, are in `docs/answers for question.txt` and `docs/answers-round-2.txt`.
 
 **Evidence** names a folder under `runs/`. These folders are Git-ignored because they hold downloaded data; they are kept locally and are available on request. Superseded decisions are marked, not deleted.
 
@@ -175,7 +175,7 @@ An official open-data feed under an open licence counts as allowing automated us
 - **Why:** respect logins and terms; the rights in these files are the buyers'.
 - **Evidence:** `docs/sources.md`, "ALIO's attachment section, 2026-12-01"; `alio-attachment-check-20261201`.
 
-**33. Final Docker live run with the key.** Exit code 0: 10,702 records read, 2,603 open, 86 assessed, GO 21, REVIEW 56, NO-GO 9. 93 Claude requests, $0.75, 17 minutes. Every REVIEW has a reason.
+**33. First Docker live run with the key.** Exit code 0: 10,702 records read, 2,603 open, 86 assessed, GO 21, REVIEW 56, NO-GO 9. 93 Claude requests, $0.75, 17 minutes. Every REVIEW has a reason.
 - On Linux the container runs with `--user "$(id -u):$(id -g)"`, so it can write to the mounted `runs` folder.
 - **Evidence:** `20261201T145918491771Z`. Decisions 27 (other reasons kept) and 32 were made after this run, and the run's report predates them.
 
@@ -206,6 +206,27 @@ The review is in `docs/review-2026-12-01.md`. The project lead approved these it
 **40. GIS is GO only with a stated voltage (review A3).** GIS is common at 154 kV and above, so a GIS title with no stated voltage is REVIEW. Other in-scope equipment does not need one. The fit 3 label now reads "no doubt found in the text", not "no doubt".
 
 **41. KEPCO's reported supplier registration is an eligibility line on each KEPCO card, not a REVIEW reason (review A1).** The only source is a newspaper report, while the SME rule (23) is law. Making it a reason would have moved 20 of 21 GOs to REVIEW. MING should be asked whether the client is registered with KEPCO.
+
+**42. A supervision service stays NO-GO even with a product search term.** The exception to 36: a service whose checked quote contains `감리` (supervision) buys no equipment. The word list is `[guard] firm_service_words` in `config/assessment.toml`. Other services with a product term stay REVIEW.
+- **Evidence:** `replay-20261201`: three `책임감리 용역` tenders are NO-GO again, citing `감리`.
+
+**43. Lots of one buy share one card, and each card says whether the tender is new (review B5).**
+- **The rule:** the same source, buyer, closing date, result, fit and reasons (compared without Claude's English), and the same title once the reference code, model codes and quantities are removed. A title without Korean, Chinese or Japanese words is never grouped.
+- Every lot keeps its own row with its ID, original title and source link, and its own entry in `report.json`, with `lot_group` naming the first lot. Nothing is hidden.
+- "New" means posted since the previous weekday; otherwise "carried over". "Changed since yesterday" needs stored runs (roadmap, D1).
+- **Evidence:** `replay-20261201`: the two 16-lot KEPCO load-break switch buys, (일반) and (지역), each became one card. The 78 GO and REVIEW tenders fit on 47 cards, and the report has 1,122 lines, against 1,656 for the live run.
+
+**44. The code is grouped by step and tidied, with its behaviour unchanged.**
+- Modules moved into folders named after the steps (`collect`, `selection`, `assess`, `decide`, `output`, `core`). Long functions were split into named parts: the command line, the run, and the report's sections. Each file and function says in plain words what it does.
+- Unused fields were removed: `LinkKind.SEARCH`, `Item.origin`, `ScreeningRun.instructions_version`, three `Reply` fields and `Assessment.kilovolts`.
+- **Proof that nothing else changed:** the live run's saved answers were replayed through file mode before and after each change, with no network. The report and the JSON came out identical, apart from the one intended addition below.
+- The only intended change: the cost line now says when the prices behind the estimate were checked (`prices_checked` in `config/model.toml`, until then loaded but never shown).
+- **Evidence:** `golden-20261201` (local); 380 tests; the Docker smoke test.
+
+**45. Final Docker live run with the key, with every change up to 43.** Exit code 0: 11,183 records read, 2,655 open, 93 assessed (20 of them flagged by screening 390 new titles), GO 22, REVIEW 63, NO-GO 8. 101 Claude requests (8 Haiku, 93 Sonnet), $0.80, 17 minutes. Every REVIEW has a reason.
+- 85 GO and REVIEW tenders on 54 cards; the 16-lot load-break switch buy is one GO card. 0 had full documents.
+- The new rules at work: 3 tenders closing in under 3 days, 3 GIS titles with no voltage, 2 kept from NO-GO by a product search term, 10 SME reasons.
+- **Evidence:** `20261201T162018727290Z`. The code tidy of 44 came after this run and changed no output except the price-check date.
 
 ## Open
 - **"Up to 20" became all matches:** MING has not been told yet.

@@ -620,7 +620,7 @@ CN-3: `robots.txt` and `tdmrep.json` on `www.ggzy.gov.cn` returned HTTP 404. The
 
 ## Buyer documents
 
-**Decision by the project lead on 2026-11-29:** ALIO's `findBidList.json` and `findBidDtl.json` may be used again, for selected tenders only, to find each tender's buyer notice and document names. Since 2026-11-30 the program uses them only for tenders that end as GO or REVIEW, with a one-second pause between requests (`src/tender_radar/documents.py`). They remain undocumented by ALIO.
+**Decision by the project lead on 2026-11-29:** ALIO's `findBidList.json` and `findBidDtl.json` may be used again, for selected tenders only, to find each tender's buyer notice and document names. Since 2026-11-30 the program uses them only for tenders that end as GO or REVIEW, with a one-second pause between requests (`src/tender_radar/collect/documents.py`). They remain undocumented by ALIO.
 
 MING Labs asked, on 2026-11-30, that missing specifications be marked "not in source" and that the report count tenders with full documents and with titles only (`docs/answers-round-2.txt`).
 

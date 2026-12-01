@@ -5,12 +5,13 @@ import json
 from pathlib import Path
 from typing import Any
 
-from tender_radar.assessment import Assessment, Outcome, evaluate, load_rules
-from tender_radar.decision import decide
-from tender_radar.documents import Access, Document, DocumentStatus, Why
-from tender_radar.notice import Link, LinkKind, Notice, SourceDate, SourceText
-from tender_radar.report import APPROVAL, RunFacts, build, code, link, write
-from tender_radar.screening import Instructions, Screened, ScreeningRun, Verdict
+from tender_radar.assess.assessment import Assessment, Outcome, evaluate, load_rules
+from tender_radar.collect.documents import Access, Document, DocumentStatus, Why
+from tender_radar.core.notice import Link, LinkKind, Notice, SourceDate, SourceText
+from tender_radar.decide.decision import decide
+from tender_radar.output.format import code, link
+from tender_radar.output.report import APPROVAL, RunFacts, build, write
+from tender_radar.selection.screening import Instructions, Screened, ScreeningRun, Verdict
 
 RULES = load_rules(Path(__file__).parents[1] / "config" / "assessment.toml")
 SOURCE = {
@@ -153,7 +154,6 @@ def test_not_assessed_and_not_screened_are_listed() -> None:
                 "not screened: Claude gave no answer",
             ),
         ),
-        "v1",
         1,
         (),
     )
@@ -249,7 +249,7 @@ def test_a_tender_kept_by_a_product_search_term_stays_with_the_real_doubts() -> 
 def test_the_tender_id_survives_a_new_row_number_but_not_a_new_closing_date() -> None:
     import dataclasses
 
-    from tender_radar.report import tender_id
+    from tender_radar.output.format import tender_id
 
     first = notice("합성 분전반 구매", position=12)
     moved = notice("합성 분전반 구매", position=4031)
@@ -260,3 +260,56 @@ def test_the_tender_id_survives_a_new_row_number_but_not_a_new_closing_date() ->
     assert tender_id(first) != tender_id(later)
     assert tender_id(first) != tender_id(notice("합성 배전반 구매"))
     assert tender_id(first).startswith("synthetic-")
+
+
+def test_lots_of_one_buy_share_a_card_but_keep_their_ids() -> None:
+    lot_a = decision("[G0000000001](연간단가)합성 분전반 구매(44-D-A)-19면(일반)", position=1)
+    lot_b = decision("[G0000000002](연간단가)합성 분전반 구매(33-D-M)-19면(일반)", position=2)
+    other_site = decision("합성 분전반 19면 (북부SS) 구매", position=3)
+    md, data = report(lot_a, lot_b, other_site)
+    assert md.count("#### GO") == 2
+    assert "#### GO · fit 3 · 2 lots · " in md
+    tenders = {t["title"][0]["value"]: t for t in data["tenders"]}
+    first_id = tenders[lot_a.assessment.notice.title[0].value]["id"]
+    second = tenders[lot_b.assessment.notice.title[0].value]
+    assert second["lot_group"] == first_id
+    assert f"`{second['id']}`" in md
+    assert tenders[other_site.assessment.notice.title[0].value]["lot_group"] is None
+
+
+def test_titles_without_korean_or_chinese_words_are_never_grouped() -> None:
+    from tender_radar.output.lots import lot_key
+
+    assert lot_key(decision("Supply of 19 panels, lot A", position=1)) is None
+
+
+def test_new_and_carried_over_tenders_are_marked() -> None:
+    board = decision("합성 분전반 19면 구매")
+    md, data = build(
+        FACTS,
+        [board],
+        {board.assessment.notice: titles_only(board.assessment.notice)},
+        labels={board.assessment.notice: "new"},
+    )
+    assert "#### GO · fit 3 · new · " in md
+    assert data["tenders"][0]["label"] == "new"
+
+
+def test_lots_are_grouped_even_when_claudes_english_differs() -> None:
+    import dataclasses
+
+    from tender_radar.decide.decision import Result
+    from tender_radar.output.lots import lot_key
+
+    lot = decision("[G0000000001](연간단가)합성 분전반 구매-19면(지역)")
+    worded = dataclasses.replace(
+        lot,
+        result=Result.REVIEW,
+        reasons=("x: `(지역)` (English by Claude, not evidence: regional limit)",),
+    )
+    reworded = dataclasses.replace(
+        lot,
+        result=Result.REVIEW,
+        reasons=("x: `(지역)` (English by Claude, not evidence: regional restriction)",),
+    )
+    assert lot_key(worded) == lot_key(reworded)

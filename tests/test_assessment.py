@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from tender_radar.assessment import (
+from tender_radar.assess.assessment import (
     Flag,
     Outcome,
     Scope,
@@ -15,10 +15,10 @@ from tender_radar.assessment import (
     kilovolts,
     load_rules,
 )
-from tender_radar.errors import ProfileError
-from tender_radar.llm import Claude, ClaudeError, ModelSettings
-from tender_radar.notice import Link, LinkKind, Notice, SourceText
-from tender_radar.screening import Instructions, load_instructions
+from tender_radar.assess.llm import Claude, ClaudeError, ModelSettings
+from tender_radar.core.errors import ProfileError
+from tender_radar.core.notice import Link, LinkKind, Notice, SourceText
+from tender_radar.selection.screening import Instructions, load_instructions
 
 ROOT = Path(__file__).parents[1]
 RULES = load_rules(ROOT / "config" / "assessment.toml")
@@ -117,7 +117,7 @@ def test_equipment_voltage_above_the_limit_excludes_but_a_site_voltage_does_not(
     assert above.voltage_band == "above the limit"
     assert above.exclusions
     assert not site.exclusions
-    assert site.kilovolts == ()
+    assert site.voltage_band == ""
 
 
 def test_mixed_voltages_are_flagged_not_excluded() -> None:
@@ -139,7 +139,7 @@ def test_a_failed_quote_can_never_exclude_a_notice() -> None:
 def test_a_voltage_quote_without_a_voltage_is_unclear() -> None:
     result = evaluate(notice(), answer(voltage=("equipment", "분전반")), RULES)
     assert result.voltage is not None and result.voltage.answer == "unclear"
-    assert result.kilovolts == ()
+    assert result.voltage_band == ""
 
 
 def test_requirements_are_kept_only_when_quote_and_numbers_check_out() -> None:
@@ -259,3 +259,24 @@ def test_gis_needs_a_stated_voltage() -> None:
     egis = evaluate(notice("합성 EGIS 1식 구매"), answer(equipment=[("switchgear", "EGIS")]), RULES)
     assert Flag.VOLTAGE_NEEDED not in egis.flags
     assert Flag.VOLTAGE_NEEDED not in evaluate(notice(), answer(), RULES).flags
+
+
+def test_a_supervision_service_stays_no_go_even_with_a_product_term() -> None:
+    from tender_radar.decide.decision import Result, decide
+
+    title = "합성 배전반 개량 공사 책임감리용역"
+    supervision = evaluate(
+        notice(title),
+        answer(kind=("service", "책임감리용역"), purchase=("service_only", "책임감리용역")),
+        RULES,
+    )
+    assert supervision.firm
+    assert "(`감리`)" in supervision.exclusions[0]
+    assert decide(supervision, core_term="배전반").result is Result.NO_GO
+    upkeep = evaluate(
+        notice("합성 배전반 구매 및 유지보수"),
+        answer(kind=("service", "유지보수"), purchase=("service_only", "유지보수")),
+        RULES,
+    )
+    assert not upkeep.firm
+    assert decide(upkeep, core_term="배전반").result is Result.REVIEW

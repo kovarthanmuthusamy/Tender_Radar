@@ -17,12 +17,12 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
-from tender_radar.errors import ProfileError
-from tender_radar.llm import Claude, Status
-from tender_radar.notice import Notice
-from tender_radar.quotes import quoted_in
-from tender_radar.screening import Instructions, notice_text
-from tender_radar.search_terms import found
+from tender_radar.assess.llm import Claude, Status
+from tender_radar.core.errors import ProfileError
+from tender_radar.core.notice import Notice
+from tender_radar.core.quotes import quoted_in
+from tender_radar.selection.screening import Instructions, notice_text
+from tender_radar.selection.search_terms import found
 
 CATEGORIES = (
     "switchgear",
@@ -62,6 +62,7 @@ WORKS = ("works_with_supply_stated", "works_supply_not_shown")
 
 
 def _object(properties: dict[str, Any]) -> dict[str, Any]:
+    """A JSON schema object whose listed properties are all required."""
     return {
         "type": "object",
         "properties": properties,
@@ -112,6 +113,8 @@ class Flag(StrEnum):
 
 @dataclass(frozen=True)
 class Rules:
+    """The assessment rules from config/assessment.toml."""
+
     low_max_kv: float
     medium_max_kv: float
     in_scope: frozenset[str]
@@ -122,6 +125,8 @@ class Rules:
     """Equipment names that are GO only with a stated voltage, such as GIS."""
     review_below_days: int | None = None
     """A tender closing in fewer days is REVIEW."""
+    firm_service_words: tuple[str, ...] = ()
+    """Words that, in a checked service quote, keep a NO-GO even with a product search term."""
 
 
 EXCLUDED_EQUIPMENT = "all named equipment is outside the product scope"
@@ -136,6 +141,7 @@ class Scope(StrEnum):
 
 
 def load_rules(path: Path) -> Rules:
+    """Read config/assessment.toml and check every category is in one group."""
     try:
         document = tomllib.loads(path.read_text(encoding="utf-8"))
         groups = document["categories"]
@@ -147,6 +153,9 @@ def load_rules(path: Path) -> Rules:
             excluded=frozenset(groups["excluded"]),
             other=frozenset(groups["other"]),
             needs_voltage=tuple(str(t) for t in document["voltage"].get("needs_voltage", [])),
+            firm_service_words=tuple(
+                str(w) for w in document.get("guard", {}).get("firm_service_words", [])
+            ),
             review_below_days=(
                 int(document["lead_time"]["review_below_days"]) if "lead_time" in document else None
             ),
@@ -185,6 +194,8 @@ class Outcome(StrEnum):
 
 @dataclass(frozen=True)
 class Assessment:
+    """Claude's checked answers about one tender, and what the rules make of them."""
+
     notice: Notice
     outcome: Outcome
     detail: str
@@ -193,8 +204,6 @@ class Assessment:
     item_kind: Quoted | None = None
     purchase: Quoted | None = None
     voltage: Quoted | None = None
-    kilovolts: tuple[float, ...] = ()
-    """Voltages read by code from the quote, only when the voltage describes the equipment."""
     voltage_band: str = ""
     """low, medium, above the limit, mixed, or empty if no equipment voltage is known."""
     requirements: tuple[Requirement, ...] = ()
@@ -203,6 +212,9 @@ class Assessment:
     scope: Scope = Scope.NONE
     exclusions: tuple[str, ...] = ()
     """Checked reasons that nothing in scope is bought. Empty if none."""
+    firm: bool = False
+    """The exclusion rests on a quoted word that names a service with no goods, such as
+    감리 (supervision): a product search term in the title does not make it REVIEW."""
     flags: tuple[Flag, ...] = ()
     title_english: str = ""
     """Claude's machine translation of the title. Shown labelled; never used as evidence."""
@@ -227,6 +239,7 @@ def _numbers(text: str) -> set[str]:
 
 
 def _band(values: Sequence[float], rules: Rules) -> str:
+    """Which voltage band the equipment voltages fall in."""
     if not values:
         return ""
     if max(values) <= rules.low_max_kv:
@@ -252,6 +265,8 @@ def evaluate(notice: Notice, answer: dict[str, Any], rules: Rules) -> Assessment
         not_verified.append(f"{name} {given!r}: quote not in the notice: {quote!r}")
         return Quoted("unclear", "")
 
+    # 1. Check every answer's quote against the notice. A failed quote turns the answer into
+    #    "unclear" and is listed as not verified; it can only make the result more doubtful.
     equipment = tuple(
         checked("equipment", item["category"], item["quote"], ("unclear",))
         for item in answer["equipment"]
@@ -271,11 +286,15 @@ def evaluate(notice: Notice, answer: dict[str, Any], rules: Rules) -> Assessment
         answer["voltage"]["quote"],
         ("none_stated", "unclear"),
     )
+    # A voltage quote must contain a voltage, and only a voltage that describes the equipment
+    # counts against the scope (not, for example, the substation's voltage).
     if voltage.quote and not kilovolts(voltage.quote):
         not_verified.append(f"voltage quote has no voltage in it: {voltage.quote!r}")
         voltage = Quoted("unclear", "")
     values = tuple(kilovolts(voltage.quote)) if voltage.answer == "equipment" else ()
 
+    # 2. Requirements: the quote must be in the notice, and every number in Claude's English
+    #    must be in the quote, so a converted or invented number is rejected.
     requirements = []
     for item in answer["title_requirements"]:
         kind, value, quote = item["kind"], item["value"].strip(), item["quote"]
@@ -286,6 +305,7 @@ def evaluate(notice: Notice, answer: dict[str, Any], rules: Rules) -> Assessment
         else:
             requirements.append(Requirement(kind, value, quote))
 
+    # 3. Scope, from the checked equipment categories (config/assessment.toml).
     categories = [item.answer for item in equipment]
     is_part = item_kind.answer == "part_or_kit"
     if any(c in rules.in_scope for c in categories):
@@ -295,17 +315,27 @@ def evaluate(notice: Notice, answer: dict[str, Any], rules: Rules) -> Assessment
     else:
         scope = Scope.NONE
 
+    # 4. Exclusions: checked reasons that nothing in scope is bought. They lead to NO-GO.
     exclusions = []
     if categories and all(c in rules.excluded for c in categories):
         exclusions.append(EXCLUDED_EQUIPMENT)
     # A works contract called a service is a contradiction, not proof that nothing is bought:
     # it must not exclude the tender (found on runs/pcc-dataset-20261130, 2026-11-30).
     service = item_kind.answer == "service" and purchase.answer not in WORKS
+    firm = False
     if purchase.answer == "service_only" or service:
-        exclusions.append("a service only; no goods are bought")
+        quotes = (purchase.quote, item_kind.quote)
+        words = [w for w in rules.firm_service_words if any(w in q for q in quotes)]
+        firm = bool(words)
+        exclusions.append(
+            f"a service only; no goods are bought (`{words[0]}`)"
+            if words
+            else "a service only; no goods are bought"
+        )
     if values and min(values) > rules.medium_max_kv:
         exclusions.append(f"equipment voltage above {rules.medium_max_kv:g} kV")
 
+    # 5. Flags: doubts a person should look at. They lead to REVIEW.
     flags = []
     if not any(c in rules.in_scope for c in categories):
         flags.append(Flag.NOT_ENOUGH_INFORMATION)
@@ -330,12 +360,12 @@ def evaluate(notice: Notice, answer: dict[str, Any], rules: Rules) -> Assessment
         item_kind=item_kind,
         purchase=purchase,
         voltage=voltage,
-        kilovolts=values,
         voltage_band=_band(values, rules),
         requirements=tuple(requirements),
         not_verified=tuple(not_verified),
         scope=scope,
         exclusions=tuple(exclusions),
+        firm=firm,
         flags=tuple(flags),
         title_english=str(answer.get("title_english") or "").strip(),
     )

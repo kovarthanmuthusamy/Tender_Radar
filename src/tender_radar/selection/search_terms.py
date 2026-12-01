@@ -14,8 +14,8 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 
-from tender_radar.errors import ProfileError
-from tender_radar.notice import SourceText
+from tender_radar.core.errors import ProfileError
+from tender_radar.core.notice import SourceText
 
 LISTS = ("core", "broader")
 LATIN = re.compile(r"[A-Za-z0-9 /&.-]+")
@@ -36,6 +36,8 @@ class Hit:
 
 @dataclass(frozen=True)
 class TermMatch:
+    """Which search terms matched a notice, and whether any is a core term."""
+
     tier: Tier
     """Core if any core term was found."""
     hits: tuple[Hit, ...]
@@ -73,6 +75,7 @@ def found(term: str, text: str) -> bool:
 
 
 def _why_ignored(term: str, rule: IgnoreRule, text: str) -> str | None:
+    """Why an ignore rule drops this hit, or None if it does not."""
     for word in rule.words:
         if found(word, text):
             return f"{term}: ignored because the text has {word!r}"
@@ -87,6 +90,8 @@ def _why_ignored(term: str, rule: IgnoreRule, text: str) -> str | None:
 
 @dataclass(frozen=True)
 class SearchTerms:
+    """The search terms for every language, with their ignore rules."""
+
     by_language: Mapping[str, LanguageTerms]
 
     def require(self, languages: Iterable[str]) -> None:
@@ -125,6 +130,7 @@ class SearchTerms:
 
 
 def _term_list(table: dict[str, object], name: str, where: str) -> tuple[str, ...]:
+    """One list of terms from the profile; it must not be empty."""
     value = table.get(name)
     if not isinstance(value, list):
         raise ProfileError(f"{where}.{name} must be a list")
@@ -138,6 +144,7 @@ def _term_list(table: dict[str, object], name: str, where: str) -> tuple[str, ..
 
 
 def _ignore_rules(table: object, terms: tuple[str, ...], where: str) -> dict[str, IgnoreRule]:
+    """The ignore rules for one language's terms."""
     if table is None:
         return {}
     if not isinstance(table, dict):
@@ -162,6 +169,7 @@ def _ignore_rules(table: object, terms: tuple[str, ...], where: str) -> dict[str
 
 
 def _language_terms(table: object, where: str) -> LanguageTerms:
+    """One language's core and broader terms and ignore rules."""
     if not isinstance(table, dict):
         raise ProfileError(f"{where} must be a table")
     unknown = sorted(set(table) - {*LISTS, "ignore"})
@@ -177,6 +185,7 @@ def _language_terms(table: object, where: str) -> LanguageTerms:
 
 
 def load_search_terms(path: Path) -> SearchTerms:
+    """Read config/product_profile.toml; a broken profile stops the run."""
     try:
         document = tomllib.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:

@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from tender_radar.__main__ import main
-from tender_radar.approvals import LOG, ApprovalError, record, status
+from tender_radar.output.approvals import LOG, ApprovalError, record, status
 
 REPORT = {
     "tenders": [

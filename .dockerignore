@@ -12,3 +12,4 @@ config/secrets.env
 .ruff_cache/
 docs/
 tests/
+**/*.egg-info/

@@ -8,10 +8,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 
 from synthetic import FakeSite
-from tender_radar import transport
-from tender_radar.errors import AccessRefusedError, FetchError
-from tender_radar.fetch import fetch_feed
-from tender_radar.transport import Post, Response, send
+from tender_radar.collect import transport
+from tender_radar.collect.fetch import fetch_feed
+from tender_radar.collect.transport import Post, Response, send
+from tender_radar.core.errors import AccessRefusedError, FetchError
 
 ROOT = "https://example.invalid"
 ROBOTS = f"{ROOT}/robots.txt"
@@ -285,8 +285,8 @@ def test_real_transport_rejects_other_schemes() -> None:
 
 
 def test_a_source_request_is_retried_only_after_no_answer_or_a_server_error() -> None:
-    from tender_radar.errors import FetchError
-    from tender_radar.transport import Response, retrying
+    from tender_radar.collect.transport import Response, retrying
+    from tender_radar.core.errors import FetchError
 
     replies: list[object] = [
         FetchError("timed out"),

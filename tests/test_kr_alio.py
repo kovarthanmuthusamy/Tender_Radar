@@ -7,10 +7,10 @@ from pathlib import Path
 import pytest
 
 from synthetic import KR_COLUMNS, FakeSite, bid_csv, kr_row
-from tender_radar.errors import FeedError
-from tender_radar.notice import Link, LinkKind, Notice, SourceDate, SourceText
-from tender_radar.sources.kr_alio import CSV_URL, LIST_URL, KrAlio, parse
-from tender_radar.sources.registry import SOURCES
+from tender_radar.collect.sources.kr_alio import CSV_URL, LIST_URL, KrAlio, parse
+from tender_radar.collect.sources.registry import SOURCES
+from tender_radar.core.errors import FeedError
+from tender_radar.core.notice import Link, LinkKind, Notice, SourceDate, SourceText
 
 
 def only(row: tuple[str, str, str, str]) -> Notice:

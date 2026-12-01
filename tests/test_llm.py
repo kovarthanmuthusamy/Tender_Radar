@@ -6,9 +6,9 @@ from typing import Any
 
 import pytest
 
-from tender_radar import llm
-from tender_radar.errors import ProfileError
-from tender_radar.llm import Claude, ClaudeError, ModelSettings, Status
+from tender_radar.assess import llm
+from tender_radar.assess.llm import Claude, ClaudeError, ModelSettings, Status
+from tender_radar.core.errors import ProfileError
 
 PROJECT_SETTINGS = Path(__file__).parents[1] / "config" / "model.toml"
 PRICES = {"input": 2.0, "output": 10.0, "cache_write": 2.5, "cache_read": 0.1}

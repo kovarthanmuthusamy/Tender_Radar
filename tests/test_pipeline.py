@@ -8,10 +8,10 @@ from typing import Any
 import pytest
 
 from synthetic import FakeSite, bid_csv, feed, kr_row, record
-from tender_radar import llm
 from tender_radar.__main__ import main
-from tender_radar.sources.hk_gld import FEED_URL
-from tender_radar.sources.kr_alio import CSV_URL
+from tender_radar.assess import llm
+from tender_radar.collect.sources.hk_gld import FEED_URL
+from tender_radar.collect.sources.kr_alio import CSV_URL
 
 PROFILE = str(Path(__file__).parents[1] / "config" / "product_profile.toml")
 BOARD = "합성 시험용 분전반 구매"
@@ -292,3 +292,12 @@ def test_each_card_shows_the_days_left(tmp_path: Path) -> None:
     assert isinstance(tender["days_left"], int) and tender["days_left"] > 3
     assert tender["eligibility"] == []
     assert "- Days left: " in (run_dir / "report.md").read_text(encoding="utf-8")
+
+
+def test_the_cost_says_when_its_prices_were_checked(tmp_path: Path) -> None:
+    code, run_dir = run(tmp_path, "--selection", "keywords")
+    assert code == 0
+    checked = load(run_dir / "report.json")["run"]["prices_checked"]
+    assert checked.startswith("claude-sonnet-5-5 ")
+    assert "; claude-haiku-5-5 " in checked
+    assert f"(prices as checked: {checked})" in (run_dir / "report.md").read_text(encoding="utf-8")

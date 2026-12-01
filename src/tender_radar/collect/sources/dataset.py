@@ -22,9 +22,11 @@ import json
 from pathlib import Path
 from typing import Any
 
-from tender_radar.errors import FeedError, SourceError
-from tender_radar.fetch import Snapshot
-from tender_radar.notice import (
+from tender_radar.collect.fetch import Snapshot
+from tender_radar.collect.sources.base import SourceInfo
+from tender_radar.collect.transport import Transport
+from tender_radar.core.errors import FeedError, SourceError
+from tender_radar.core.notice import (
     Link,
     LinkKind,
     Notice,
@@ -33,13 +35,12 @@ from tender_radar.notice import (
     SourceDate,
     SourceText,
 )
-from tender_radar.sources.base import SourceInfo
-from tender_radar.transport import Transport
 
 TEST_NOTE = "TEST DATASET, not a live source"
 
 
 def _date(value: Any, time: Any, field: str) -> SourceDate | None:
+    """A date (and time, if given) from a test dataset record."""
     if value in (None, ""):
         return None
     day = dt.date.fromisoformat(str(value))
@@ -48,6 +49,8 @@ def _date(value: Any, time: Any, field: str) -> SourceDate | None:
 
 
 class DatasetSource:
+    """A local test dataset read in place of the live sources; reports say so."""
+
     def __init__(self, path: Path) -> None:
         self.path = path
         try:
@@ -74,6 +77,7 @@ class DatasetSource:
             raise SourceError(f"{path}: not a usable test dataset ({error!r})") from error
 
     def download(self, transport: Transport) -> Snapshot:
+        """Read the dataset file. Nothing is downloaded."""
         body = self.path.read_bytes()
         return Snapshot(
             url=self.info.data_url,
@@ -84,6 +88,7 @@ class DatasetSource:
         )
 
     def read(self, snapshot: Snapshot) -> Parsed:
+        """Turn the dataset's records into notices, reporting every record that fails."""
         try:
             rows = json.loads(snapshot.body.decode("utf-8"))["tenders"]
         except (ValueError, KeyError, TypeError) as error:

@@ -58,7 +58,7 @@ Each tender in the report has an ID for this. It stays the same from day to day 
 4. **Check** (code). Every quote must appear in the notice. Every number in a requirement must appear in its quote. Anything else is ignored and listed as not verified.
 5. **Decide** (code). NO-GO only with a checked reason that nothing in scope is bought: a service only, excluded equipment, or equipment above 52 kV. GO needs complete in-scope equipment bought directly, with no doubt. Everything else is REVIEW, with its reasons, including a GIS with no stated voltage and a tender closing in fewer than 3 days. If the title has a core product search term, Claude's reading alone cannot make it NO-GO. Supply through a contractor is its own REVIEW group. Each card shows the days left and, for KEPCO, a note on supplier registration. Each tender also gets a fit class: 3 strong, 2 possible, 1 weak, 0 none. The rules are in `config/assessment.toml`.
 6. **Find documents** (code). For GO and REVIEW tenders, finds the buyer's notice and document names. Documents are downloaded only from buyer portals cleared in `config/document_sites.toml`.
-7. **Report** (code). Missing requirements say "not in source". The report counts tenders with full documents and with titles only.
+7. **Report** (code). Missing requirements say "not in source". The report counts tenders with full documents and with titles only. Lots of one buy (same buyer, closing date, result and title apart from reference code, model and quantity) share one card with a row and an ID per lot. Each card says whether the tender is new or carried over.
 
 Claude's settings, including the spending limit per run, are in `config/model.toml`. Its instructions are in `config/prompts/`.
 
@@ -66,11 +66,11 @@ The settings files are copied into the Docker image when it is built. After edit
 
 ## Cost
 
-Measured on the Docker live run of 1 December 2026 (runs/20261201T145918491771Z, 17 minutes). Assessment uses Claude Sonnet 5.5, and screening uses Claude Haiku 5.5 on the day's new titles (333 titles, $0.01). The first run in an output folder screens every open title without a search term, so it costs more, mostly in assessing the extra tenders it flags:
+Measured on the final Docker live run of 1 December 2026 (runs/20261201T162018727290Z, 17 minutes). Assessment uses Claude Sonnet 5.5, and screening uses Claude Haiku 5.5 on the day's new titles (390 titles, $0.01). The first run in an output folder screens every open title without a search term, so it costs more, mostly in assessing the extra tenders it flags:
 
 | Selection | Claude requests | Estimated cost per run |
 |---|---|---|
-| screened (default) | 93 (7 Haiku screening, 86 Sonnet assessments) | $0.75 |
+| screened (default) | 101 (8 Haiku screening, 93 Sonnet assessments) | $0.80 |
 | keywords | 74 (30 November) | about $0.63 |
 
 Costs are estimates from token counts and the prices in `config/model.toml`. Real billing is in the Claude Console. A run stops sending requests at $5. The limit is per run: there is no daily cap, so each extra run on the same day can spend up to $5 more.
@@ -87,6 +87,18 @@ Costs are estimates from token counts and the prices in `config/model.toml`. Rea
 
 `--claude-files <folder>` saves each request to Claude as a file and reads its answer from a file, so the whole pipeline runs with no key and no cost. Reports name the model as "answered from files". `scripts/docker-smoke-test.sh` builds the image and runs it this way.
 
+## Documents
+
+| Document | What it is |
+|---|---|
+| `docs/01-approach.md` | The approach on one page |
+| `docs/03-walkthrough.md` | Notes for the 15-minute walkthrough, with the roadmap |
+| `docs/decision-log.md` | Every decision, why it was made and its evidence |
+| `docs/sources.md` | Every source checked, its terms and access signals, and why it was used or not |
+| `docs/review-2026-12-01.md` | Our own code review of 1 December; the fixes are in the decision log |
+| `docs/questions-for-ming.md` | Our questions to MING Labs; the answers are in `docs/answers for question.txt` and `docs/answers-round-2.txt` |
+| `docs/drafts/pcc-consent-request.md` | A draft consent request to Taiwan's procurement agency, for the customer to send |
+
 ## Development
 
 ```sh
@@ -97,3 +109,18 @@ python -m venv .venv
 ```
 
 The tests use fake Claude replies and fake websites. They never send a request.
+
+### Code layout
+
+The folders under `src/tender_radar/` follow the steps of a run. Each folder's `__init__.py` says what every file in it does.
+
+| Folder | Step |
+|---|---|
+| `collect/` | 1. Download the sources after the access checks; ALIO document lookups |
+| `selection/` | 2. Search terms, open or closed, and Claude Haiku screening; `selection.json` |
+| `assess/` | 3. Requests to Claude Sonnet and the checks on every quote |
+| `decide/` | 4. GO, REVIEW or NO-GO, the fit class, and the bidder rules |
+| `output/` | 5. The report, its cards and lot groups, and approvals |
+| `core/` | Shared by all: the notice record, the errors and the quote rule |
+
+`pipeline.py` runs steps 2 to 5 in order; `__main__.py` is the command line.
