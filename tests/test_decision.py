@@ -64,7 +64,7 @@ def test_go_needs_complete_in_scope_equipment_bought_directly_with_no_doubt() ->
         ({"category": "circuit_breaker"}, "not enough information"),
         ({"category": "electricity_meter"}, "not enough information"),
         ({"voltage": ("unclear", "23kV")}, "not clear what it describes"),
-        ({"requirements": [("bidder_restriction", "regional", "지역제한")]}, "who may bid"),
+        ({"requirements": [("bidder_limit", "regional", "지역제한")]}, "who may bid"),
         ({"quote": "없는 말"}, "quote is not in the notice"),
     ],
 )
@@ -110,7 +110,7 @@ def test_reasoning_names_each_checked_fact_and_says_what_is_missing() -> None:
     assert "distribution board (`분전반`)" in text
     assert "purchase inferred" in text
     assert "Voltage: not in source" in text
-    assert "19 panels (`19면`" in text
+    assert "Quantity: `19면` (English by Claude, not evidence: 19 panels)" in text
 
 
 def test_order_is_go_review_no_go_then_fit_then_closing_date() -> None:
@@ -144,10 +144,13 @@ def test_holds_are_matched_by_position() -> None:
 
 
 def test_a_bidder_restriction_reason_says_what_it_is_with_its_quote() -> None:
-    decision = decide(assessed(requirements=[("bidder_restriction", "regional", "지역제한")]))
+    decision = decide(assessed(requirements=[("bidder_limit", "regional", "지역제한")]))
 
     assert decision.result is Result.REVIEW
-    assert "the text states a restriction on who may bid: regional (`지역제한`)" in decision.reasons
+    assert (
+        "the text states a restriction on who may bid: `지역제한` "
+        "(English by Claude, not evidence: regional)"
+    ) in decision.reasons
 
 
 def test_review_and_no_go_cannot_exist_without_a_reason() -> None:
@@ -168,3 +171,13 @@ def test_bidder_rule_reasons_make_review_but_never_no_go() -> None:
     assert go.reasons == ("restricted to small and medium companies (`중기간`)",)
     excluded = decide(assessed(category="transformer"), bidders=("x",))
     assert excluded.result is Result.NO_GO
+
+
+def test_a_core_term_stops_a_no_go_from_the_equipment_label_alone() -> None:
+    relay = decide(assessed(category="protection_relay_or_panel"), core_term="배전반")
+    assert relay.result is Result.REVIEW
+    assert relay.fit is Fit.POSSIBLE
+    assert "`배전반`" in relay.reasons[0]
+    assert decide(assessed(category="protection_relay_or_panel")).result is Result.NO_GO
+    service = decide(assessed(purchase="service_only"), core_term="배전반")
+    assert service.result is Result.NO_GO

@@ -76,7 +76,7 @@ Costs are estimates from token counts and the prices in `config/model.toml`. Rea
 ## Limits
 
 - **Specifications.** The Korean source lists titles only. No buyer portal has passed the access check yet, so technical requirements are "not in source" for every tender. See `docs/sources.md`.
-- **Keywords miss tenders** with other wording. On the 28 November data, keywords missed 3 of 63 titles the assessment found clearly in scope. `--selection screened` flags about half of the titles keywords miss.
+- **Selection misses tenders.** On the 28 November data, keywords missed at least 3 tenders that were clearly in scope. The sample is small, and only titles that were assessed could be counted, so the true miss rate is not known. Screening, the default, catches some of these; in a test on the 28 November titles, it caught 6 of the 8 clear fits that the earlier keywords had missed. A weekly sample of unselected titles, read by a person, is the way to measure it.
 - **Sources.** Many tenders sit behind supplier logins. Other public sites block automated access, publish no rules or have unclear terms. Every source and the reason it was used or not is in `docs/sources.md`.
 - **Fit score.** It is a class decided by code: 3 strong (every GO), 2 possible, 1 weak (no in-scope equipment named), 0 NO-GO. The grouping is this project's choice, and no salesperson has checked it yet.
 - **Rerunning.** Claude's answers can differ between runs. In a repeat test, 13 of 179 assessments changed result.

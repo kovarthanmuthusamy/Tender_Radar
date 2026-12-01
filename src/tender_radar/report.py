@@ -15,8 +15,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from tender_radar.assessment import REQUIREMENT_KINDS, Flag, Outcome, Scope
-from tender_radar.decision import Decision, Result, ordered
+from tender_radar.assessment import REQUIREMENT_KINDS, Flag, Outcome
+from tender_radar.decision import ENGLISH, Decision, Fit, Result, ordered
 from tender_radar.documents import Access, DocumentStatus
 from tender_radar.notice import Notice
 from tender_radar.requirements import FIELDS, Extracted
@@ -31,8 +31,11 @@ APPROVAL = (
 
 
 def no_equipment_named(d: Decision) -> bool:
-    """Assessed, but no in-scope or possibly in-scope equipment was found in the text."""
-    return d.assessment.outcome is Outcome.ASSESSED and d.assessment.scope is Scope.NONE
+    """Fit 1: no in-scope or possibly in-scope equipment was found in the text.
+
+    A tender kept in REVIEW by a product search term has fit 2 and stays with the real doubts.
+    """
+    return d.fit is Fit.WEAK
 
 
 NO_EQUIPMENT_GROUP = "No in-scope equipment named"
@@ -127,7 +130,9 @@ def _requirements(decision: Decision) -> list[tuple[str, str]]:
     for kind in REQUIREMENT_KINDS:
         item = found.get(kind)
         label = kind.replace("_", " ").capitalize()
-        rows.append((label, f"{item.value} ({code(item.quote)})" if item else NOT_IN_SOURCE))
+        rows.append(
+            (label, f"{code(item.quote)} ({ENGLISH}: {item.value})" if item else NOT_IN_SOURCE)
+        )
     return rows
 
 
@@ -196,7 +201,7 @@ def _text_requirements(found: Extracted | None) -> list[str]:
         return [*lines, f"  - {found.status}"]
     by_field: dict[str, list[str]] = {}
     for item in found.items:
-        by_field.setdefault(item.field, []).append(f"{item.value} ({code(item.quote)})")
+        by_field.setdefault(item.field, []).append(f"{code(item.quote)} ({ENGLISH}: {item.value})")
     for name in FIELDS:
         label = name.replace("_", " ").capitalize()
         shown = "; ".join(by_field[name]) if name in by_field else NOT_IN_SOURCE
@@ -229,7 +234,7 @@ def _card(
         f"- English (machine translation by Claude, not evidence): "
         f"{code(a.title_english) if a.title_english else 'not available'}",
         f"- Buyer: {code(notice.buyer[0].value)}",
-        f"- Closes: {closes}",
+        f"- Closes, as listed by the source (not the buyer's own notice): {closes}",
     ]
     if decision.reasons:
         lines.append("- Why not GO: " + "; ".join(decision.reasons))

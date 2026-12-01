@@ -38,3 +38,5 @@ jobs:
         run: docker build -t tender-radar .
       - name: The image starts and shows its options
         run: docker run --rm tender-radar --help
+      - name: The image has the Claude SDK that real runs use
+        run: docker run --rm --entrypoint python tender-radar -c "import anthropic; print(anthropic.__version__)"

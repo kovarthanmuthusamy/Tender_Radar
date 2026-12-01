@@ -23,6 +23,7 @@ from tender_radar.llm import Claude, ModelSettings, load_model_settings
 from tender_radar.notice import Notice
 from tender_radar.requirements import extract
 from tender_radar.screening import Instructions, ScreeningRun, Verdict, load_instructions, screen
+from tender_radar.search_terms import Tier
 from tender_radar.shortlist import Label, Shortlist
 from tender_radar.transport import Transport
 
@@ -73,7 +74,10 @@ def run_agent(
     claude: Claude | None,
     transport: Transport,
     sleep: Callable[[float], None] = time.sleep,
+    screen_all: bool = False,
 ) -> AgentResult:
+    """`screen_all`: screen every open title without a search term, even when the settings
+    screen only new ones, because no earlier run screened the older titles."""
     started = time.monotonic()
     outcome = AgentResult()
     if claude is None:
@@ -89,12 +93,14 @@ def run_agent(
     flagged: list[Notice] = []
     screening_model = settings.model.screening or settings.model
     pool = list(chosen.unmatched_open)
-    if settings.model.screen_only_new:
+    only_new = settings.model.screen_only_new and not screen_all
+    if only_new:
         pool = [u for u in pool if u.label is Label.NEW]
     scope = (
         f"{len(pool)} new of {len(chosen.unmatched_open)} open titles without a search term"
-        if settings.model.screen_only_new
+        if only_new
         else f"all {len(pool)} open titles without a search term"
+        + (" (no earlier screened run in this output folder)" if screen_all else "")
     )
     if selection in ("screened", "compare"):
         screening = screen(
@@ -112,7 +118,13 @@ def run_agent(
 
     to_assess = keyword_notices + flagged
     assessments = assess(to_assess, claude, settings.assessment, settings.rules)
-    decisions = decide_all(assessments, holds, settings.bidders.reasons)
+    # Core hits are listed first in a match, so the first hit of a core match is a core term.
+    matched = [(c.notice, c.match) for c in chosen.selected]
+    matched += [(m.notice, m.match) for m in chosen.manual_check]
+    core = {id(n): match.hits[0].term for n, match in matched if match.tier is Tier.CORE}
+    decisions = decide_all(
+        assessments, holds, settings.bidders.reasons, lambda notice: core.get(id(notice))
+    )
     lost = sum(a.outcome is Outcome.NOT_ASSESSED for a in assessments)
     if lost and claude is not None:
         outcome.incomplete.append(f"{lost} selected notices were not assessed")

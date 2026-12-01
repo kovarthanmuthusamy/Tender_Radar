@@ -34,7 +34,7 @@ from tender_radar.shortlist import (
 from tender_radar.sources.base import Source, SourceInfo
 from tender_radar.sources.dataset import DatasetSource
 from tender_radar.sources.registry import SOURCES
-from tender_radar.transport import Post, Transport, send
+from tender_radar.transport import Post, Transport, retrying, send
 
 DEFAULT_PROFILE = Path("config/product_profile.toml")
 EXIT_ALL_READ = 0
@@ -173,6 +173,21 @@ def _read_sources(
     return reads, failures, run_dir
 
 
+def _screened_before(out: Path, this_run: Path) -> bool:
+    """Whether an earlier run in this output folder completed with screening. Without one,
+    titles posted before the new-title window were never screened, so all are screened."""
+    for summary in out.glob("*/agent.json"):
+        if summary.parent == this_run:
+            continue
+        try:
+            data = json.loads(summary.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if data.get("selection") in ("screened", "compare") and not data.get("incomplete"):
+            return True
+    return False
+
+
 def _feed_link(snapshot: Snapshot, notice: Notice) -> str:
     """Our own label for a record in the saved file, not a publisher's address."""
     return f"{snapshot.url}#record-{notice.positions[0]}"
@@ -301,8 +316,9 @@ def main(
     transport: Transport = send,
     sources: Sequence[Source] = SOURCES,
     claude_factory: Callable[[llm.ModelSettings, Path], llm.Claude | None] = (llm.from_environment),
-    sleep: Callable[[float], None] = time.sleep,
+    sleep: Callable[[float], None] | None = None,
 ) -> int:
+    sleep = sleep or time.sleep
     arguments = list(sys.argv[1:] if argv is None else argv)
     if arguments[:1] in (["approve"], ["status"]):
         return approvals.main(arguments)
@@ -385,7 +401,9 @@ def main(
         print("This does not mean there are no tenders.", file=sys.stderr)
         return EXIT_NONE_READ
 
-    reads, failures, run_dir = _read_sources(sources, transport, args.out, args.from_run)
+    reads, failures, run_dir = _read_sources(
+        sources, retrying(transport, sleep), args.out, args.from_run
+    )
     if not reads or run_dir is None:
         print("RUN FAILED: no source could be read.", file=sys.stderr)
         print("This does not mean there are no tenders.", file=sys.stderr)
@@ -410,7 +428,15 @@ def main(
     if settings is not None:
         claude = claude_factory(settings.model, run_dir / "claude.jsonl")
         agent = pipeline.run_agent(
-            args.selection, chosen, result, run_dir, settings, claude, transport, sleep
+            args.selection,
+            chosen,
+            result,
+            run_dir,
+            settings,
+            claude,
+            transport,
+            sleep,
+            screen_all=not _screened_before(args.out, run_dir),
         )
         for path in agent.reports:
             print(f"Report: {path}")

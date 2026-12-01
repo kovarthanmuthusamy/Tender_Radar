@@ -149,7 +149,7 @@ def test_requirements_are_kept_only_when_quote_and_numbers_check_out() -> None:
             requirements=[
                 ("quantity", "19 panels", "19면"),
                 ("quantity", "29 panels", "19면"),
-                ("bidder_restriction", "regional restriction", "지역제한"),
+                ("bidder_limit", "regional restriction", "지역제한"),
                 ("delivery_place", "a site", "없는 곳"),
             ]
         ),
@@ -157,7 +157,7 @@ def test_requirements_are_kept_only_when_quote_and_numbers_check_out() -> None:
     )
     assert [(r.kind, r.value) for r in result.requirements] == [
         ("quantity", "19 panels"),
-        ("bidder_restriction", "regional restriction"),
+        ("bidder_limit", "regional restriction"),
     ]
     assert len(result.not_verified) == 2
     assert Flag.BIDDER_RESTRICTION in result.flags

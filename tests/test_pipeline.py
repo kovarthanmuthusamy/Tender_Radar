@@ -108,10 +108,10 @@ def test_compare_writes_two_reports_that_differ_only_in_selection(tmp_path: Path
     assert summary["keyword_selected"] == 1
     assert summary["screening_flagged"] == 1
     assert summary["incomplete"] == []
-    # Only the new title without a search term was screened, with the screening model.
-    assert summary["screened"] == 1
+    # No earlier run in this folder: every title without a search term is screened.
+    assert summary["screened"] == 3
     assert summary["screening_model"] == "claude-haiku-5-5"
-    assert summary["screening_scope"].startswith("1 new of ")
+    assert "no earlier screened run" in summary["screening_scope"]
     sent = [json.loads(line) for line in (run_dir / "claude.jsonl").open(encoding="utf-8")]
     screening = [e for e in sent if e["purpose"].startswith("screening")]
     assert [e["request"]["model"] for e in screening] == ["claude-haiku-5-5"]
@@ -214,3 +214,20 @@ def test_file_test_mode_needs_no_key_and_says_so(tmp_path: Path) -> None:
     report = (run_dir / "report.md").read_text(encoding="utf-8")
     assert llm.FILE_MODEL in report
     assert "claude-sonnet" not in report
+
+
+def test_after_a_complete_screened_run_only_new_titles_are_screened(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    for _ in range(2):
+        code = main(
+            ["--out", str(out), "--profile", PROFILE],
+            transport=site(),
+            claude_factory=factory(),
+            sleep=lambda s: None,
+        )
+        assert code == 0
+    first, second = sorted(out.iterdir())
+    assert load(first / "agent.json")["screened"] == 3
+    later = load(second / "agent.json")
+    assert later["screened"] == 1
+    assert later["screening_scope"].startswith("1 new of 3 ")

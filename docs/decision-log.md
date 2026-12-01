@@ -147,6 +147,27 @@ An official open-data feed under an open licence counts as allowing automated us
   - A class from checked facts answers "fit score" without made-up weights.
 - **Removed:** the `[points]` table in `config/assessment.toml`.
 
+**26. "(일반)" is not a bidder limit.** The requirement kind is now `bidder_limit`: Claude lists only limits on who may bid. In Korean titles, (일반) means open to all bidders, and (지역) means a regional limit.
+- **Why:** in the Docker live run, 6 lots marked (일반) went to REVIEW as "restricted".
+- **Evidence:** `bidder-limit-check-20261201`, two runs on 35 real titles: (일반) 17 of 17 GO with no limit reason; (지역) 16 of 16 REVIEW with the regional reason.
+
+**27. A product search term blocks a NO-GO that rests only on "excluded equipment".** The tender goes to REVIEW (fit 2, "Other doubts"), and the reason names the term. A service-only or above-52 kV NO-GO is not affected.
+- **Why:** NO-GO must never be a doubt. A title containing `배전반` that Claude labels "protection panel" could still be a board.
+- **Evidence:** `local-check-20261201` (`보호배전반_저주파계전기용`).
+
+**28. Claude's English beside each quote is labelled "English by Claude, not evidence".** Only the original-language quote is evidence.
+
+**29. Source downloads are retried 3 times, after 10, 30 and 60 seconds,** only for network errors and HTTP 500, 502, 503 and 504. After that the run stops with exit code 2 and names the source.
+- **Why:** one passing outage should not leave a day without a report.
+
+**30. Screening covers every open title without a search term when the output folder has no earlier complete screened run; after that, only the day's new titles.**
+- **Why:** on a new machine, or for MING's first run, "new titles only" would skip tenders carried over from earlier days.
+- **Evidence:** `local-check-20261201`: the first run screened all 3; the second run in the same folder screened only new titles.
+
+**31. Local tests use `--claude-files`, with a stand-in agent writing the answers; the API key is used only inside Docker.**
+- **Why:** to save cost and keep paid runs for the image MING will run.
+- **Evidence:** `local-check-20261201`: 10 real ALIO titles; every expected result was checked.
+
 ## Open
 - **"Up to 20" became all matches:** MING has not been told yet.
 - **TED data:** European notices downloaded by the screening research for offline tests. The use needs confirming or rejecting; the data is kept only in a temporary folder.

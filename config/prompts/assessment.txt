@@ -49,7 +49,7 @@ Give a quote: only the voltage characters, with their unit, that your answer is 
 - kind, one of:
   quantity: how many units, panels or sets
   model_or_type_code: a model, type or specification code
-  bidder_restriction: who may bid, such as a region, licence, engineer or maker restriction. In Korean titles, (일반) means open to all bidders and is not a restriction; (지역) or 지역제한 is a regional restriction.
+  bidder_limit: a limit on who may bid, such as a region, licence, engineer, maker or company-size limit. List only limits. Do not list a tender that is open to all bidders: in Korean titles (일반) means open to all, so it is never a bidder_limit; (지역) or 지역제한 is a regional limit.
   contract_type: the kind of contract or price, such as an annual unit price or lump sum
   delivery_place: where the goods go, such as a site or substation name
 - value: a short English description of the fact. Write every number exactly as it appears in the quote: do not convert units, currencies, number words or calendar years

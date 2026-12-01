@@ -1,6 +1,7 @@
 """HTTP GET and POST with a generic client name, no cookies and no redirects to another host."""
 
 import http.client
+import sys
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping
@@ -20,6 +21,10 @@ POST_TIMEOUT_SECONDS = 90
 MAX_BYTES = 20_000_000
 MAX_REDIRECTS = 3
 REDIRECT_STATUSES = frozenset({301, 302, 303, 307, 308})
+# A source is read once a day, so one network glitch must not lose it. Only failures that may
+# pass are retried: no answer, or a server error. A refusal (4xx) is never retried.
+RETRY_WAITS = (10.0, 30.0, 60.0)
+RETRY_STATUSES = frozenset({500, 502, 503, 504})
 
 
 @dataclass(frozen=True)
@@ -124,3 +129,29 @@ def get(
             before_redirect(target)
         url = target
     raise FetchError(f"{url}: too many redirects")
+
+
+def retrying(
+    transport: Transport,
+    sleep: Callable[[float], None],
+    waits: tuple[float, ...] = RETRY_WAITS,
+) -> Transport:
+    """The same transport, retrying a request that got no answer or a server error."""
+
+    def call(url: str, post: Post | None = None) -> Response:
+        for attempt, wait in enumerate((*waits, None), start=1):
+            try:
+                response = transport(url, post)
+            except FetchError as error:
+                if wait is None:
+                    raise
+                why = str(error)
+            else:
+                if wait is None or response.status not in RETRY_STATUSES:
+                    return response
+                why = f"{url}: HTTP {response.status}"
+            print(f"RETRY {attempt}/{len(waits)} in {wait:g} s: {why}", file=sys.stderr)
+            sleep(wait)
+        raise AssertionError("unreachable")
+
+    return call

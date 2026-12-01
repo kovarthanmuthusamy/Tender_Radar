@@ -282,3 +282,41 @@ def test_a_post_may_wait_longer_than_a_get(server: str, monkeypatch: pytest.Monk
 def test_real_transport_rejects_other_schemes() -> None:
     with pytest.raises(FetchError, match="only http"):
         send("file:///etc/hostname")
+
+
+def test_a_source_request_is_retried_only_after_no_answer_or_a_server_error() -> None:
+    from tender_radar.errors import FetchError
+    from tender_radar.transport import Response, retrying
+
+    replies: list[object] = [
+        FetchError("timed out"),
+        Response("u", 503, {}, b""),
+        Response("u", 200, {}, b"ok"),
+    ]
+    waits: list[float] = []
+
+    def flaky(url: str, post: object = None) -> Response:
+        item = replies.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        assert isinstance(item, Response)
+        return item
+
+    assert retrying(flaky, waits.append)("u").status == 200
+    assert waits == [10.0, 30.0]
+
+    refused = [Response("u", 403, {}, b"")]
+    assert retrying(lambda u, p=None: refused.pop(0), waits.append)("u").status == 403
+    assert waits == [10.0, 30.0]
+
+    def down(url: str, post: object = None) -> Response:
+        raise FetchError("down")
+
+    waits.clear()
+    try:
+        retrying(down, waits.append)("u")
+    except FetchError:
+        pass
+    else:
+        raise AssertionError("expected FetchError")
+    assert waits == [10.0, 30.0, 60.0]

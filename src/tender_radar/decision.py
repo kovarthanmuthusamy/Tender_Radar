@@ -10,7 +10,7 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from enum import IntEnum, StrEnum
 
-from tender_radar.assessment import Assessment, Flag, Outcome, Scope
+from tender_radar.assessment import EXCLUDED_EQUIPMENT, Assessment, Flag, Outcome, Scope
 from tender_radar.notice import Notice
 
 DIRECT = ("direct_supply_stated", "direct_supply_inferred")
@@ -31,6 +31,9 @@ class Result(StrEnum):
 
 
 ORDER = (Result.GO, Result.REVIEW, Result.NO_GO)
+# Claude's English for a quoted value. Its numbers are checked against the quote, its words are
+# not, so the quote is the fact and the English only a translation.
+ENGLISH = "English by Claude, not evidence"
 
 
 class Fit(IntEnum):
@@ -105,8 +108,8 @@ def reasoning(assessment: Assessment) -> str:
         parts.append(f"Voltage: {_quoted(where, voltage.quote)}")
     for requirement in assessment.requirements:
         parts.append(
-            f"{requirement.kind.replace('_', ' ').capitalize()}: {requirement.value} "
-            f"(`{requirement.quote}`; English by Claude, numbers checked)"
+            f"{requirement.kind.replace('_', ' ').capitalize()}: `{requirement.quote}` "
+            f"({ENGLISH}: {requirement.value})"
         )
     if assessment.exclusions:
         parts.append("Excluded: " + "; ".join(assessment.exclusions))
@@ -120,18 +123,23 @@ def _reason(flag: Flag, assessment: Assessment) -> str:
     if flag is not Flag.BIDDER_RESTRICTION:
         return str(flag)
     stated = [
-        f"{r.value} (`{r.quote}`)"
+        f"`{r.quote}` ({ENGLISH}: {r.value})"
         for r in assessment.requirements
-        if r.kind == "bidder_restriction"
+        if r.kind == "bidder_limit"
     ]
     return f"{flag}: {'; '.join(stated)}" if stated else str(flag)
 
 
 def decide(
-    assessment: Assessment, hold: str | None = None, bidders: Sequence[str] = ()
+    assessment: Assessment,
+    hold: str | None = None,
+    bidders: Sequence[str] = (),
+    core_term: str | None = None,
 ) -> Decision:
     """`hold` is why the closing date needs a person (from shortlist.py), if it does.
-    `bidders` are reasons from the fixed bidder rules (bidder_rules.py); they never exclude."""
+    `bidders` are reasons from the fixed bidder rules (bidder_rules.py); they never exclude.
+    `core_term` is a core product search term found in the notice, if any: Claude's equipment
+    label alone may then not make it NO-GO, because the label may be wrong or incomplete."""
     closes = assessment.notice.closes
     key = closes.day.isoformat() if closes else "9999-12-31"
     text = reasoning(assessment)
@@ -141,8 +149,17 @@ def decide(
             reasons.append(hold)
         reasons += bidders
         return Decision(assessment, Result.REVIEW, Fit.NOT_RATED, tuple(reasons), text, key)
-    if assessment.exclusions:
+    if assessment.exclusions and not (
+        core_term and set(assessment.exclusions) == {EXCLUDED_EQUIPMENT}
+    ):
         return Decision(assessment, Result.NO_GO, Fit.NONE, assessment.exclusions, text, key)
+    if assessment.exclusions:
+        doubt = (
+            f"the named equipment looks outside the scope, but the text has the product "
+            f"search term `{core_term}`; check it"
+        )
+        reasons = [doubt, *([hold] if hold else []), *bidders]
+        return Decision(assessment, Result.REVIEW, Fit.POSSIBLE, tuple(reasons), text, key)
 
     reasons = [_reason(flag, assessment) for flag in assessment.flags]
     kind = assessment.item_kind.answer if assessment.item_kind else "unclear"
@@ -164,12 +181,18 @@ def decide_all(
     assessments: Iterable[Assessment],
     holds: dict[int, str] | None = None,
     bidders: Callable[[Notice], Sequence[str]] | None = None,
+    core_terms: Callable[[Notice], str | None] | None = None,
 ) -> tuple[Decision, ...]:
     """`holds` maps a position in `assessments` to a closing-date hold. `bidders` gives the
-    fixed bidder-rule reasons for a notice."""
+    fixed bidder-rule reasons for a notice, `core_terms` a core search term found in it."""
     holds = holds or {}
     return tuple(
-        decide(item, holds.get(index), bidders(item.notice) if bidders else ())
+        decide(
+            item,
+            holds.get(index),
+            bidders(item.notice) if bidders else (),
+            core_terms(item.notice) if core_terms else None,
+        )
         for index, item in enumerate(assessments)
     )
 

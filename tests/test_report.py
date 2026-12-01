@@ -111,7 +111,7 @@ def test_sections_counts_and_approval_appear() -> None:
 def test_a_card_shows_facts_quotes_labels_and_missing_requirements() -> None:
     md, data = report(decision("합성 분전반 19면 구매"))
     assert "machine translation by Claude, not evidence" in md
-    assert "Quantity: 19 panels (`19면`)" in md
+    assert "Quantity: `19면` (English by Claude, not evidence: 19 panels)" in md
     assert "Model or type code: not in source" in md
     assert (
         "Technical requirements (ratings, standards, certificates, delivery terms): "
@@ -230,3 +230,17 @@ def test_review_with_no_in_scope_equipment_named_goes_last_in_its_own_group() ->
         "합성 분전반 설치공사": "Supplied through a contractor",
         "합성 차단기 분전반 구매": "Other doubts",
     }
+
+
+def test_a_tender_kept_by_a_product_search_term_stays_with_the_real_doubts() -> None:
+    answer = {
+        "equipment": [{"category": "protection_relay_or_panel", "quote": "보호배전반"}],
+        "item_kind": {"answer": "complete_equipment", "quote": "보호배전반"},
+        "purchase_type": {"answer": "direct_supply_inferred", "quote": ""},
+        "voltage": {"describes": "none_stated", "quote": ""},
+        "title_requirements": [],
+        "title_english": "Synthetic",
+    }
+    relay = decide(evaluate(notice("합성 보호배전반 3set", 1), answer, RULES), core_term="배전반")
+    _, data = report(relay)
+    assert data["tenders"][0]["review_group"] == "Other doubts"

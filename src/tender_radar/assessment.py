@@ -53,7 +53,7 @@ VOLTAGES = ("equipment", "site_or_system", "unclear", "none_stated")
 REQUIREMENT_KINDS = (
     "quantity",
     "model_or_type_code",
-    "bidder_restriction",
+    "bidder_limit",
     "contract_type",
     "delivery_place",
 )
@@ -114,6 +114,9 @@ class Rules:
     possibly_in_scope: frozenset[str]
     excluded: frozenset[str]
     other: frozenset[str]
+
+
+EXCLUDED_EQUIPMENT = "all named equipment is outside the product scope"
 
 
 class Scope(StrEnum):
@@ -281,7 +284,7 @@ def evaluate(notice: Notice, answer: dict[str, Any], rules: Rules) -> Assessment
 
     exclusions = []
     if categories and all(c in rules.excluded for c in categories):
-        exclusions.append("all named equipment is outside the product scope")
+        exclusions.append(EXCLUDED_EQUIPMENT)
     # A works contract called a service is a contradiction, not proof that nothing is bought:
     # it must not exclude the tender (found on runs/pcc-dataset-20261130, 2026-11-30).
     service = item_kind.answer == "service" and purchase.answer not in WORKS
@@ -299,7 +302,7 @@ def evaluate(notice: Notice, answer: dict[str, Any], rules: Rules) -> Assessment
         flags.append(Flag.PART_OR_KIT)
     if voltage.answer == "unclear" or _band(values, rules) == "mixed":
         flags.append(Flag.VOLTAGE_UNCLEAR)
-    if any(r.kind == "bidder_restriction" for r in requirements):
+    if any(r.kind == "bidder_limit" for r in requirements):
         flags.append(Flag.BIDDER_RESTRICTION)
     if not_verified:
         flags.append(Flag.UNCHECKED_ANSWER)
