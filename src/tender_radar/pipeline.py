@@ -240,6 +240,9 @@ def run_agent(
         "model": settings.model.model,
         "claude_requests": claude.requests if claude else 0,
         "estimated_cost_usd": round(claude.spent_usd, 4) if claude else 0.0,
+        # Proof that prompt caching works: reads should be most of the instruction tokens.
+        "cache_creation_input_tokens": claude.cache_writes if claude else 0,
+        "cache_read_input_tokens": claude.cache_reads if claude else 0,
         "keyword_selected": len(keyword_notices),
         "screened": 0 if screening is None else len(screening.results),
         "screening_model": None if screening is None else screening_model.model,
@@ -290,9 +293,4 @@ def _run_facts(
             "requirements": settings.requirements.version,
         },
         open_not_selected=not_selected,
-        notes=tuple(
-            note.text
-            for note in settings.bidders.notes
-            if any(s["id"] == note.source for s in sources)
-        ),
     )

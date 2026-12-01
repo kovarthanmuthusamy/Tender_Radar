@@ -1,0 +1,47 @@
+{
+  "equipment": [
+    {
+      "category": "generation_or_storage",
+      "quote": "무정전 전원장치"
+    }
+  ],
+  "item_kind": {
+    "answer": "complete_equipment",
+    "quote": "무정전 전원장치"
+  },
+  "purchase_type": {
+    "answer": "direct_supply_inferred",
+    "quote": "무정전 전원장치 1점"
+  },
+  "voltage": {
+    "describes": "none_stated",
+    "quote": ""
+  },
+  "equipment_bought": {
+    "answer": "yes",
+    "quote": "무정전 전원장치 1점"
+  },
+  "title_requirements": [
+    {
+      "kind": "bidder_limit",
+      "value": "Competition among small and medium enterprises",
+      "quote": "중기간"
+    },
+    {
+      "kind": "contract_type",
+      "value": "Lump sum",
+      "quote": "총액"
+    },
+    {
+      "kind": "quantity",
+      "value": "1 item",
+      "quote": "1점"
+    },
+    {
+      "kind": "delivery_place",
+      "value": "Seoul Construction Office",
+      "quote": "서울 건축처"
+    }
+  ],
+  "title_english": "(Urgent_SME competition_Manufacture_Lump sum) Uninterruptible power supply 1 item_Seoul Construction Office"
+}

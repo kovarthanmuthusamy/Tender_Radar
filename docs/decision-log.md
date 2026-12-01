@@ -88,7 +88,7 @@ An official open-data feed under an open licence counts as allowing automated us
 - **Why:** Sonnet screening cost about $1 per run, and it made the compare run take 49 minutes (most of that went on assessing the extra tenders it flagged).
 - **Evidence:** `compare-20261130`, `screen-test-v2-20261130`.
 
-**17. Keyword false hits removed.**
+**17. Keyword false hits removed.** *(The GIS ignore rule was superseded by 47; whole-word matching stays.)*
 - Capital-letter terms (GIS, MCC) match only as whole words.
 - GIS is ignored for mapping or software, or when every stated voltage is above 52 kV.
 - MCCB was added so moulded-case breakers stay selected.
@@ -122,7 +122,7 @@ An official open-data feed under an open licence counts as allowing automated us
 
 **23. Korean SME-only products.**
 - Distribution boards, enclosed switchboards, motor control panels and monitoring devices are designated SME-only until 2027-12-31 (중소벤처기업부고시 제2025-96호, binding on public institutions).
-- Such tenders, and titles with an SME marker, get a REVIEW reason that quotes the word found.
+- Such tenders, and titles with an SME marker, get a REVIEW reason that quotes the word found. *(The SME marker list was superseded by 47: the general "who may bid?" question reads the markers; the law list stays.)*
 - The report also notes KEPCO's reported supplier registration.
 - **Why:** a global manufacturer probably cannot bid on these. On the live data, 6 of 22 GOs moved to REVIEW, and the load-break switch GOs stayed GO.
 - **Evidence:** `config/bidder_rules.toml` (with the official links), `replay-20261130`.
@@ -147,7 +147,7 @@ An official open-data feed under an open licence counts as allowing automated us
   - A class from checked facts answers "fit score" without made-up weights.
 - **Removed:** the `[points]` table in `config/assessment.toml`.
 
-**26. "(일반)" is not a bidder limit.** The requirement kind is now `bidder_limit`: Claude lists only limits on who may bid. In Korean titles, (일반) means open to all bidders, and (지역) means a regional limit.
+**26. "(일반)" is not a bidder limit.** *(The Korean hint was superseded by 47's general wording.)* The requirement kind is now `bidder_limit`: Claude lists only limits on who may bid. In Korean titles, (일반) means open to all bidders, and (지역) means a regional limit.
 - **Why:** in the Docker live run, 6 lots marked (일반) went to REVIEW as "restricted".
 - **Evidence:** `bidder-limit-check-20261201`, two runs on 35 real titles: (일반) 17 of 17 GO with no limit reason; (지역) 16 of 16 REVIEW with the regional reason.
 
@@ -203,11 +203,11 @@ The review is in `docs/review-2026-12-01.md`. The project lead approved these it
 
 **39. Too little time to bid is REVIEW (review A2).** Each card shows the days left. A tender closing in fewer than 3 days (`config/assessment.toml`, `[lead_time]`) gets the reason "closes in N days; check that a bid can be prepared in time". It never turns a NO-GO into REVIEW. In the replay, 2 GOs became REVIEW (1 and 2 days left).
 
-**40. GIS is GO only with a stated voltage (review A3).** GIS is common at 154 kV and above, so a GIS title with no stated voltage is REVIEW. Other in-scope equipment does not need one. The fit 3 label now reads "no doubt found in the text", not "no doubt".
+**40. GIS is GO only with a stated voltage (review A3).** *(Superseded by 47.)* GIS is common at 154 kV and above, so a GIS title with no stated voltage is REVIEW. Other in-scope equipment does not need one. The fit 3 label now reads "no doubt found in the text", not "no doubt".
 
 **41. KEPCO's reported supplier registration is an eligibility line on each KEPCO card, not a REVIEW reason (review A1).** The only source is a newspaper report, while the SME rule (23) is law. Making it a reason would have moved 20 of 21 GOs to REVIEW. MING should be asked whether the client is registered with KEPCO.
 
-**42. A supervision service stays NO-GO even with a product search term.** The exception to 36: a service whose checked quote contains `감리` (supervision) buys no equipment. The word list is `[guard] firm_service_words` in `config/assessment.toml`. Other services with a product term stay REVIEW.
+**42. A supervision service stays NO-GO even with a product search term.** *(The 감리 word list was superseded by 47's "is any equipment bought?" question.)* The exception to 36: a service whose checked quote contains `감리` (supervision) buys no equipment. The word list is `[guard] firm_service_words` in `config/assessment.toml`. Other services with a product term stay REVIEW.
 - **Evidence:** `replay-20261201`: three `책임감리 용역` tenders are NO-GO again, citing `감리`.
 
 **43. Lots of one buy share one card, and each card says whether the tender is new (review B5).**
@@ -227,6 +227,25 @@ The review is in `docs/review-2026-12-01.md`. The project lead approved these it
 - 85 GO and REVIEW tenders on 54 cards; the 16-lot load-break switch buy is one GO card. 0 had full documents.
 - The new rules at work: 3 tenders closing in under 3 days, 3 GIS titles with no voltage, 2 kept from NO-GO by a product search term, 10 SME reasons.
 - **Evidence:** `20261201T162018727290Z`. The code tidy of 44 came after this run and changed no output except the price-check date.
+
+## 1 December: model-first, measured
+
+**46. Prompt caching.** The fixed instructions are sent as a cached block, so every request after the first reads them at about 5% of the Sonnet input price. Answers do not change. `agent.json` reports `cache_creation_input_tokens` and `cache_read_input_tokens` as proof.
+- **Evidence:** the evaluation runs below read 214,000 to 221,000 instruction tokens from the cache against 4,000 to 7,000 written.
+
+**47. General questions replace the dataset patches.** The model reads; the code keeps only general guards (quotes, the decision table, law as data).
+- **Removed:** the GIS ignore rule (17), the GIS voltage rule (40), the 감리 word list (42), the Korean (일반)/(지역) hints (26) and the Korean SME marker list (23).
+- **Added:** the question "Does this contract buy any equipment? yes, no or unclear, with a quote". A quoted "no" is the one firm NO-GO for "nothing is bought". The "who may bid?" definition says that words naming the type of competition, or saying the tender is open, are not a limit; that an SME-only competition is a company-size limit; and that every abbreviated tag in a title is read as its full procurement term.
+- **Also:** the quote check tolerates layout differences in Chinese, Japanese and Korean text and dash variants, with letters and digits still exact; the number rule applies only to quantities and model codes.
+- **Why:** each patch fitted one dataset and would not help with a new source or language.
+- **Evidence:**
+  - `variant-test-20261201`: on Korea, the general version decided all 12 GIS titles the ignore rule had dropped correctly by itself (10 above 52 kV, 2 GIS databases, 1 crane), and the supervision contract by the new question. On Taiwan August, a month neither version was tuned on, both found the same GOs.
+  - `eval-20261201`: 165 tenders from Korea and Taiwan (September and the held-out August), labelled blind by a stand-in agent; **the labels are not yet confirmed by a person**. Both versions caught 26 of 26 fit and 26 of 28 possible tenders, with no wrong NO-GO. The general version had one more correct GO, one less false REVIEW and no wrongly rejected answer (the current version rejected `第一期` = "Phase 1").
+  - The SME probe (`tests/fixtures/sme-probe`, 22 real titles): with the final wording, 10 of 10 SME-only tags read as limits, `중기간 제한 완화` (restriction relaxed) not a limit, 5 of 5 (일반) not limits, 3 of 3 (지역) limits, and 2 SME names not limits. **These answers come from the stand-in agent; the same probe on Claude Sonnet is still to run.**
+
+**48. Approaches are tested in file mode with a stand-in agent; Docker and the API only on the project lead's word.** A stand-in's answers show whether a wording is clear; they are not Sonnet's answers, so a wording is confirmed on Sonnet before release.
+
+**49. Screening stays on new titles.** Screening every title daily would make Sonnet assess the same carried-over flagged tenders every day, about $1 more a day, until assessments are stored and reused (roadmap, D1). The rule is general: titles posted since the last complete screened run.
 
 ## Open
 - **"Up to 20" became all matches:** MING has not been told yet.

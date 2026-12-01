@@ -1,0 +1,32 @@
+{
+  "equipment": [
+    {
+      "category": "other_equipment",
+      "quote": "환자감시장치"
+    }
+  ],
+  "item_kind": {
+    "answer": "complete_equipment",
+    "quote": "환자감시장치"
+  },
+  "purchase_type": {
+    "answer": "direct_supply_stated",
+    "quote": "구매"
+  },
+  "voltage": {
+    "describes": "none_stated",
+    "quote": ""
+  },
+  "equipment_bought": {
+    "answer": "yes",
+    "quote": "환자감시장치(Patient Monitor_진단검사) 구매"
+  },
+  "title_requirements": [
+    {
+      "kind": "delivery_place",
+      "value": "Diagnostic testing (laboratory medicine)",
+      "quote": "진단검사"
+    }
+  ],
+  "title_english": "[Medical device] Patient monitor (Patient Monitor_Diagnostic testing) purchase (SME competition restriction relaxed)"
+}

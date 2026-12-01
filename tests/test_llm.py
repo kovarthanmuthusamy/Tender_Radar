@@ -150,7 +150,9 @@ def test_every_request_and_reply_is_recorded_without_the_key(tmp_path: Path) -> 
     assert secret not in text
     entries = [json.loads(line) for line in text.splitlines()]
     assert [entry["status"] for entry in entries] == ["ok", "request failed"]
-    assert entries[0]["request"]["system"] == "instructions"
+    assert entries[0]["request"]["system"] == [
+        {"type": "text", "text": "instructions", "cache_control": {"type": "ephemeral"}}
+    ]
     assert entries[0]["reply"]["request_id"] == "req_test"
 
 
@@ -212,3 +214,23 @@ def test_the_file_test_mode_saves_requests_and_reads_answers(tmp_path: Path) -> 
     assert second.cost_usd == 0.0
     (tmp_path / "replies" / saved.name).write_text("not json", encoding="utf-8")
     assert ask(claude).status is Status.FAILED
+
+
+def test_the_instructions_are_cached_and_cache_tokens_are_counted_and_priced() -> None:
+    fake = Fake(
+        raw(cache_creation_input_tokens=2000),
+        raw(cache_read_input_tokens=2000),
+    )
+    claude = Claude(SETTINGS, fake)
+    first, second = ask(claude), ask(claude)
+    (block,) = fake.sent[0]["system"]
+    assert block == {
+        "type": "text",
+        "text": "instructions",
+        "cache_control": {"type": "ephemeral"},
+    }
+    assert (claude.cache_writes, claude.cache_reads) == (2000, 2000)
+    prices = SETTINGS.prices
+    assert first.cost_usd - second.cost_usd == pytest.approx(
+        2000 * (prices["cache_write"] - prices["cache_read"]) / 1_000_000
+    )

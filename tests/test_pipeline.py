@@ -55,6 +55,7 @@ def fake_reply(request: dict[str, Any]) -> dict[str, Any]:
             },
             "purchase_type": {"answer": "direct_supply_stated", "quote": "구매"},
             "voltage": {"describes": "none_stated", "quote": ""},
+            "equipment_bought": {"answer": "unclear", "quote": ""},
             "title_requirements": [],
             "title_english": "Synthetic test purchase",
         }

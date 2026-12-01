@@ -1,0 +1,37 @@
+{
+  "equipment": [],
+  "item_kind": {
+    "answer": "unclear",
+    "quote": ""
+  },
+  "purchase_type": {
+    "answer": "direct_supply_stated",
+    "quote": "앱 난독화 SW 라이선스 구매"
+  },
+  "voltage": {
+    "describes": "none_stated",
+    "quote": ""
+  },
+  "equipment_bought": {
+    "answer": "unclear",
+    "quote": ""
+  },
+  "title_requirements": [
+    {
+      "kind": "contract_type",
+      "value": "Lump sum",
+      "quote": "총액"
+    },
+    {
+      "kind": "bidder_limit",
+      "value": "Limited to small businesses and micro-enterprises",
+      "quote": "소기업소상공인제한"
+    },
+    {
+      "kind": "delivery_place",
+      "value": "IT Operations Center",
+      "quote": "IT운영센터"
+    }
+  ],
+  "title_english": "Re-announcement (Lump sum/Limited to small businesses and micro-enterprises/Eligibility review) App obfuscation SW license purchase_IT Operations Center"
+}

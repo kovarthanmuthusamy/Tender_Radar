@@ -59,8 +59,6 @@ class Unmatched:
 
     label: Label
     notice: Notice
-    ignored: tuple[str, ...] = ()
-    """Term hits an ignore rule dropped, with reasons."""
 
 
 @dataclass(frozen=True)
@@ -209,7 +207,7 @@ def shortlist(
 
         # 2. A date a person must check (no closing date, or closes today with no time):
         #    kept for a manual check if it matches, otherwise only counted.
-        match, ignored = terms.check((*notice.title, *notice.description))
+        match = terms.match((*notice.title, *notice.description))
         if hold is not None:
             if match:
                 manual.append(ManualCheck(hold, notice, match))
@@ -223,7 +221,7 @@ def shortlist(
         if match:
             matches.append(Candidate(label, notice, match))
         else:
-            unmatched.append(Unmatched(label, notice, ignored))
+            unmatched.append(Unmatched(label, notice))
 
     # Order: new before carried over, core terms before broader ones, latest first.
     matches.sort(

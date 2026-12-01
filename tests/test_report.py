@@ -54,6 +54,7 @@ def decision(
         "item_kind": {"answer": "complete_equipment", "quote": "분전반"},
         "purchase_type": {"answer": purchase, "quote": "구매"},
         "voltage": {"describes": "none_stated", "quote": ""},
+        "equipment_bought": {"answer": "unclear", "quote": ""},
         "title_requirements": [{"kind": "quantity", "value": "19 panels", "quote": "19면"}],
         "title_english": "Synthetic distribution boards, 19 panels",
     }
@@ -202,6 +203,7 @@ def assessed_title(
         "item_kind": {"answer": "unclear", "quote": ""},
         "purchase_type": {"answer": purchase, "quote": "공사"},
         "voltage": {"describes": "none_stated", "quote": ""},
+        "equipment_bought": {"answer": "unclear", "quote": ""},
         "title_requirements": [],
         "title_english": "Synthetic",
     }
@@ -238,6 +240,7 @@ def test_a_tender_kept_by_a_product_search_term_stays_with_the_real_doubts() -> 
         "item_kind": {"answer": "complete_equipment", "quote": "보호배전반"},
         "purchase_type": {"answer": "direct_supply_inferred", "quote": ""},
         "voltage": {"describes": "none_stated", "quote": ""},
+        "equipment_bought": {"answer": "unclear", "quote": ""},
         "title_requirements": [],
         "title_english": "Synthetic",
     }

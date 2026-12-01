@@ -1,5 +1,7 @@
-# Who may bid: rules checked by code on the notice text, with no model. Each match adds a
-# REVIEW reason with the quoted words; it never makes a tender NO-GO.
+# Who may bid: Korean law that a model cannot know, checked by code. A match adds a REVIEW
+# reason with the quoted words; it never makes a tender NO-GO. Limits that a tender states
+# itself (region, licence, SME-only competition) are read by the assessment's general
+# "who may bid?" question (bidder_limit), in any language.
 #
 # Evidence (read 2026-11-30):
 # - 중소벤처기업부고시 제2025-96호 (2025-08-29), the designated SME-only products, valid until
@@ -11,17 +13,6 @@
 
 [korea_sme]
 language = "ko"
-# Regular expressions for title markers of an SME-only tender. "소기업" must not be part of
-# "중소기업", so 중소기업은행 (a bank) and similar names do not match.
-markers = [
-    "중기간",
-    "중기\\s*제한",
-    "중소기업\\s*자?\\s*간",
-    "중소기업\\s*제한",
-    "중소기업\\s*우선",
-    "(?<!중)소기업",
-    "소상공인",
-]
 # Designated products (exact item names on the list). A tender naming one is SME-only by default.
 # 소내배전반, 보호배전반 and 수배전반 are not on the list as such; their item numbers are unknown.
 designated = [

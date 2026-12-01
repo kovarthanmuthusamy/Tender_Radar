@@ -1,0 +1,21 @@
+{
+  "equipment": [],
+  "item_kind": {
+    "answer": "service",
+    "quote": "클라우드 전환 및 고도화 용역"
+  },
+  "purchase_type": {
+    "answer": "service_only",
+    "quote": "클라우드 전환 및 고도화 용역"
+  },
+  "voltage": {
+    "describes": "none_stated",
+    "quote": ""
+  },
+  "equipment_bought": {
+    "answer": "no",
+    "quote": "클라우드 전환 및 고도화 용역"
+  },
+  "title_requirements": [],
+  "title_english": "2026 Small Business Knowledge Learning Center cloud migration and upgrade service"
+}

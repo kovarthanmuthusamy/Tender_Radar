@@ -1,0 +1,47 @@
+{
+  "equipment": [
+    {
+      "category": "other_equipment",
+      "quote": "열차행선안내장치"
+    }
+  ],
+  "item_kind": {
+    "answer": "complete_equipment",
+    "quote": "열차행선안내장치"
+  },
+  "purchase_type": {
+    "answer": "direct_supply_inferred",
+    "quote": "열차행선안내장치 등 3점"
+  },
+  "voltage": {
+    "describes": "none_stated",
+    "quote": ""
+  },
+  "equipment_bought": {
+    "answer": "yes",
+    "quote": "열차행선안내장치 등 3점"
+  },
+  "title_requirements": [
+    {
+      "kind": "bidder_limit",
+      "value": "Competition limited to small and medium enterprises",
+      "quote": "중기간제한"
+    },
+    {
+      "kind": "contract_type",
+      "value": "Lump sum",
+      "quote": "총액"
+    },
+    {
+      "kind": "quantity",
+      "value": "3 items",
+      "quote": "3점"
+    },
+    {
+      "kind": "delivery_place",
+      "value": "Busan-Gyeongnam",
+      "quote": "부산경남"
+    }
+  ],
+  "title_english": "(Urgent_SME competition limited_Lump sum_Manufacture) Train destination display system etc. 3 items_Busan-Gyeongnam"
+}

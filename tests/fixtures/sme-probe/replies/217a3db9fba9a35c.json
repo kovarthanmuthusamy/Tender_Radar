@@ -1,0 +1,42 @@
+{
+  "equipment": [
+    {
+      "category": "other_equipment",
+      "quote": "CCTV용 수동승하강식 폴대"
+    }
+  ],
+  "item_kind": {
+    "answer": "complete_equipment",
+    "quote": "CCTV용 수동승하강식 폴대"
+  },
+  "purchase_type": {
+    "answer": "direct_supply_inferred",
+    "quote": "CCTV용 수동승하강식 폴대 2점"
+  },
+  "voltage": {
+    "describes": "none_stated",
+    "quote": ""
+  },
+  "equipment_bought": {
+    "answer": "yes",
+    "quote": "CCTV용 수동승하강식 폴대 2점"
+  },
+  "title_requirements": [
+    {
+      "kind": "bidder_limit",
+      "value": "Competition limited to small and medium enterprises",
+      "quote": "중기간제한"
+    },
+    {
+      "kind": "quantity",
+      "value": "2 items",
+      "quote": "2점"
+    },
+    {
+      "kind": "delivery_place",
+      "value": "Seoul Metropolitan Area West",
+      "quote": "수도권서부"
+    }
+  ],
+  "title_english": "(SME competition limited/Manufacture) Manual raise-and-lower pole for CCTV 2 items_Seoul Metropolitan Area West"
+}

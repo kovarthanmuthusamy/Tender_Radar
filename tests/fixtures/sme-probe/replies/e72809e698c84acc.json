@@ -1,0 +1,47 @@
+{
+  "equipment": [
+    {
+      "category": "load_switch",
+      "quote": "에폭시몰드절연부하개폐기"
+    }
+  ],
+  "item_kind": {
+    "answer": "complete_equipment",
+    "quote": "에폭시몰드절연부하개폐기"
+  },
+  "purchase_type": {
+    "answer": "direct_supply_inferred",
+    "quote": "에폭시몰드절연부하개폐기(44-D-A-125)-244대"
+  },
+  "voltage": {
+    "describes": "none_stated",
+    "quote": ""
+  },
+  "equipment_bought": {
+    "answer": "yes",
+    "quote": "에폭시몰드절연부하개폐기(44-D-A-125)-244대"
+  },
+  "title_requirements": [
+    {
+      "kind": "contract_type",
+      "value": "Annual unit price contract",
+      "quote": "연간단가"
+    },
+    {
+      "kind": "model_or_type_code",
+      "value": "Type code 44-D-A-125",
+      "quote": "44-D-A-125"
+    },
+    {
+      "kind": "quantity",
+      "value": "244 units",
+      "quote": "244대"
+    },
+    {
+      "kind": "bidder_limit",
+      "value": "Regional limit",
+      "quote": "(지역)"
+    }
+  ],
+  "title_english": "[G012606536](Annual unit price) Epoxy mold insulated load-break switch (44-D-A-125)-244 units (Regional)"
+}

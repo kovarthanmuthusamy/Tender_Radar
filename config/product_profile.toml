@@ -10,9 +10,7 @@
 # A match only puts a notice forward for screening. It does not mean the notice fits.
 #   core:    terms that name in-scope equipment. At least one is required.
 #   broader: wider terms that also catch items outside the scope. Ranked after core.
-#   ignore:  per term, when a hit does not count. "words": the same text has one of these.
-#            "above_kv": every voltage the text states is above this. Dropped hits are
-#            listed with their reason in selection.json.
+# There are no per-word ignore lists: Claude's assessment decides whether a hit is in scope.
 #
 # Terms in Latin letters must start a word ("GIS" is not found in "DGIST"). Terms written
 # in capitals (GIS, MCC, BEMS) must also end one.
@@ -54,13 +52,6 @@ broader = [
     "급전설비",
     "인입선분기함",
 ]
-
-# GIS also means geographic information system, and KEPCO buys GIS above the 52 kV scope.
-# Checked on the 30 November live run (runs/20261130T155627625067Z): "GIS" selected 24
-# notices and none was GO. Rule added on 2026-11-30.
-[search_terms.ko.ignore.GIS]
-words = ["DB", "SW", "S/W", "데이터", "지리정보", "공간정보", "소프트웨어"]
-above_kv = 52
 
 # English and Traditional Chinese: the equipment keywords used for the Hong Kong check
 # on 2026-11-27 (docs/sources.md, HK-1). No broader list has been chosen for them.

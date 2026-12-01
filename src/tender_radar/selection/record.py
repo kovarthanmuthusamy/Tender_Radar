@@ -135,7 +135,6 @@ def build_result(
             for item in chosen.manual_check
         ],
         "open_without_match": [
-            entry(item.notice, label=item.label, ignored=list(item.ignored))
-            for item in chosen.unmatched_open
+            entry(item.notice, label=item.label) for item in chosen.unmatched_open
         ],
     }

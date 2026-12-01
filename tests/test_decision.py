@@ -34,8 +34,10 @@ def assessed(
     requirements: list[tuple[str, str, str]] | None = None,
     closes: str = "2999-01-02",
     quote: str = "분전반",
+    bought: tuple[str, str] = ("unclear", ""),
 ) -> Assessment:
     answer: dict[str, Any] = {
+        "equipment_bought": {"answer": bought[0], "quote": bought[1]},
         "equipment": [{"category": category, "quote": quote}],
         "item_kind": {"answer": kind, "quote": "분전반"},
         "purchase_type": {"answer": purchase, "quote": "구매"},
@@ -173,16 +175,16 @@ def test_bidder_rule_reasons_make_review_but_never_no_go() -> None:
     assert excluded.result is Result.NO_GO
 
 
-def test_a_core_term_turns_any_no_go_into_review() -> None:
+def test_a_core_term_turns_a_no_go_into_review_unless_nothing_is_bought() -> None:
     relay = decide(assessed(category="protection_relay_or_panel"), core_term="배전반")
     assert relay.result is Result.REVIEW
     assert relay.fit is Fit.POSSIBLE
     assert "`배전반`" in relay.reasons[0]
     assert decide(assessed(category="protection_relay_or_panel")).result is Result.NO_GO
-    service = decide(assessed(purchase="service_only"), core_term="배전반")
-    assert service.result is Result.REVIEW
-    assert "a service only" in service.reasons[0]
-    assert decide(assessed(purchase="service_only")).result is Result.NO_GO
+    # A quoted "no equipment is bought" is firm: the core term does not override it.
+    nothing = decide(assessed(bought=("no", "구매")), core_term="배전반")
+    assert nothing.result is Result.NO_GO
+    assert "no equipment is bought" in nothing.reasons[0]
 
 
 def test_a_core_term_review_keeps_the_other_reasons() -> None:

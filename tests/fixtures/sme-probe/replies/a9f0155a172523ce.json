@@ -1,0 +1,42 @@
+{
+  "equipment": [
+    {
+      "category": "other_equipment",
+      "quote": "대중방송용장비"
+    }
+  ],
+  "item_kind": {
+    "answer": "complete_equipment",
+    "quote": "대중방송용장비"
+  },
+  "purchase_type": {
+    "answer": "direct_supply_inferred",
+    "quote": "대중방송용장비 등 19점"
+  },
+  "voltage": {
+    "describes": "none_stated",
+    "quote": ""
+  },
+  "equipment_bought": {
+    "answer": "yes",
+    "quote": "대중방송용장비 등 19점"
+  },
+  "title_requirements": [
+    {
+      "kind": "bidder_limit",
+      "value": "Competition among small and medium enterprises",
+      "quote": "중기간"
+    },
+    {
+      "kind": "quantity",
+      "value": "19 items",
+      "quote": "19점"
+    },
+    {
+      "kind": "delivery_place",
+      "value": "Daejeon-Chungnam Headquarters",
+      "quote": "대전충남본부"
+    }
+  ],
+  "title_english": "(SME competition_Manufacture_Eligibility review) Public address equipment etc. 19 items_Daejeon-Chungnam Headquarters"
+}

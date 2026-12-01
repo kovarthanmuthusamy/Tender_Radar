@@ -6,7 +6,7 @@
 | Obvious approach | What we saw on real tenders | What we do instead |
 |---|---|---|
 | Let an LLM read each tender and decide | It fills gaps with plausible ratings. Its verdicts drift: 13 of 179 changed between two identical runs | Claude only describes; code decides from checked quotes. A missing value is shown as "not in source" |
-| Keyword search | It misses wording: 분전함 and 配電設備 were missed, and on Taiwan data keywords found 1 of 3 clear fits. It also hits noise: "GIS" in "DGIST", and GIS mapping software | Keywords **plus** a cheap model screen of the day's new titles. Ignore rules for known false hits |
+| Keyword search | It misses wording: 분전함 and 配電設備 were missed, and on Taiwan data keywords found 1 of 3 clear fits. It also hits noise: "GIS" in "DGIST", and GIS mapping software | Keywords **plus** a cheap model screen of the day's new titles. No word lists for false hits: the assessment decides them |
 | Model screening alone | Haiku said "no" to 3 relevant tenders that keywords caught | The union of both. Screening can only add tenders, never remove one |
 | "Top 20" by rank | A cap drops tenders silently | Every match is assessed. Order handles the reading load |
 | Scrape portals for full specs | Specs sit behind supplier logins or terms that forbid it (KEPCO, Taiwan PCC's "retrieval system" clause) | Respect the terms. Report requirements from titles only and say so. A buyer portal opens only when it is cleared |
@@ -23,6 +23,7 @@
   - **Assessment:** Claude Sonnet. It names the equipment, says whether the tender is a part or a whole product and how it is bought, says what any voltage describes, and lists the requirements stated.
   - **Requirement extraction from full text,** when a source has full text. Tested on real Taiwan notices: 28 of 28 expected fields found.
 - **Rule:** no model output reaches the report unless code has found its quote in the source.
+- **No dataset patches.** A wrong result is fixed by improving a general question and checking it against the whole evaluation set, never by a word list for one case. Only law the model cannot know, such as Korea's SME-only product list, is kept as data.
 
 ## What the agent decides alone
 - **NO-GO,** but only with a checked reason that nothing in scope is bought: a service only, excluded equipment, or equipment above 52 kV. It is listed in one table, so a person can overrule it.

@@ -1,0 +1,47 @@
+{
+  "equipment": [
+    {
+      "category": "other_equipment",
+      "quote": "병"
+    }
+  ],
+  "item_kind": {
+    "answer": "complete_equipment",
+    "quote": "병"
+  },
+  "purchase_type": {
+    "answer": "direct_supply_inferred",
+    "quote": "병 단가계약"
+  },
+  "voltage": {
+    "describes": "none_stated",
+    "quote": ""
+  },
+  "equipment_bought": {
+    "answer": "yes",
+    "quote": "제작"
+  },
+  "title_requirements": [
+    {
+      "kind": "contract_type",
+      "value": "Unit price contract",
+      "quote": "단가계약"
+    },
+    {
+      "kind": "model_or_type_code",
+      "value": "S grade",
+      "quote": "S등급"
+    },
+    {
+      "kind": "bidder_limit",
+      "value": "Competition among small and medium enterprises",
+      "quote": "중기간"
+    },
+    {
+      "kind": "delivery_place",
+      "value": "Wolseong HQ",
+      "quote": "월성본부"
+    }
+  ],
+  "title_english": "[W260569010] 2027 Wolseong HQ bottle unit price contract (S grade/Manufacture/Equivalent product/SME competition)"
+}

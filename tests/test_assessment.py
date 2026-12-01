@@ -44,8 +44,10 @@ def answer(
     purchase: tuple[str, str] = ("direct_supply_inferred", "19면"),
     voltage: tuple[str, str] = ("none_stated", ""),
     requirements: list[tuple[str, str, str]] | None = None,
+    bought: tuple[str, str] = ("unclear", ""),
 ) -> dict[str, Any]:
     return {
+        "equipment_bought": {"answer": bought[0], "quote": bought[1]},
         "equipment": [
             {"category": c, "quote": q}
             for c, q in (equipment if equipment is not None else [("distribution_board", "분전반")])
@@ -74,7 +76,7 @@ def scope(**changes: Any) -> Scope:
 
 def test_the_project_files_load() -> None:
     assert RULES.medium_max_kv == 52.0
-    assert "Answer six things" in load_instructions(ROOT / "config/prompts/assessment.txt").text
+    assert "Answer seven things" in load_instructions(ROOT / "config/prompts/assessment.txt").text
 
 
 def test_scope_follows_the_category_groups() -> None:
@@ -97,8 +99,10 @@ def test_a_part_of_in_scope_equipment_is_flagged_not_excluded() -> None:
     ("changes", "reason"),
     [
         ({"equipment": [("transformer", "분전반")]}, "outside the product scope"),
-        ({"purchase": ("service_only", "19면")}, "a service only"),
-        ({"kind": ("service", "19면")}, "a service only"),
+        ({"bought": ("no", "19면")}, "no equipment is bought"),
+        # A service label alone no longer excludes: only a quoted "no equipment is bought".
+        ({"purchase": ("service_only", "19면")}, None),
+        ({"kind": ("service", "19면")}, None),
         ({"voltage": ("equipment", "23kV")}, None),
     ],
 )
@@ -246,37 +250,21 @@ def test_a_works_contract_called_a_service_is_not_excluded_but_flagged() -> None
     assert Flag.THROUGH_CONTRACTOR in result.flags
 
 
-def test_gis_needs_a_stated_voltage() -> None:
-    gis = [("switchgear", "GIS")]
-    bare = evaluate(notice("합성 GIS 1식 구매"), answer(equipment=gis), RULES)
-    assert Flag.VOLTAGE_NEEDED in bare.flags
-    stated = evaluate(
-        notice("합성 25.8kV GIS 1식 구매"),
-        answer(equipment=gis, voltage=("equipment", "25.8kV")),
-        RULES,
-    )
-    assert Flag.VOLTAGE_NEEDED not in stated.flags
-    egis = evaluate(notice("합성 EGIS 1식 구매"), answer(equipment=[("switchgear", "EGIS")]), RULES)
-    assert Flag.VOLTAGE_NEEDED not in egis.flags
-    assert Flag.VOLTAGE_NEEDED not in evaluate(notice(), answer(), RULES).flags
-
-
-def test_a_supervision_service_stays_no_go_even_with_a_product_term() -> None:
+def test_a_supervision_contract_is_a_firm_no_go_from_the_general_question() -> None:
     from tender_radar.decide.decision import Result, decide
 
     title = "합성 배전반 개량 공사 책임감리용역"
-    supervision = evaluate(
-        notice(title),
-        answer(kind=("service", "책임감리용역"), purchase=("service_only", "책임감리용역")),
-        RULES,
-    )
+    supervision = evaluate(notice(title), answer(bought=("no", "책임감리용역")), RULES)
     assert supervision.firm
-    assert "(`감리`)" in supervision.exclusions[0]
     assert decide(supervision, core_term="배전반").result is Result.NO_GO
-    upkeep = evaluate(
-        notice("합성 배전반 구매 및 유지보수"),
-        answer(kind=("service", "유지보수"), purchase=("service_only", "유지보수")),
+
+
+def test_gis_without_a_voltage_is_decided_like_any_other_equipment() -> None:
+    gis = evaluate(notice("합성 GIS 1식 구매"), answer(equipment=[("switchgear", "GIS")]), RULES)
+    assert not gis.exclusions
+    above = evaluate(
+        notice("합성 170KV GIS 1식 구매"),
+        answer(equipment=[("switchgear", "GIS")], voltage=("equipment", "170KV")),
         RULES,
     )
-    assert not upkeep.firm
-    assert decide(upkeep, core_term="배전반").result is Result.REVIEW
+    assert any("above 52 kV" in item for item in above.exclusions)

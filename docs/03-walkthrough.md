@@ -62,11 +62,11 @@ These are speaker notes for presenting to MING Labs. Each block gives the time, 
 - "Extraction itself is built and tested: on real Taiwan notices it found 28 of 28 expected fields. Any number it cannot find in its quote is rejected."
 
 ## 7:30–10:30 · Things we found on real data (the honest part)
-Show `docs/decision-log.md`, entries 17, 21, 23 and 26. Tell four short stories:
+Show `docs/decision-log.md`, entries 17, 21, 23, 26 and 47. Tell five short stories:
 
 **"GIS"**
 - On the first live run it caused 24 selections and none was GO: the university DGIST, geographic information systems, and 170 kV GIS.
-- Whole-word matching and an ignore rule took the run from 95 to 74 assessments with GO unchanged.
+- Whole-word matching and an ignore rule took the run from 95 to 74 assessments with GO unchanged. The ignore rule was later replaced by the general questions (entry 47): Claude now decides those 12 GIS titles correctly by itself.
 
 **The meter-reading computers rated GO**
 - Our own definition, "power metering", let handheld meter readers through.
@@ -82,6 +82,11 @@ Show `docs/decision-log.md`, entries 17, 21, 23 and 26. Tell four short stories:
 - In the first Docker run, Claude listed "(일반)", which means open to all, as a limit on who may bid, so 6 lots went to REVIEW.
 - The question now asks only for limits and names the Korean markers. On 35 real titles, (일반) was GO 17 of 17 and (지역) was REVIEW 16 of 16.
 - It went to REVIEW, not NO-GO, so nothing was lost; a person would have seen the reason.
+
+**From patches to general questions** (entry 47)
+- "Those fixes worked, but each was a word list for one dataset: Korean words for GIS software, 감리 for supervision, a hint about (일반). They would not help with a Japanese source."
+- "We replaced them with general questions, such as 'does this contract buy any equipment? quote it', and tested both versions on 165 labelled tenders from Korea and Taiwan, including a month neither version had seen."
+- "The general version caught the same 26 of 26 clear fits, gave one more correct GO and one less false REVIEW, and needed no word lists."
 
 **Say:** "Each fix came from reading real output, and each has a test."
 

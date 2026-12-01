@@ -1,0 +1,42 @@
+{
+  "equipment": [
+    {
+      "category": "load_switch",
+      "quote": "에폭시몰드절연부하개폐기"
+    }
+  ],
+  "item_kind": {
+    "answer": "complete_equipment",
+    "quote": "에폭시몰드절연부하개폐기"
+  },
+  "purchase_type": {
+    "answer": "direct_supply_inferred",
+    "quote": "에폭시몰드절연부하개폐기(33-D-A-125(DS))-72대"
+  },
+  "voltage": {
+    "describes": "none_stated",
+    "quote": ""
+  },
+  "equipment_bought": {
+    "answer": "yes",
+    "quote": "에폭시몰드절연부하개폐기(33-D-A-125(DS))-72대"
+  },
+  "title_requirements": [
+    {
+      "kind": "contract_type",
+      "value": "Annual unit price contract",
+      "quote": "연간단가"
+    },
+    {
+      "kind": "model_or_type_code",
+      "value": "Type code 33-D-A-125(DS)",
+      "quote": "33-D-A-125(DS)"
+    },
+    {
+      "kind": "quantity",
+      "value": "72 units",
+      "quote": "72대"
+    }
+  ],
+  "title_english": "[G012606524](Annual unit price) Epoxy mold insulated load-break switch (33-D-A-125(DS))-72 units (General)"
+}

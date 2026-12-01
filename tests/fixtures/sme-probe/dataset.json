@@ -1,0 +1,145 @@
+{
+ "dataset": {
+  "id": "eval-kr-sme",
+  "country": "South Korea",
+  "language": "ko",
+  "utc_offset_hours": 9,
+  "as_of": "2026-11-30T12:00:00+09:00",
+  "attribution": "SME-marker check: ALIO records from runs/20261201T162018727290Z",
+  "evidence": "runs/20261201T162018727290Z"
+ },
+ "tenders": [
+  {
+   "title": "(긴급_중기간_제조_총액)무정전 전원장치 1점_서울 건축처",
+   "buyer": "한국철도공사",
+   "closes": "20261208",
+   "link": "https://www.alio.go.kr/occasional/bidList.do"
+  },
+  {
+   "title": "(중기간제한_총액_제조)조명제어장치 2점_수도권동부",
+   "buyer": "한국철도공사",
+   "closes": "20261209",
+   "link": "https://www.alio.go.kr/occasional/bidList.do"
+  },
+  {
+   "title": "[W260580010]월성본부 구내식당 식자재(김치) 단가계약(면세_ 중기간)",
+   "buyer": "한국수력원자력(주)",
+   "closes": "2026-12-09",
+   "link": "https://www.alio.go.kr/occasional/bidList.do"
+  },
+  {
+   "title": "[의료기기] 환자감시장치(Patient Monitor_영상의학과) 구매(중기간 제한 완화)",
+   "buyer": "국립암센터",
+   "closes": "2026-12-09",
+   "link": "https://www.alio.go.kr/occasional/bidList.do"
+  },
+  {
+   "title": "[의료기기] 환자감시장치(Patient Monitor_진단검사) 구매(중기간 제한 완화)",
+   "buyer": "국립암센터",
+   "closes": "2026-12-09",
+   "link": "https://www.alio.go.kr/occasional/bidList.do"
+  },
+  {
+   "title": "(긴급_중기간제한_총액_제조)열차행선안내장치 등 3점_부산경남",
+   "buyer": "한국철도공사",
+   "closes": "20261207",
+   "link": "https://www.alio.go.kr/occasional/bidList.do"
+  },
+  {
+   "title": "(중기간_제조_적격)대중방송용장비 등 19점_대전충남본부",
+   "buyer": "한국철도공사",
+   "closes": "20261208",
+   "link": "https://www.alio.go.kr/occasional/bidList.do"
+  },
+  {
+   "title": "(중기간제한/제조)CCTV용 수동승하강식 폴대 2점_수도권서부",
+   "buyer": "한국철도공사",
+   "closes": "20261208",
+   "link": "https://www.alio.go.kr/occasional/bidList.do"
+  },
+  {
+   "title": "재공고(총액/소기업소상공인제한/적격심사)앱 난독화 SW 라이선스 구매_IT운영센터",
+   "buyer": "한국철도공사",
+   "closes": "20261203",
+   "link": "https://www.alio.go.kr/occasional/bidList.do"
+  },
+  {
+   "title": "(중기간제한/제조)EX메탈완자울타리_수도권서부",
+   "buyer": "한국철도공사",
+   "closes": "20261204",
+   "link": "https://www.alio.go.kr/occasional/bidList.do"
+  },
+  {
+   "title": "(총액소기업소상공인제한공급적격심사)철도용필터 26EA 구매_대전단",
+   "buyer": "한국철도공사",
+   "closes": "20261208",
+   "link": "https://www.alio.go.kr/occasional/bidList.do"
+  },
+  {
+   "title": "2027년 소상공인시장진흥공단 통합콜센터 위탁운영 용역",
+   "buyer": "소상공인시장진흥공단",
+   "closes": "2026-12-08",
+   "link": "https://www.alio.go.kr/occasional/bidList.do"
+  },
+  {
+   "title": "[W260569010]2027년도 월성본부 병 단가계약(S등급/제작/동등품/중기간)",
+   "buyer": "한국수력원자력(주)",
+   "closes": "2026-12-03",
+   "link": "https://www.alio.go.kr/occasional/bidList.do"
+  },
+  {
+   "title": "2026년 소상공인 지식배움터 클라우드 전환 및 고도화 용역",
+   "buyer": "소상공인시장진흥공단",
+   "closes": "2026-12-08",
+   "link": "https://www.alio.go.kr/occasional/bidList.do"
+  },
+  {
+   "title": "[G012606518](연간단가)에폭시몰드절연부하개폐기(44-D-A-125(DS))-796대(일반)",
+   "buyer": "한국전력공사",
+   "closes": "2026-12-09",
+   "link": "https://www.alio.go.kr/occasional/bidList.do"
+  },
+  {
+   "title": "[G012606520](연간단가)에폭시몰드절연부하개폐기(44-D-A-125-P(DS))-713대(일반)",
+   "buyer": "한국전력공사",
+   "closes": "2026-12-09",
+   "link": "https://www.alio.go.kr/occasional/bidList.do"
+  },
+  {
+   "title": "[G012606522](연간단가)에폭시몰드절연부하개폐기(44-D-A-125)-548대(일반)",
+   "buyer": "한국전력공사",
+   "closes": "2026-12-09",
+   "link": "https://www.alio.go.kr/occasional/bidList.do"
+  },
+  {
+   "title": "[G012606523](연간단가)에폭시몰드절연부하개폐기(44-D-A-125-P)-491대(일반)",
+   "buyer": "한국전력공사",
+   "closes": "2026-12-09",
+   "link": "https://www.alio.go.kr/occasional/bidList.do"
+  },
+  {
+   "title": "[G012606524](연간단가)에폭시몰드절연부하개폐기(33-D-A-125(DS))-72대(일반)",
+   "buyer": "한국전력공사",
+   "closes": "2026-12-09",
+   "link": "https://www.alio.go.kr/occasional/bidList.do"
+  },
+  {
+   "title": "[G012606536](연간단가)에폭시몰드절연부하개폐기(44-D-A-125)-244대(지역)",
+   "buyer": "한국전력공사",
+   "closes": "2026-12-09",
+   "link": "https://www.alio.go.kr/occasional/bidList.do"
+  },
+  {
+   "title": "[G012606537](연간단가)에폭시몰드절연부하개폐기(44-D-A-125-P)-218대(지역)",
+   "buyer": "한국전력공사",
+   "closes": "2026-12-09",
+   "link": "https://www.alio.go.kr/occasional/bidList.do"
+  },
+  {
+   "title": "[G012606538](연간단가)에폭시몰드절연부하개폐기(44-D-A-125(DS))-199대(지역)",
+   "buyer": "한국전력공사",
+   "closes": "2026-12-09",
+   "link": "https://www.alio.go.kr/occasional/bidList.do"
+  }
+ ]
+}

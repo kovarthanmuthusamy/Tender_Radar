@@ -22,7 +22,6 @@ from tender_radar.core.errors import ProfileError
 from tender_radar.core.notice import Notice
 from tender_radar.core.quotes import quoted_in
 from tender_radar.selection.screening import Instructions, notice_text
-from tender_radar.selection.search_terms import found
 
 CATEGORIES = (
     "switchgear",
@@ -59,6 +58,12 @@ REQUIREMENT_KINDS = (
     "delivery_place",
 )
 WORKS = ("works_with_supply_stated", "works_supply_not_shown")
+# The general question that decides "nothing is bought": does the contract buy any equipment?
+EQUIPMENT_BOUGHT = ("yes", "no", "unclear")
+NO_EQUIPMENT_BOUGHT = "no equipment is bought"
+# Requirement kinds whose digits are the fact itself: every number in Claude's English must be
+# in the quote. For descriptive kinds the quote is the evidence and the English is a label.
+NUMERIC_KINDS = ("quantity", "model_or_type_code")
 
 
 def _object(properties: dict[str, Any]) -> dict[str, Any]:
@@ -85,6 +90,7 @@ SCHEMA = _object(
         "item_kind": _object({"answer": _choice(ITEM_KINDS), "quote": TEXT}),
         "purchase_type": _object({"answer": _choice(PURCHASES), "quote": TEXT}),
         "voltage": _object({"describes": _choice(VOLTAGES), "quote": TEXT}),
+        "equipment_bought": _object({"answer": _choice(EQUIPMENT_BOUGHT), "quote": TEXT}),
         "title_requirements": {
             "type": "array",
             "items": _object({"kind": _choice(REQUIREMENT_KINDS), "value": TEXT, "quote": TEXT}),
@@ -106,7 +112,6 @@ class Flag(StrEnum):
     THROUGH_CONTRACTOR = "equipment would be supplied through a works contract (contractor)"
     PART_OR_KIT = "spare part or kit, not complete equipment"
     VOLTAGE_UNCLEAR = "a voltage is written but it is not clear what it describes"
-    VOLTAGE_NEEDED = "the equipment is often above the voltage limit, and no voltage is stated"
     BIDDER_RESTRICTION = "the text states a restriction on who may bid"
     UNCHECKED_ANSWER = "an answer's quote is not in the notice and was ignored"
 
@@ -121,12 +126,8 @@ class Rules:
     possibly_in_scope: frozenset[str]
     excluded: frozenset[str]
     other: frozenset[str]
-    needs_voltage: tuple[str, ...] = ()
-    """Equipment names that are GO only with a stated voltage, such as GIS."""
     review_below_days: int | None = None
     """A tender closing in fewer days is REVIEW."""
-    firm_service_words: tuple[str, ...] = ()
-    """Words that, in a checked service quote, keep a NO-GO even with a product search term."""
 
 
 EXCLUDED_EQUIPMENT = "all named equipment is outside the product scope"
@@ -152,10 +153,6 @@ def load_rules(path: Path) -> Rules:
             possibly_in_scope=frozenset(groups["possibly_in_scope"]),
             excluded=frozenset(groups["excluded"]),
             other=frozenset(groups["other"]),
-            needs_voltage=tuple(str(t) for t in document["voltage"].get("needs_voltage", [])),
-            firm_service_words=tuple(
-                str(w) for w in document.get("guard", {}).get("firm_service_words", [])
-            ),
             review_below_days=(
                 int(document["lead_time"]["review_below_days"]) if "lead_time" in document else None
             ),
@@ -213,8 +210,8 @@ class Assessment:
     exclusions: tuple[str, ...] = ()
     """Checked reasons that nothing in scope is bought. Empty if none."""
     firm: bool = False
-    """The exclusion rests on a quoted word that names a service with no goods, such as
-    감리 (supervision): a product search term in the title does not make it REVIEW."""
+    """Claude quoted that no equipment is bought: a product search term in the title does
+    not make it REVIEW."""
     flags: tuple[Flag, ...] = ()
     title_english: str = ""
     """Claude's machine translation of the title. Shown labelled; never used as evidence."""
@@ -300,7 +297,7 @@ def evaluate(notice: Notice, answer: dict[str, Any], rules: Rules) -> Assessment
         kind, value, quote = item["kind"], item["value"].strip(), item["quote"]
         if not value or not _in_text(quote, text):
             not_verified.append(f"{kind} {value!r}: quote not in the notice: {quote!r}")
-        elif not _numbers(value) <= _numbers(quote):
+        elif kind in NUMERIC_KINDS and not _numbers(value) <= _numbers(quote):
             not_verified.append(f"{kind} {value!r}: has numbers that are not in {quote!r}")
         else:
             requirements.append(Requirement(kind, value, quote))
@@ -319,19 +316,13 @@ def evaluate(notice: Notice, answer: dict[str, Any], rules: Rules) -> Assessment
     exclusions = []
     if categories and all(c in rules.excluded for c in categories):
         exclusions.append(EXCLUDED_EQUIPMENT)
-    # A works contract called a service is a contradiction, not proof that nothing is bought:
-    # it must not exclude the tender (found on runs/pcc-dataset-20261130, 2026-11-30).
-    service = item_kind.answer == "service" and purchase.answer not in WORKS
-    firm = False
-    if purchase.answer == "service_only" or service:
-        quotes = (purchase.quote, item_kind.quote)
-        words = [w for w in rules.firm_service_words if any(w in q for q in quotes)]
-        firm = bool(words)
-        exclusions.append(
-            f"a service only; no goods are bought (`{words[0]}`)"
-            if words
-            else "a service only; no goods are bought"
-        )
+    # Claude's checked answer to "does this contract buy any equipment?" is the one test for
+    # "nothing is bought". A quoted "no" is firm: a product search term does not override it.
+    asked = answer["equipment_bought"]
+    bought = checked("equipment bought", asked["answer"], asked["quote"], ("unclear",))
+    firm = bought.answer == "no"
+    if firm:
+        exclusions.append(f"{NO_EQUIPMENT_BOUGHT} (`{bought.quote}`)")
     if values and min(values) > rules.medium_max_kv:
         exclusions.append(f"equipment voltage above {rules.medium_max_kv:g} kV")
 
@@ -345,8 +336,6 @@ def evaluate(notice: Notice, answer: dict[str, Any], rules: Rules) -> Assessment
         flags.append(Flag.PART_OR_KIT)
     if voltage.answer == "unclear" or _band(values, rules) == "mixed":
         flags.append(Flag.VOLTAGE_UNCLEAR)
-    if not values and any(found(term, text) for term in rules.needs_voltage):
-        flags.append(Flag.VOLTAGE_NEEDED)
     if any(r.kind == "bidder_limit" for r in requirements):
         flags.append(Flag.BIDDER_RESTRICTION)
     if not_verified:

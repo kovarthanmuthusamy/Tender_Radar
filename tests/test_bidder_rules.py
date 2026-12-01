@@ -21,26 +21,16 @@ def notice(title: str, language: str = "ko") -> Notice:
     )
 
 
-@pytest.mark.parametrize(
-    ("title", "quote"),
-    [
-        ("합성 차단기 구매(중기간제한/제조)", "중기간"),
-        ("재공고(중소기업제한총액제조적격) 합성 개폐기", "중소기업제한"),
-        ("[소기업/소상공인으로 참여 제한] 합성 개폐기", "소기업"),
-        ("[중소기업간경쟁품목] 합성 개폐기", "중소기업간"),
-        ("[중소기업 우선조달] 합성 개폐기", "중소기업 우선"),
-    ],
-)
-def test_sme_markers_are_found_and_quoted(title: str, quote: str) -> None:
-    (reason,) = RULES.reasons(notice(title))
-    assert reason == f"restricted to small and medium companies (`{quote}`)"
+def test_sme_competition_tags_are_left_to_the_general_question() -> None:
+    # The assessment's "who may bid?" question reads these, in any language.
+    assert RULES.reasons(notice("합성 차단기 구매(중기간제한/제조)")) == ()
 
 
 def test_names_containing_sme_words_are_not_markers() -> None:
     assert RULES.reasons(notice("2027년 중소기업은행 합성 개폐기 보험")) == ()
 
 
-def test_a_designated_product_without_a_marker_says_check_the_notice() -> None:
+def test_a_designated_product_says_check_the_notice() -> None:
     (reason,) = RULES.reasons(notice("합성 전등분전반 48면"))
     assert "SME-only until 2027-12-31" in reason
     assert "(`분전반`)" in reason
@@ -65,11 +55,11 @@ def test_the_kepco_eligibility_note_is_shown_only_for_kepco() -> None:
 
 def test_broken_rules_stop_the_run(tmp_path: Path) -> None:
     path = tmp_path / "rules.toml"
-    path.write_text('[korea_sme]\nlanguage = "ko"\nmarkers = ["("]\n', encoding="utf-8")
+    path.write_text('[korea_sme]\nlanguage = "ko"\n', encoding="utf-8")
     with pytest.raises(ProfileError):
         load_bidder_rules(path)
     path.write_text(
-        '[korea_sme]\nlanguage = "ko"\nmarkers = []\ndesignated = ["a"]\ndesignated_until = "x"\n',
+        '[korea_sme]\nlanguage = "ko"\ndesignated = []\ndesignated_until = "x"\n',
         encoding="utf-8",
     )
     with pytest.raises(ProfileError):

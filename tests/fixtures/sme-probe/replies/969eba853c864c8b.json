@@ -1,0 +1,37 @@
+{
+  "equipment": [
+    {
+      "category": "other_equipment",
+      "quote": "EX메탈완자울타리"
+    }
+  ],
+  "item_kind": {
+    "answer": "complete_equipment",
+    "quote": "EX메탈완자울타리"
+  },
+  "purchase_type": {
+    "answer": "direct_supply_inferred",
+    "quote": "EX메탈완자울타리"
+  },
+  "voltage": {
+    "describes": "none_stated",
+    "quote": ""
+  },
+  "equipment_bought": {
+    "answer": "yes",
+    "quote": "EX메탈완자울타리"
+  },
+  "title_requirements": [
+    {
+      "kind": "bidder_limit",
+      "value": "Competition limited to small and medium enterprises",
+      "quote": "중기간제한"
+    },
+    {
+      "kind": "delivery_place",
+      "value": "Seoul Metropolitan Area West",
+      "quote": "수도권서부"
+    }
+  ],
+  "title_english": "(SME competition limited/Manufacture) EX metal mesh fence_Seoul Metropolitan Area West"
+}

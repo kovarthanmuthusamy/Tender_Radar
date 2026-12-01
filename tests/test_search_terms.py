@@ -10,7 +10,6 @@ from tender_radar.core.errors import ProfileError
 from tender_radar.core.notice import SourceText
 from tender_radar.selection.search_terms import (
     Hit,
-    IgnoreRule,
     LanguageTerms,
     SearchTerms,
     TermMatch,
@@ -105,32 +104,7 @@ def test_the_project_profile_covers_every_chosen_source_language() -> None:
         ("[search_terms.ko]\ncore = [1]\nbroader = []\n", "blank or non-text"),
         ('[search_terms.ko]\ncore = ["a"]\nbroader = ["A"]\n', "lists a term twice"),
         ('[search_terms.ko]\ncore = ["a"]\nbroader = []\nbroder = []\n', "unknown keys"),
-        ('[search_terms.ko]\ncore = ["a"]\nbroader = []\nignore = 1\n', "must be a table"),
-        (
-            '[search_terms.ko]\ncore = ["a"]\nbroader = []\n[search_terms.ko.ignore.b]\n'
-            "above_kv = 52\n",
-            "not one of the language's terms",
-        ),
-        (
-            '[search_terms.ko]\ncore = ["a"]\nbroader = []\n[search_terms.ko.ignore.a]\n'
-            "above_kv = 0\n",
-            "positive number",
-        ),
-        (
-            '[search_terms.ko]\ncore = ["a"]\nbroader = []\n[search_terms.ko.ignore.a]\n'
-            "above_kv = true\n",
-            "positive number",
-        ),
-        (
-            '[search_terms.ko]\ncore = ["a"]\nbroader = []\n[search_terms.ko.ignore.a]\n'
-            "words = []\n",
-            "needs words or above_kv",
-        ),
-        (
-            '[search_terms.ko]\ncore = ["a"]\nbroader = []\n[search_terms.ko.ignore.a]\n'
-            "word = []\n",
-            "may only have",
-        ),
+        ('[search_terms.ko]\ncore = ["a"]\nbroader = []\nignore = 1\n', "unknown keys"),
     ],
 )
 def test_a_faulty_profile_stops_the_run(tmp_path: Path, text: str, message: str) -> None:
@@ -148,7 +122,6 @@ GIS_TERMS = SearchTerms(
         "ko": LanguageTerms(
             core=("분전반",),
             broader=("GIS", "MCC"),
-            ignore={"GIS": IgnoreRule(words=("DB",), above_kv=52)},
         ),
         "en": LanguageTerms(core=("switchboard",), broader=()),
     }
@@ -175,33 +148,20 @@ def test_other_latin_terms_must_start_a_word() -> None:
     assert GIS_TERMS.match([SourceText("t", "en", "Mainswitchboard")]) is None
 
 
-def test_an_ignore_word_drops_the_hit_and_says_why() -> None:
-    match, ignored = GIS_TERMS.check([korean("합성 GIS DB 구축")])
-
-    assert match is None
-    assert ignored == ("GIS: ignored because the text has 'DB' (title)",)
-
-
-def test_a_hit_is_dropped_only_when_every_stated_voltage_is_above_the_limit() -> None:
-    assert GIS_TERMS.match([korean("합성 GIS(170KV_2000A) 1식")]) is None
-    assert GIS_TERMS.match([korean("합성 154kV 변전소 23kV GIS")]) is not None
-    assert GIS_TERMS.match([korean("합성 GIS 교체")]) is not None
-
-
-def test_other_hits_still_match_and_the_dropped_one_is_kept_with_the_match() -> None:
-    match, ignored = GIS_TERMS.check([korean("합성 분전반 및 GIS(170kV)")])
+def test_every_hit_is_kept_with_core_hits_first() -> None:
+    match = GIS_TERMS.match([korean("합성 GIS 및 분전반")])
 
     assert match is not None
-    assert match.hits == (Hit("분전반", "title"),)
-    assert match.ignored == ignored
-    assert len(ignored) == 1
+    assert match.tier is Tier.CORE
+    assert match.hits == (Hit("분전반", "title"), Hit("GIS", "title"))
 
 
-def test_the_project_profile_ignores_gis_outside_the_scope() -> None:
+def test_the_project_profile_matches_gis_as_a_whole_word_and_leaves_the_rest_to_claude() -> None:
     terms = load_search_terms(PROJECT_PROFILE)
 
     assert terms.match([korean("합성 DGIST 용역")]) is None
-    assert terms.match([korean("합성 GIS DB 구축 용역")]) is None
-    assert terms.match([korean("합성 GIS(170KV_1250A) 1식")]) is None
+    # No ignore rule: the assessment decides mapping software and high-voltage GIS.
+    assert terms.match([korean("합성 GIS DB 구축 용역")]) is not None
+    assert terms.match([korean("합성 GIS(170KV_1250A) 1식")]) is not None
     assert terms.match([korean("합성 23kV 장기사용 GIS 교체")]) is not None
     assert terms.match([korean("합성 MCCB 교체")]) is not None

@@ -195,6 +195,10 @@ class Claude:
         self._redact = redact
         self.spent_usd = 0.0
         self.requests = 0
+        self.cache_writes = 0
+        """Input tokens written to the prompt cache in this run."""
+        self.cache_reads = 0
+        """Input tokens read from the prompt cache in this run, at a fraction of the price."""
         self.stopped: str | None = None
         """Why no further request will be sent, once that is so."""
 
@@ -220,7 +224,10 @@ class Claude:
         request: dict[str, Any] = {
             "model": model.model,
             "max_tokens": model.max_tokens,
-            "system": system,
+            # The instructions are the same for every request of a kind, so they are cached:
+            # later requests read them back at a fraction of the input price. The default
+            # 5-minute cache stays warm because a run sends its requests seconds apart.
+            "system": [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
             "output_config": {
                 "effort": model.effort,
                 "format": {"type": "json_schema", "schema": schema},
@@ -246,6 +253,9 @@ class Claude:
         usage = raw.get("usage") or {}
         cost = estimate_cost(usage, model.prices)
         self.spent_usd += cost
+        for part in usage.get("iterations") or [usage]:
+            self.cache_writes += part.get("cache_creation_input_tokens") or 0
+            self.cache_reads += part.get("cache_read_input_tokens") or 0
         status, answer, detail = _judge(raw)
         reply = Reply(
             status=status,

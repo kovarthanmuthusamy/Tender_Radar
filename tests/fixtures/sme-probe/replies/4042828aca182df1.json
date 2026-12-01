@@ -1,0 +1,32 @@
+{
+  "equipment": [
+    {
+      "category": "other_equipment",
+      "quote": "환자감시장치"
+    }
+  ],
+  "item_kind": {
+    "answer": "complete_equipment",
+    "quote": "환자감시장치"
+  },
+  "purchase_type": {
+    "answer": "direct_supply_stated",
+    "quote": "구매"
+  },
+  "voltage": {
+    "describes": "none_stated",
+    "quote": ""
+  },
+  "equipment_bought": {
+    "answer": "yes",
+    "quote": "환자감시장치(Patient Monitor_영상의학과) 구매"
+  },
+  "title_requirements": [
+    {
+      "kind": "delivery_place",
+      "value": "Department of Radiology",
+      "quote": "영상의학과"
+    }
+  ],
+  "title_english": "[Medical device] Patient monitor (Patient Monitor_Department of Radiology) purchase (SME competition restriction relaxed)"
+}

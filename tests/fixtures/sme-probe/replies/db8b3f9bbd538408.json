@@ -1,0 +1,47 @@
+{
+  "equipment": [
+    {
+      "category": "other_equipment",
+      "quote": "철도용필터"
+    }
+  ],
+  "item_kind": {
+    "answer": "unclear",
+    "quote": ""
+  },
+  "purchase_type": {
+    "answer": "direct_supply_stated",
+    "quote": "구매"
+  },
+  "voltage": {
+    "describes": "none_stated",
+    "quote": ""
+  },
+  "equipment_bought": {
+    "answer": "yes",
+    "quote": "철도용필터 26EA 구매"
+  },
+  "title_requirements": [
+    {
+      "kind": "contract_type",
+      "value": "Lump sum",
+      "quote": "총액"
+    },
+    {
+      "kind": "bidder_limit",
+      "value": "Limited to small businesses and micro-enterprises",
+      "quote": "소기업소상공인제한"
+    },
+    {
+      "kind": "quantity",
+      "value": "26EA",
+      "quote": "26EA"
+    },
+    {
+      "kind": "delivery_place",
+      "value": "Daejeon unit",
+      "quote": "대전단"
+    }
+  ],
+  "title_english": "(Lump sum, limited to small businesses and micro-enterprises, supply, eligibility review) Railway filter 26EA purchase_Daejeon unit"
+}

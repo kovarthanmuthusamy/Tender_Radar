@@ -1,0 +1,37 @@
+{
+  "equipment": [],
+  "item_kind": {
+    "answer": "unclear",
+    "quote": ""
+  },
+  "purchase_type": {
+    "answer": "direct_supply_inferred",
+    "quote": "식자재(김치)"
+  },
+  "voltage": {
+    "describes": "none_stated",
+    "quote": ""
+  },
+  "equipment_bought": {
+    "answer": "unclear",
+    "quote": ""
+  },
+  "title_requirements": [
+    {
+      "kind": "contract_type",
+      "value": "Unit price contract",
+      "quote": "단가계약"
+    },
+    {
+      "kind": "bidder_limit",
+      "value": "Competition among small and medium enterprises",
+      "quote": "중기간"
+    },
+    {
+      "kind": "delivery_place",
+      "value": "Wolseong HQ staff cafeteria",
+      "quote": "월성본부 구내식당"
+    }
+  ],
+  "title_english": "[W260580010] Wolseong HQ staff cafeteria food ingredients (kimchi) unit price contract (Tax-exempt_ SME competition)"
+}
