@@ -1,6 +1,7 @@
 # Tender radar: one run of the agent per container start.
 #   docker build -t tender-radar .
-#   docker run --rm -e ANTHROPIC_API_KEY -v "$PWD/runs:/app/runs" tender-radar
+#   docker run --rm --user "$(id -u):$(id -g)" -e ANTHROPIC_API_KEY -v "$PWD/runs:/app/runs" tender-radar
+# --user lets the container write to the mounted runs/ folder on Linux.
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \

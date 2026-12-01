@@ -10,10 +10,10 @@ You need Docker, internet access and an Anthropic API key.
 
 ```sh
 docker build -t tender-radar .
-docker run --rm -e ANTHROPIC_API_KEY -v "$PWD/runs:/app/runs" tender-radar
+docker run --rm --user "$(id -u):$(id -g)" -e ANTHROPIC_API_KEY -v "$PWD/runs:/app/runs" tender-radar
 ```
 
-Set `ANTHROPIC_API_KEY` in your shell first. The key is read only from that variable. It is never written to a file, log or report.
+`--user` lets the container write its output to your `runs/` folder (needed on Linux). Set `ANTHROPIC_API_KEY` in your shell first. The key is read only from that variable. It is never written to a file, log or report.
 
 Each run downloads today's notices and writes a new folder under `runs/`:
 
@@ -32,8 +32,8 @@ Exit code 0 means every step worked. 2 means the result is incomplete, for examp
 ### Approve or reject a tender
 
 ```sh
-docker run --rm -v "$PWD/runs:/app/runs" tender-radar approve runs/<run folder> kr-alio-1234 --by "Your Name" --decision approve --note "Fits our 24 kV range"
-docker run --rm -v "$PWD/runs:/app/runs" tender-radar status runs/<run folder>
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/runs:/app/runs" tender-radar approve runs/<run folder> kr-alio-1234 --by "Your Name" --decision approve --note "Fits our 24 kV range"
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/runs:/app/runs" tender-radar status runs/<run folder>
 ```
 
 Each tender in the report has an ID for this. The decision is saved in `approvals.jsonl` with the report's SHA-256, so it shows exactly what the person approved. The name is typed, not verified.
@@ -80,6 +80,10 @@ Costs are estimates from token counts and the prices in `config/model.toml`. Rea
 - **Sources.** Many tenders sit behind supplier logins. Other public sites block automated access, publish no rules or have unclear terms. Every source and the reason it was used or not is in `docs/sources.md`.
 - **Fit score.** It is a class decided by code: 3 strong (every GO), 2 possible, 1 weak (no in-scope equipment named), 0 NO-GO. The grouping is this project's choice, and no salesperson has checked it yet.
 - **Rerunning.** Claude's answers can differ between runs. In a repeat test, 13 of 179 assessments changed result.
+
+### Test without an API key
+
+`--claude-files <folder>` saves each request to Claude as a file and reads its answer from a file, so the whole pipeline runs with no key and no cost. Reports name the model as "answered from files". `scripts/docker-smoke-test.sh` builds the image and runs it this way.
 
 ## Development
 
