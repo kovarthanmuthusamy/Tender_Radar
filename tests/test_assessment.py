@@ -9,6 +9,7 @@ import pytest
 from tender_radar.assessment import (
     Flag,
     Outcome,
+    Scope,
     assess,
     evaluate,
     kilovolts,
@@ -64,11 +65,11 @@ def test_the_english_title_is_kept_but_earns_nothing() -> None:
     assert result.title_english == "Synthetic distribution boards, 19 panels"
     plain = answer()
     del plain["title_english"]
-    assert evaluate(notice(), plain, RULES).score == result.score
+    assert evaluate(notice(), plain, RULES).scope == result.scope
 
 
-def score(**changes: Any) -> int:
-    return evaluate(notice(), answer(**changes), RULES).score
+def scope(**changes: Any) -> Scope:
+    return evaluate(notice(), answer(**changes), RULES).scope
 
 
 def test_the_project_files_load() -> None:
@@ -76,21 +77,18 @@ def test_the_project_files_load() -> None:
     assert "Answer six things" in load_instructions(ROOT / "config/prompts/assessment.txt").text
 
 
-def test_points_follow_the_tested_values() -> None:
-    assert score() == 55 + 30
-    assert score(purchase=("direct_supply_stated", "19면")) == 55 + 35
-    assert score(purchase=("works_with_supply_stated", "19면")) == 55 + 30
-    assert score(purchase=("works_supply_not_shown", "19면")) == 55 + 10
-    assert score(voltage=("equipment", "23kV")) == 55 + 30 + 10
-    assert score(equipment=[("circuit_breaker", "분전반")]) == 20 + 30
-    assert score(equipment=[("other_equipment", "분전반")]) == 0
-    assert score(equipment=[]) == 0
+def test_scope_follows_the_category_groups() -> None:
+    assert scope() is Scope.IN_SCOPE
+    assert scope(purchase=("works_supply_not_shown", "19면")) is Scope.IN_SCOPE
+    assert scope(equipment=[("circuit_breaker", "분전반")]) is Scope.POSSIBLY
+    assert scope(equipment=[("electricity_meter", "분전반")]) is Scope.POSSIBLY
+    assert scope(equipment=[("other_equipment", "분전반")]) is Scope.NONE
+    assert scope(equipment=[]) is Scope.NONE
 
 
-def test_a_part_of_in_scope_equipment_gets_possibly_in_scope_points_and_a_flag() -> None:
+def test_a_part_of_in_scope_equipment_is_flagged_not_excluded() -> None:
     result = evaluate(notice(), answer(kind=("part_or_kit", "분전반")), RULES)
-    assert dict(result.points)["part_or_kit"] == 20
-    assert result.score == 20 + 30
+    assert result.scope is Scope.IN_SCOPE
     assert Flag.PART_OR_KIT in result.flags
     assert not result.exclusions
 
@@ -110,7 +108,6 @@ def test_exclusions_need_a_checked_answer(changes: dict[str, Any], reason: str |
         assert not result.exclusions
     else:
         assert any(reason in item for item in result.exclusions)
-        assert result.score == 0
 
 
 def test_equipment_voltage_above_the_limit_excludes_but_a_site_voltage_does_not() -> None:
@@ -207,7 +204,7 @@ class Fake:
 def test_assess_sends_buyer_and_text_only_and_keeps_order() -> None:
     fake = Fake(reply(answer()), reply(answer(equipment=[])))
     results = assess([notice(), notice()], Claude(SETTINGS, fake), INSTRUCTIONS, RULES)
-    assert [r.score for r in results] == [85, 0]
+    assert [r.scope for r in results] == [Scope.IN_SCOPE, Scope.NONE]
     sent = json.loads(fake.sent[0]["messages"][0]["content"].split("\n", 1)[1])
     assert sent == {"buyer": "합성 시험기관", "text": TITLE}
 
@@ -231,7 +228,7 @@ def test_without_a_key_nothing_is_assessed() -> None:
 def test_rules_must_place_every_category_once(tmp_path: Path) -> None:
     text = (ROOT / "config" / "assessment.toml").read_text(encoding="utf-8")
     path = tmp_path / "assessment.toml"
-    path.write_text(text.replace('no_points = ["other_equipment"]', "no_points = []"), "utf-8")
+    path.write_text(text.replace('other = ["other_equipment"]', "other = []"), "utf-8")
     with pytest.raises(ProfileError):
         load_rules(path)
 

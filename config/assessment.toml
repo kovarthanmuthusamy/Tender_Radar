@@ -1,8 +1,9 @@
-# How Claude's checked answers become a fit score. Edit this file to change the rules.
+# How Claude's checked answers are grouped. Edit this file to change the rules.
 #
 # Product scope and voltage limits: MING Labs' replies (docs/answers for question.txt, item 2;
-# docs/answers-round-2.txt, item 4). The categories and points are this project's choice,
-# tested on 2026-11-29 (runs/score-test-v2-20261129, Git-ignored local evidence).
+# docs/answers-round-2.txt, item 4). The category groups are this project's choice.
+# The fit class (3 strong, 2 possible, 1 weak, 0 none) is decided in decision.py from these
+# groups and the checked answers; points were removed on 2026-12-01 (project lead's decision).
 
 [voltage]
 # Low voltage is up to low_max_kv; medium voltage is above it, up to medium_max_kv.
@@ -27,15 +28,4 @@ excluded = [
     "cable_or_line",
     "generation_or_storage",
 ]
-no_points = ["other_equipment"]
-
-[points]
-equipment_in_scope = 55
-equipment_possibly_in_scope = 20
-# A part or kit of in-scope equipment earns the "possibly in scope" points and is flagged.
-part_or_kit = 20
-direct_supply_stated = 35
-direct_supply_inferred = 30
-works_with_supply_stated = 30
-works_supply_not_shown = 10
-equipment_voltage_within_limit = 10
+other = ["other_equipment"]

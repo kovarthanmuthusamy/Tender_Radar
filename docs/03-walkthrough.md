@@ -1,0 +1,154 @@
+# Walkthrough notes (15 minutes)
+
+These are speaker notes for presenting to MING Labs. Each block gives the time, what to show, and what to say. Every number comes from a run folder or document named here. Do not round any number up. If one is questioned, open its source.
+
+**Before the call:**
+- Run once on the day: `docker run --rm -e ANTHROPIC_API_KEY -v "$PWD/runs:/app/runs" tender-radar`.
+- Keep the new run folder open. If anything fails, show the 30 November live run, `runs/20261130T190823406455Z`.
+- Have these open:
+  - `report-screened.md` from that run
+  - `docs/01-approach.md`
+  - `docs/decision-log.md`
+  - `config/bidder_rules.toml`
+
+---
+
+## 0:00–1:30 · The idea in one line
+**Say:**
+- "The model reads, code decides."
+- "Claude answers narrow questions about each tender, and every answer must quote the source exactly. Code checks every quote and number, then decides GO, REVIEW or NO-GO and writes the brief. A person approves with one command, and the program has no code that contacts anyone."
+
+**Why this matters to them:** their gate is "one invented fact fails". This design makes an invented fact hard to produce and easy to find.
+
+## 1:30–4:30 · Show a real run
+**Show:** the top of today's `report.md`: the Run section, Document coverage, and the first GO card.
+
+**Point at, on one card:**
+- the tender ID used for approval
+- the original title with its machine translation, labelled "not evidence"
+- the buyer and the closing date with its source field name
+- the fit class (3 strong, 2 possible, 1 weak, 0 none) with its meaning in words
+- the reasoning, where every fact has its quote in backticks
+- "not in source" for anything the title does not state
+- the source link
+
+**Say:**
+- "Each tender traces to the record number and the SHA-256 of the file we downloaded."
+- "Run figures on 30 November: 2,606 open tenders, 85 assessed, 16 minutes, $0.74."
+- "With the SME rule added the next day, 16 GO remain."
+
+**Show:** `runs/<run>/selection.json`. "Every open notice is listed with why it was or was not selected. Nothing is dropped silently."
+
+## 4:30–7:30 · Where we chose differently, and why
+**1. No cap of 20.**
+- "Every match is assessed; the order handles reading. A cap drops tenders without telling anyone, and your regional lead said missing one costs more than reading ten."
+
+**2. NO-GO is rare on purpose.**
+- "NO-GO needs a checked reason that nothing in scope is bought: a service only, excluded equipment, or above 52 kV. Doubt is REVIEW, and REVIEW is grouped:"
+  - supplied through a contractor
+  - spare parts and kits
+  - other doubts
+  - and last, "No in-scope equipment named"
+- "That is how we serve both voices: wide selection, and a tidy presentation."
+
+**3. Keywords and a cheap model, together.**
+- "Keywords alone missed real tenders: 분전함 boxes, and 配電設備 in Taiwan, where they found 1 of 3 clear fits."
+- "The model alone also missed: Haiku said 'no' to 3 relevant tenders that keywords caught. So we use both, and screening can only add."
+- "Haiku screens only the day's new titles: 335 titles for $0.01."
+
+**4. Specs from titles only, said plainly.**
+- "The tenders that matter sit behind supplier logins, as you said. For Korea, 0 of 75 GO and REVIEW tenders had full documents, and the report says so."
+- "Extraction itself is built and tested: on real Taiwan notices it found 28 of 28 expected fields. Any number it cannot find in its quote is rejected."
+
+## 7:30–10:30 · Things we found on real data (the honest part)
+Show `docs/decision-log.md`, entries 17, 21 and 23. Tell three short stories:
+
+**"GIS"**
+- On the first live run it caused 24 selections and none was GO: the university DGIST, geographic information systems, and 170 kV GIS.
+- Whole-word matching and an ignore rule took the run from 95 to 74 assessments with GO unchanged.
+
+**The meter-reading computers rated GO**
+- Our own definition, "power metering", let handheld meter readers through.
+- Meters now have their own category and go to REVIEW.
+
+**Korean SME-only products**
+- Distribution boards, enclosed switchboards and motor control panels are designated SME-only until 2027-12-31, binding on KEPCO and other public institutions.
+- A global manufacturer probably cannot bid on these, so 6 of 22 GOs became REVIEW, with the reason and the law cited in `config/bidder_rules.toml`.
+- Load-break switches are not on the list and stay GO.
+- **Ask them:** "Does your client sell in Korea through a local SME partner? If so, those boards are real opportunities through the partner."
+
+**Say:** "Each fix came from reading real output, and each has a test."
+
+## 10:30–12:30 · Sources and the law
+**Say:**
+- "We used only sources whose terms allow automated use: Korea's ALIO bid list and Hong Kong's GLD feed. Hong Kong had no matching tenders this week."
+- "**Taiwan:** the procurement portal forbids putting its content into a retrieval system without consent. We drafted the consent request for the customer to send (`docs/drafts/pcc-consent-request.md`). Taiwan's open-data tender files are two months late, so we used them as a test set."
+- "**Hong Kong e-Tendering System:** foreign suppliers may register, but the terms limit use to preparing tenders. The account belongs to the customer."
+- "**In production,** the customer's supplier logins feed the same collection step. Assessment does not change."
+
+## 12:30–14:00 · Will it rerun without us?
+**Show:**
+- the exit codes in the README: 0 complete, 2 incomplete with the reason, 1 could not start
+- `agent.json`
+
+**Say:**
+- "Every request to Claude and its reply is in `claude.jsonl`. Spending stops at $5."
+- "**Without a key,** `--claude-files` runs the whole pipeline and saves each request as a file. We replayed real Sonnet answers through it with new rules, at no cost."
+
+**Be honest:** "Claude's answers vary a little between runs. In a repeat test, 13 of 179 assessments changed result. That is why decisions are made by code from checked quotes, and why every REVIEW states its reason."
+
+## 14:00–15:00 · How to measure it, and next steps
+**Measures** (from `docs/01-approach.md`):
+- missed tenders, from a weekly sample of unselected titles
+- noise, as the share of GO and REVIEW the account manager rejects (from `approvals.jsonl`)
+- zero unchecked facts
+- the exit code
+- tenders with full documents against titles only
+
+**Next:**
+- the customer's portal accounts, for specifications
+- grouping KEPCO's repeated lots into one card
+- a month of approvals, to check the fit classes against the account manager's choices
+
+---
+
+## Hard questions: short answers
+**"Why not an autonomous agent with tools?"**
+- The steps are fixed and must give the same result every day.
+- The model is used where language is the problem: what is bought, and what a voltage describes.
+- Plain code is cheaper to run, easier to audit, and can't wander off-task.
+
+**"16 of your GOs look the same."**
+- They are separate KEPCO lots, with different models and quantities, each biddable.
+- Grouping them into one card is the next presentation change. We chose not to hide lots before you saw them.
+
+**"Is the English invented?"**
+- English values are Claude's wording, and every number in them is checked against the quote.
+- The original-language quote is always beside them.
+- Translated titles are labelled "not evidence".
+
+**"Why is so little NO-GO?"**
+- Your rule: NO-GO only if bidding has closed or nothing in scope is bought.
+- Everything uncertain is REVIEW, with its reason, in groups that can be skimmed.
+
+**"Why Haiku for screening and not Sonnet?"**
+- On the same 3,157 titles, both found the same 4 of 8 clear fits that keywords missed. Haiku cost $0.10 against $0.99.
+- Assessment stays on Sonnet.
+
+**"What does a day cost?"**
+- $0.74 on 30 November: 92 Claude requests, 16 minutes.
+- The spending limit is $5.
+
+**"What if ALIO changes its format?"**
+- The reader rejects records it cannot parse and lists them.
+- If the source fails, the run exits with code 2 and says which source is missing. It never reports "no tenders" by mistake.
+
+**"Japan? China?"**
+- Japan's procurement portal sends even its robots.txt to a login page, and its old procurement API was merged into the portal.
+- Mainland China blocked our requests.
+- Both are listed in `docs/sources.md` with what was tried.
+
+**"Your fit score is only 0 to 3. Why not a number like 87?"**
+- A finer number would need weights that nobody has validated; ours were made up, so we removed them.
+- The class comes straight from checked facts: in scope, how it is bought, and any doubt. Every card says which.
+- Approvals in `approvals.jsonl` will show whether the account manager accepts "possible" tenders; that is the evidence to refine it with.

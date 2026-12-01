@@ -54,7 +54,7 @@ def record(
         "tender_id": tender,
         "title": item["title"][0]["value"],
         "agent_result": item["result"],
-        "agent_score": item["score"],
+        "agent_fit": item["fit"],
         "decision": decision,
         "by": by.strip(),
         "note": note.strip(),

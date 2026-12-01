@@ -1,6 +1,6 @@
 # Tender radar: approach
 
-**The idea:** the model reads, code decides. Claude answers narrow questions about each tender, and every answer must quote the source exactly. Plain code checks the quotes, then decides, scores and writes the brief. A person approves before any contact.
+**The idea:** the model reads, code decides. Claude answers narrow questions about each tender, and every answer must quote the source exactly. Plain code checks the quotes, then decides, classifies the fit and writes the brief. A person approves before any contact.
 
 ## Where the obvious approach fails
 | Obvious approach | What we saw on real tenders | What we do instead |
@@ -8,7 +8,7 @@
 | Let an LLM read each tender and decide | It fills gaps with plausible ratings. Its verdicts drift: 13 of 179 changed between two identical runs | Claude only describes; code decides from checked quotes. A missing value is shown as "not in source" |
 | Keyword search | It misses wording: 분전함 and 配電設備 were missed, and on Taiwan data keywords found 1 of 3 clear fits. It also hits noise: "GIS" in "DGIST", and GIS mapping software | Keywords **plus** a cheap model screen of the day's new titles. Ignore rules for known false hits |
 | Model screening alone | Haiku said "no" to 3 relevant tenders that keywords caught | The union of both. Screening can only add tenders, never remove one |
-| "Top 20" by score | A cap drops tenders silently | Every match is assessed. Order handles the reading load |
+| "Top 20" by rank | A cap drops tenders silently | Every match is assessed. Order handles the reading load |
 | Scrape portals for full specs | Specs sit behind supplier logins or terms that forbid it (KEPCO, Taiwan PCC's "retrieval system" clause) | Respect the terms. Report requirements from titles only and say so. A buyer portal opens only when it is cleared |
 
 ## Model or code
@@ -16,7 +16,7 @@
   - downloading, after checking robots.txt and AI opt-outs; saving each file with its SHA-256
   - dates, open or closed, deduplication and keyword selection
   - checking every quote and number
-  - the GO, REVIEW or NO-GO decision and the fit score
+  - the GO, REVIEW or NO-GO decision and the fit score: a class from checked facts (3 strong, 2 possible, 1 weak, 0 none), not invented points
   - document lookups, the report, and the approval record
 - **Model:**
   - **Screening:** Claude Haiku, about 1 cent a day.
@@ -26,7 +26,7 @@
 
 ## What the agent decides alone
 - **NO-GO,** but only with a checked reason that nothing in scope is bought: a service only, excluded equipment, or equipment above 52 kV. It is listed in one table, so a person can overrule it.
-- **Order, score, and what to look up.**
+- **Order, fit class, and what to look up.**
 - **What it never decides:**
   - GO is a recommendation.
   - A person approves or rejects each tender with the `approve` command. That decision is saved with the report's SHA-256.

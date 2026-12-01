@@ -18,7 +18,7 @@ An official open-data feed under an open licence counts as allowing automated us
 - **Why:** the brief says to respect paywalls, logins and AI opt-outs, and one bad source would fail the "public sources only" condition.
 - **Evidence:** `docs/sources.md`, "Rule applied".
 
-**3. Pipeline: code collects and selects; Claude extracts with exact quotes; code checks, decides and scores; a person approves.**
+**3. Pipeline: code collects and selects; Claude extracts with exact quotes; code checks and decides; a person approves.**
 - **Why:** "invents nothing". A model that decides can fill gaps; a model that must quote can be checked.
 
 **4. Doubt is never NO-GO.**
@@ -45,6 +45,7 @@ An official open-data feed under an open licence counts as allowing automated us
 **8. Claude answers questions; code scores.** This was chosen over Claude giving the score itself.
 - **Why:** in the repeat test, code scoring changed no scores and answered all 6 probes correctly.
 - **Evidence:** `score-test-20261129`, `score-test-v2-20261129`.
+- **Superseded in part by 25:** the points were later removed.
 
 **9. Model and limits:**
 - Model: Claude Sonnet 5.5, effort medium.
@@ -129,6 +130,22 @@ An official open-data feed under an open licence counts as allowing automated us
 **24. A test mode without an API key (`--claude-files`).** Requests and answers are saved as files, and reports name the model as "answered from files".
 - **Why:** it lets the whole pipeline be tested, including inside Docker, at no cost. Saved real answers can also be replayed with new rules.
 - **Evidence:** `agent-files-test-20261130` (exit code 0), `replay-20261130`.
+
+## 1 December: fit as a class
+
+**25. The fit score is a class decided by code, not points.**
+- The classes:
+  - 3 strong: in-scope equipment, bought directly, no doubt (every GO);
+  - 2 possible: possibly in scope, through a contractor, a part or kit, or a restriction;
+  - 1 weak: no in-scope equipment named;
+  - 0 none: NO-GO;
+  - not rated: Claude could not assess it.
+- **Why:**
+  - MING's answers ask only for classification: NO-GO only if closed or nothing in scope, and contractor supply as its own type.
+  - The task sheet asks for "a fit score" without defining it.
+  - Our points (55 + 35 and so on) were this project's invention, and no salesperson had checked them.
+  - A class from checked facts answers "fit score" without made-up weights.
+- **Removed:** the `[points]` table in `config/assessment.toml`.
 
 ## Open
 - **"Up to 20" became all matches:** MING has not been told yet.

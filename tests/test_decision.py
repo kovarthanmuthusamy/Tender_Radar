@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 
 from tender_radar.assessment import Assessment, Outcome, evaluate, load_rules
-from tender_radar.decision import Result, decide, decide_all, ordered
+from tender_radar.decision import Fit, Result, decide, decide_all, ordered
 from tender_radar.notice import Link, LinkKind, Notice, SourceDate, SourceText
 
 RULES = load_rules(Path(__file__).parents[1] / "config" / "assessment.toml")
@@ -51,7 +51,7 @@ def test_go_needs_complete_in_scope_equipment_bought_directly_with_no_doubt() ->
     decision = decide(assessed())
     assert decision.result is Result.GO
     assert decision.reasons == ()
-    assert decision.score == 55 + 35
+    assert decision.fit is Fit.STRONG
 
 
 @pytest.mark.parametrize(
@@ -89,7 +89,7 @@ def test_no_go_only_with_a_checked_exclusion(changes: dict[str, Any]) -> None:
     excluded = bool(decision.assessment.exclusions)
     assert (decision.result is Result.NO_GO) is excluded
     if excluded:
-        assert decision.score == 0
+        assert decision.fit is Fit.NONE
         assert decision.reasons == decision.assessment.exclusions
 
 
@@ -113,24 +113,29 @@ def test_reasoning_names_each_checked_fact_and_says_what_is_missing() -> None:
     assert "19 panels (`19면`" in text
 
 
-def test_order_is_go_review_no_go_then_score_then_closing_date() -> None:
+def test_order_is_go_review_no_go_then_fit_then_closing_date() -> None:
     decisions = decide_all(
         [
             assessed(category="transformer"),
+            assessed(category="other_equipment", purchase="works_supply_not_shown"),
             assessed(purchase="works_supply_not_shown", closes="2999-01-05"),
             assessed(purchase="works_supply_not_shown", closes="2999-01-03"),
-            assessed(purchase="direct_supply_inferred"),
             assessed(),
         ]
     )
-    result = [(d.result, d.score, d.closes_sort_key) for d in ordered(decisions)]
+    result = [(d.result, d.fit, d.closes_sort_key) for d in ordered(decisions)]
     assert result == [
-        (Result.GO, 90, "2999-01-02"),
-        (Result.GO, 85, "2999-01-02"),
-        (Result.REVIEW, 65, "2999-01-03"),
-        (Result.REVIEW, 65, "2999-01-05"),
-        (Result.NO_GO, 0, "2999-01-02"),
+        (Result.GO, Fit.STRONG, "2999-01-02"),
+        (Result.REVIEW, Fit.POSSIBLE, "2999-01-03"),
+        (Result.REVIEW, Fit.POSSIBLE, "2999-01-05"),
+        (Result.REVIEW, Fit.WEAK, "2999-01-02"),
+        (Result.NO_GO, Fit.NONE, "2999-01-02"),
     ]
+
+
+def test_not_assessed_is_not_rated() -> None:
+    item = Assessment(notice(), Outcome.NOT_ASSESSED, "cut off: the reply was cut off")
+    assert decide(item).fit is Fit.NOT_RATED
 
 
 def test_holds_are_matched_by_position() -> None:
@@ -150,11 +155,11 @@ def test_review_and_no_go_cannot_exist_without_a_reason() -> None:
 
     go = decide(assessed())
     with pytest.raises(ValueError):
-        Decision(go.assessment, Result.REVIEW, 0, (), "x")
+        Decision(go.assessment, Result.REVIEW, Fit.POSSIBLE, (), "x")
     with pytest.raises(ValueError):
-        Decision(go.assessment, Result.NO_GO, 0, (), "x")
+        Decision(go.assessment, Result.NO_GO, Fit.NONE, (), "x")
     with pytest.raises(ValueError):
-        Decision(go.assessment, Result.GO, 90, ("a doubt",), "x")
+        Decision(go.assessment, Result.GO, Fit.STRONG, ("a doubt",), "x")
 
 
 def test_bidder_rule_reasons_make_review_but_never_no_go() -> None:

@@ -56,7 +56,7 @@ Each tender in the report has an ID for this. The decision is saved in `approval
    **Screen** (Claude Haiku, batches of 50). Reads the day's new open titles without a search term and flags possible fits. It can only add notices, never remove one.
 3. **Assess** (Claude Sonnet, one request per notice). Names the equipment, whether it is a part, how it is bought, what any voltage describes, the requirements the title states and an English title. Every answer must quote the notice exactly.
 4. **Check** (code). Every quote must appear in the notice. Every number in a requirement must appear in its quote. Anything else is ignored and listed as not verified.
-5. **Decide** (code). NO-GO only with a checked reason that nothing in scope is bought: a service only, excluded equipment, or equipment above 52 kV. GO needs complete in-scope equipment bought directly, with no doubt. Everything else is REVIEW, with its reasons. Supply through a contractor is its own REVIEW group. The rules are in `config/assessment.toml`.
+5. **Decide** (code). NO-GO only with a checked reason that nothing in scope is bought: a service only, excluded equipment, or equipment above 52 kV. GO needs complete in-scope equipment bought directly, with no doubt. Everything else is REVIEW, with its reasons. Supply through a contractor is its own REVIEW group. Each tender also gets a fit class: 3 strong, 2 possible, 1 weak, 0 none. The rules are in `config/assessment.toml`.
 6. **Find documents** (code). For GO and REVIEW tenders, finds the buyer's notice and document names. Documents are downloaded only from buyer portals cleared in `config/document_sites.toml`.
 7. **Report** (code). Missing requirements say "not in source". The report counts tenders with full documents and with titles only.
 
@@ -78,7 +78,7 @@ Costs are estimates from token counts and the prices in `config/model.toml`. Rea
 - **Specifications.** The Korean source lists titles only. No buyer portal has passed the access check yet, so technical requirements are "not in source" for every tender. See `docs/sources.md`.
 - **Keywords miss tenders** with other wording. On the 28 November data, keywords missed 3 of 63 titles the assessment found clearly in scope. `--selection screened` flags about half of the titles keywords miss.
 - **Sources.** Many tenders sit behind supplier logins. Other public sites block automated access, publish no rules or have unclear terms. Every source and the reason it was used or not is in `docs/sources.md`.
-- **Fit score.** The points are this project's choice. No salesperson has checked them.
+- **Fit score.** It is a class decided by code: 3 strong (every GO), 2 possible, 1 weak (no in-scope equipment named), 0 NO-GO. The grouping is this project's choice, and no salesperson has checked it yet.
 - **Rerunning.** Claude's answers can differ between runs. In a repeat test, 13 of 179 assessments changed result.
 
 ## Development

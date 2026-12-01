@@ -11,9 +11,9 @@ from tender_radar.approvals import LOG, ApprovalError, record, status
 
 REPORT = {
     "tenders": [
-        {"id": "synthetic-1", "result": "GO", "score": 90, "title": [{"value": "합성 분전반"}]},
-        {"id": "synthetic-2", "result": "REVIEW", "score": 65, "title": [{"value": "합성 공사"}]},
-        {"id": "synthetic-3", "result": "NO-GO", "score": 0, "title": [{"value": "합성 용역"}]},
+        {"id": "synthetic-1", "result": "GO", "fit": 3, "title": [{"value": "합성 분전반"}]},
+        {"id": "synthetic-2", "result": "REVIEW", "fit": 2, "title": [{"value": "합성 공사"}]},
+        {"id": "synthetic-3", "result": "NO-GO", "fit": 0, "title": [{"value": "합성 용역"}]},
     ]
 }
 

@@ -1,5 +1,5 @@
 """Claude describes each selected notice; code checks every quote and turns the answers into
-facts, flags and a fit score.
+facts and flags. decision.py turns them into the result and the fit class.
 
 One request per notice. Claude never decides the outcome: decision.py does, from what is
 here. An answer whose quote is not in the notice is treated as unclear, so it can never
@@ -113,20 +113,15 @@ class Rules:
     in_scope: frozenset[str]
     possibly_in_scope: frozenset[str]
     excluded: frozenset[str]
-    no_points: frozenset[str]
-    points: dict[str, int]
+    other: frozenset[str]
 
 
-POINT_KEYS = (
-    "equipment_in_scope",
-    "equipment_possibly_in_scope",
-    "part_or_kit",
-    "direct_supply_stated",
-    "direct_supply_inferred",
-    "works_with_supply_stated",
-    "works_supply_not_shown",
-    "equipment_voltage_within_limit",
-)
+class Scope(StrEnum):
+    """What the checked equipment answers show, for the fit class."""
+
+    IN_SCOPE = "in-scope equipment named"
+    POSSIBLY = "possibly in-scope equipment named"
+    NONE = "no in-scope equipment named"
 
 
 def load_rules(path: Path) -> Rules:
@@ -139,14 +134,13 @@ def load_rules(path: Path) -> Rules:
             in_scope=frozenset(groups["in_scope"]),
             possibly_in_scope=frozenset(groups["possibly_in_scope"]),
             excluded=frozenset(groups["excluded"]),
-            no_points=frozenset(groups["no_points"]),
-            points={key: int(document["points"][key]) for key in POINT_KEYS},
+            other=frozenset(groups["other"]),
         )
     except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
         raise ProfileError(f"{path}: cannot read the assessment rules ({error})") from error
     except (KeyError, TypeError, ValueError) as error:
         raise ProfileError(f"{path}: missing or invalid assessment rule ({error!r})") from error
-    listed = [rules.in_scope, rules.possibly_in_scope, rules.excluded, rules.no_points]
+    listed = [rules.in_scope, rules.possibly_in_scope, rules.excluded, rules.other]
     every = [category for group in listed for category in group]
     if sorted(every) != sorted(CATEGORIES):
         raise ProfileError(f"{path}: every category must be listed in exactly one group")
@@ -191,8 +185,7 @@ class Assessment:
     requirements: tuple[Requirement, ...] = ()
     not_verified: tuple[str, ...] = ()
     """Answers and requirements left out because their quote or numbers did not check out."""
-    points: tuple[tuple[str, int], ...] = ()
-    score: int = 0
+    scope: Scope = Scope.NONE
     exclusions: tuple[str, ...] = ()
     """Checked reasons that nothing in scope is bought. Empty if none."""
     flags: tuple[Flag, ...] = ()
@@ -279,21 +272,12 @@ def evaluate(notice: Notice, answer: dict[str, Any], rules: Rules) -> Assessment
 
     categories = [item.answer for item in equipment]
     is_part = item_kind.answer == "part_or_kit"
-    points: dict[str, int] = {}
     if any(c in rules.in_scope for c in categories):
-        if is_part:
-            points["part_or_kit"] = rules.points["part_or_kit"]
-        else:
-            points["equipment_in_scope"] = rules.points["equipment_in_scope"]
+        scope = Scope.IN_SCOPE
     elif any(c in rules.possibly_in_scope for c in categories):
-        points["equipment_possibly_in_scope"] = rules.points["equipment_possibly_in_scope"]
-    if points:
-        if purchase.answer in rules.points:
-            points[purchase.answer] = rules.points[purchase.answer]
-        if values and max(values) <= rules.medium_max_kv:
-            points["equipment_voltage_within_limit"] = rules.points[
-                "equipment_voltage_within_limit"
-            ]
+        scope = Scope.POSSIBLY
+    else:
+        scope = Scope.NONE
 
     exclusions = []
     if categories and all(c in rules.excluded for c in categories):
@@ -332,8 +316,7 @@ def evaluate(notice: Notice, answer: dict[str, Any], rules: Rules) -> Assessment
         voltage_band=_band(values, rules),
         requirements=tuple(requirements),
         not_verified=tuple(not_verified),
-        points=tuple(points.items()),
-        score=0 if exclusions else sum(points.values()),
+        scope=scope,
         exclusions=tuple(exclusions),
         flags=tuple(flags),
         title_english=str(answer.get("title_english") or "").strip(),

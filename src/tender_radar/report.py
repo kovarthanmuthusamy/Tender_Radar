@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from tender_radar.assessment import REQUIREMENT_KINDS, Flag, Outcome
+from tender_radar.assessment import REQUIREMENT_KINDS, Flag, Outcome, Scope
 from tender_radar.decision import Decision, Result, ordered
 from tender_radar.documents import Access, DocumentStatus
 from tender_radar.notice import Notice
@@ -28,14 +28,11 @@ APPROVAL = (
     "**Approval required.** No buyer may be contacted about any tender in this report until "
     "a person has approved it."
 )
-EQUIPMENT_POINTS = frozenset({"equipment_in_scope", "equipment_possibly_in_scope"})
 
 
 def no_equipment_named(d: Decision) -> bool:
     """Assessed, but no in-scope or possibly in-scope equipment was found in the text."""
-    return d.assessment.outcome is Outcome.ASSESSED and not any(
-        key in EQUIPMENT_POINTS for key, _ in d.assessment.points
-    )
+    return d.assessment.outcome is Outcome.ASSESSED and d.assessment.scope is Scope.NONE
 
 
 NO_EQUIPMENT_GROUP = "No in-scope equipment named"
@@ -147,7 +144,8 @@ def _tender_json(
         "id": tender_id(notice),
         "result": decision.result,
         "review_group": review_group(decision),
-        "score": decision.score,
+        "fit": int(decision.fit),
+        "fit_label": decision.fit.label,
         "reasons": list(decision.reasons),
         "reasoning": decision.reasoning,
         "title": [
@@ -158,7 +156,6 @@ def _tender_json(
         "closes": None
         if notice.closes is None
         else {"field": notice.closes.field, "value": notice.closes.value},
-        "points": dict(a.points),
         "requirements": [
             {"kind": r.kind, "value_english_by_claude": r.value, "quote": r.quote}
             for r in a.requirements
@@ -226,7 +223,7 @@ def _card(
         else NOT_IN_SOURCE
     )
     lines = [
-        f"#### {decision.result} · score {decision.score} · {code(notice.title[0].value)}",
+        f"#### {decision.result} · fit {int(decision.fit)} · {code(notice.title[0].value)}",
         "",
         f"- ID for approval: `{tender_id(notice)}`",
         f"- English (machine translation by Claude, not evidence): "
@@ -236,12 +233,7 @@ def _card(
     ]
     if decision.reasons:
         lines.append("- Why not GO: " + "; ".join(decision.reasons))
-    if a.points:
-        lines.append(
-            "- Score: "
-            + " + ".join(f"{k.replace('_', ' ')} {v}" for k, v in a.points)
-            + (" (set to 0: excluded)" if a.exclusions else "")
-        )
+    lines.append(f"- Fit: {int(decision.fit)}, {decision.fit.label}")
     lines.append(f"- Reasoning: {decision.reasoning}")
     lines.append("- Key requirements from the title:")
     lines += [f"  - {label}: {value}" for label, value in _requirements(decision)]

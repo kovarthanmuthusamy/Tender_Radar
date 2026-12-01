@@ -8,9 +8,9 @@ NO-GO here always means a checked exclusion.
 
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
-from enum import StrEnum
+from enum import IntEnum, StrEnum
 
-from tender_radar.assessment import Assessment, Flag, Outcome
+from tender_radar.assessment import Assessment, Flag, Outcome, Scope
 from tender_radar.notice import Notice
 
 DIRECT = ("direct_supply_stated", "direct_supply_inferred")
@@ -33,11 +33,34 @@ class Result(StrEnum):
 ORDER = (Result.GO, Result.REVIEW, Result.NO_GO)
 
 
+class Fit(IntEnum):
+    """The fit score: a class decided by code from checked facts, not points."""
+
+    NOT_RATED = -1
+    NONE = 0
+    WEAK = 1
+    POSSIBLE = 2
+    STRONG = 3
+
+    @property
+    def label(self) -> str:
+        return FIT_LABELS[self]
+
+
+FIT_LABELS = {
+    Fit.NOT_RATED: "not rated: Claude could not assess it",
+    Fit.NONE: "none: NO-GO",
+    Fit.WEAK: "weak: no in-scope equipment named",
+    Fit.POSSIBLE: "possible: may fit; see why not GO",
+    Fit.STRONG: "strong: in-scope equipment bought directly, no doubt",
+}
+
+
 @dataclass(frozen=True)
 class Decision:
     assessment: Assessment
     result: Result
-    score: int
+    fit: Fit
     reasons: tuple[str, ...]
     """Why the result is REVIEW or NO-GO. Empty for GO."""
     reasoning: str
@@ -117,9 +140,9 @@ def decide(
         if hold:
             reasons.append(hold)
         reasons += bidders
-        return Decision(assessment, Result.REVIEW, 0, tuple(reasons), text, key)
+        return Decision(assessment, Result.REVIEW, Fit.NOT_RATED, tuple(reasons), text, key)
     if assessment.exclusions:
-        return Decision(assessment, Result.NO_GO, 0, assessment.exclusions, text, key)
+        return Decision(assessment, Result.NO_GO, Fit.NONE, assessment.exclusions, text, key)
 
     reasons = [_reason(flag, assessment) for flag in assessment.flags]
     kind = assessment.item_kind.answer if assessment.item_kind else "unclear"
@@ -131,8 +154,10 @@ def decide(
     if hold:
         reasons.append(hold)
     reasons += bidders
-    result = Result.REVIEW if reasons else Result.GO
-    return Decision(assessment, result, assessment.score, tuple(reasons), text, key)
+    if not reasons:
+        return Decision(assessment, Result.GO, Fit.STRONG, (), text, key)
+    fit = Fit.WEAK if assessment.scope is Scope.NONE else Fit.POSSIBLE
+    return Decision(assessment, Result.REVIEW, fit, tuple(reasons), text, key)
 
 
 def decide_all(
@@ -150,5 +175,5 @@ def decide_all(
 
 
 def ordered(decisions: Sequence[Decision]) -> list[Decision]:
-    """GO, then REVIEW, then NO-GO; higher score first, then earlier closing date."""
-    return sorted(decisions, key=lambda d: (ORDER.index(d.result), -d.score, d.closes_sort_key))
+    """GO, then REVIEW, then NO-GO; higher fit class first, then earlier closing date."""
+    return sorted(decisions, key=lambda d: (ORDER.index(d.result), -d.fit, d.closes_sort_key))
