@@ -1,4 +1,5 @@
 # What the radar looks for. Edit this file to change the screening terms.
+# In Docker, rebuild the image after an edit: the image holds its own copy.
 #
 # Product scope (MING reply, item 2): medium- and low-voltage switchgear,
 # distribution boards and power monitoring systems.

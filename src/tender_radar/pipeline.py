@@ -7,6 +7,7 @@ Two ways to choose what Claude assesses:
 two differ only in selection.
 """
 
+import datetime as dt
 import json
 import time
 from collections.abc import Callable, Sequence
@@ -24,14 +25,18 @@ from tender_radar.notice import Notice
 from tender_radar.requirements import extract
 from tender_radar.screening import Instructions, ScreeningRun, Verdict, load_instructions, screen
 from tender_radar.search_terms import Tier
-from tender_radar.shortlist import Label, Shortlist
-from tender_radar.transport import Transport
+from tender_radar.shortlist import Label, Shortlist, Unmatched
+from tender_radar.transport import Transport, retrying
 
 SELECTIONS = ("none", "keywords", "screened", "compare")
 LABELS = {
     "keywords": "keywords only",
     "screened": "keywords plus Claude screening",
 }
+
+
+# Document lookups retry once: up to 77 lookups a day, so long waits would add up.
+LOOKUP_WAITS = (10.0,)
 
 
 @dataclass(frozen=True)
@@ -65,6 +70,18 @@ class AgentResult:
     """Why the result is not complete. Empty means every step worked."""
 
 
+def _days_left(notice: Notice, chosen: Shortlist) -> int | None:
+    window = chosen.windows.get(notice.source_id)
+    if notice.closes is None or window is None:
+        return None
+    return (notice.closes.day - window.run_day).days
+
+
+def _posted_since(item: Unmatched, day: dt.date | None) -> bool:
+    posted = item.notice.posted
+    return day is not None and posted is not None and posted.day >= day
+
+
 def run_agent(
     selection: str,
     chosen: Shortlist,
@@ -74,10 +91,12 @@ def run_agent(
     claude: Claude | None,
     transport: Transport,
     sleep: Callable[[float], None] = time.sleep,
-    screen_all: bool = False,
+    last_screened: dt.date | None = None,
 ) -> AgentResult:
-    """`screen_all`: screen every open title without a search term, even when the settings
-    screen only new ones, because no earlier run screened the older titles."""
+    """`last_screened`: the run day of the latest complete screened run in this output folder.
+    When the settings screen only new titles, titles posted on or after that day are screened
+    too, so a missed or failed day loses nothing. Without one, every open title without a
+    search term is screened, because no earlier run screened the older ones."""
     started = time.monotonic()
     outcome = AgentResult()
     if claude is None:
@@ -93,14 +112,26 @@ def run_agent(
     flagged: list[Notice] = []
     screening_model = settings.model.screening or settings.model
     pool = list(chosen.unmatched_open)
+    screen_all = last_screened is None
     only_new = settings.model.screen_only_new and not screen_all
+    since_last: list[Unmatched] = []
     if only_new:
-        pool = [u for u in pool if u.label is Label.NEW]
+        fresh = [u for u in pool if u.label is Label.NEW]
+        since_last = [
+            u for u in pool if u.label is not Label.NEW and _posted_since(u, last_screened)
+        ]
+        pool = fresh + since_last
     scope = (
         f"{len(pool)} new of {len(chosen.unmatched_open)} open titles without a search term"
+        + (
+            f" (including {len(since_last)} posted since the last complete screened run, "
+            f"on {last_screened})"
+            if since_last
+            else ""
+        )
         if only_new
         else f"all {len(pool)} open titles without a search term"
-        + (" (no earlier screened run in this output folder)" if screen_all else "")
+        + (" (no earlier complete screened run in this output folder)" if screen_all else "")
     )
     if selection in ("screened", "compare"):
         screening = screen(
@@ -123,7 +154,13 @@ def run_agent(
     matched += [(m.notice, m.match) for m in chosen.manual_check]
     core = {id(n): match.hits[0].term for n, match in matched if match.tier is Tier.CORE}
     decisions = decide_all(
-        assessments, holds, settings.bidders.reasons, lambda notice: core.get(id(notice))
+        assessments,
+        holds,
+        settings.bidders.reasons,
+        lambda notice: core.get(id(notice)),
+        lambda notice: _days_left(notice, chosen),
+        settings.rules.review_below_days,
+        settings.bidders.eligibility,
     )
     lost = sum(a.outcome is Outcome.NOT_ASSESSED for a in assessments)
     if lost and claude is not None:
@@ -143,7 +180,13 @@ def run_agent(
 
     documents: dict[Notice, DocumentStatus] = {}
     if claude is not None:
-        found = find_documents(wanted, settings.sites, transport, sleep, save=run_dir / "documents")
+        found = find_documents(
+            wanted,
+            settings.sites,
+            retrying(transport, sleep, LOOKUP_WAITS),
+            sleep,
+            save=run_dir / "documents",
+        )
         documents = {status.notice: status for status in found}
     if claude is not None and claude.stopped:
         outcome.incomplete.append(claude.stopped)

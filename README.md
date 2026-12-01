@@ -32,17 +32,17 @@ Exit code 0 means every step worked. 2 means the result is incomplete, for examp
 ### Approve or reject a tender
 
 ```sh
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/runs:/app/runs" tender-radar approve runs/<run folder> kr-alio-1234 --by "Your Name" --decision approve --note "Fits our 24 kV range"
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/runs:/app/runs" tender-radar approve runs/<run folder> kr-alio-3f9a1c2e7b --by "Your Name" --decision approve --note "Fits our 24 kV range"
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/runs:/app/runs" tender-radar status runs/<run folder>
 ```
 
-Each tender in the report has an ID for this. The decision is saved in `approvals.jsonl` with the report's SHA-256, so it shows exactly what the person approved. The name is typed, not verified.
+Each tender in the report has an ID for this. It stays the same from day to day while the tender's title, buyer and closing date do. The decision is appended to `approvals.jsonl` in that run's folder, with the report's SHA-256, so it shows exactly what the person approved; `status` flags a report changed after the decision. Approving a NO-GO is how a person overrules the agent. The name is typed, not verified, and approvals do not yet carry over to the next day's run.
 
 ### Options
 
 | Option | Effect |
 |---|---|
-| `--selection screened` | Default. Claude Sonnet assesses notices with a product search term, plus those Claude Haiku flags among the day's new open titles without one. Set in `config/model.toml` |
+| `--selection screened` | Default. Claude Sonnet assesses notices with a product search term, plus those Claude Haiku flags among the open titles without one posted since the last complete screened run. Set in `config/model.toml` |
 | `--selection keywords` | Only notices with a product search term |
 | `--selection compare` | Both, as two reports from one run |
 | `--selection none` | Download and shortlist only; no Claude |
@@ -51,31 +51,33 @@ Each tender in the report has an ID for this. The decision is saved in `approval
 
 ## What it does
 
-1. **Collect** (code). Downloads the Korean ALIO bid list and the Hong Kong GLD tender feed after checking each site's `robots.txt` and AI opt-out signals. Saves the exact files.
+1. **Collect** (code). Downloads the bid list of ALIO, which covers Korean public institutions such as KEPCO and Korail (not the national KONEPS system), and the Hong Kong GLD tender feed after checking each site's `robots.txt` and AI opt-out signals. Saves the exact files.
 2. **Select** (code). Keeps open notices with a product search term. The terms are in `config/product_profile.toml`. Capital-letter terms such as GIS match only as whole words. An ignore rule drops GIS hits for mapping and software, or where every stated voltage is above 52 kV. Dropped hits are listed with their reason in `selection.json`.
-   **Screen** (Claude Haiku, batches of 50). Reads the day's new open titles without a search term and flags possible fits. It can only add notices, never remove one.
+   **Screen** (Claude Haiku, batches of 50). Reads the open titles without a search term that were posted since the last complete screened run (all of them on the first run in an output folder), so a missed day loses nothing, and flags possible fits. It can only add notices, never remove one.
 3. **Assess** (Claude Sonnet, one request per notice). Names the equipment, whether it is a part, how it is bought, what any voltage describes, the requirements the title states and an English title. Every answer must quote the notice exactly.
 4. **Check** (code). Every quote must appear in the notice. Every number in a requirement must appear in its quote. Anything else is ignored and listed as not verified.
-5. **Decide** (code). NO-GO only with a checked reason that nothing in scope is bought: a service only, excluded equipment, or equipment above 52 kV. GO needs complete in-scope equipment bought directly, with no doubt. Everything else is REVIEW, with its reasons. Supply through a contractor is its own REVIEW group. Each tender also gets a fit class: 3 strong, 2 possible, 1 weak, 0 none. The rules are in `config/assessment.toml`.
+5. **Decide** (code). NO-GO only with a checked reason that nothing in scope is bought: a service only, excluded equipment, or equipment above 52 kV. GO needs complete in-scope equipment bought directly, with no doubt. Everything else is REVIEW, with its reasons, including a GIS with no stated voltage and a tender closing in fewer than 3 days. If the title has a core product search term, Claude's reading alone cannot make it NO-GO. Supply through a contractor is its own REVIEW group. Each card shows the days left and, for KEPCO, a note on supplier registration. Each tender also gets a fit class: 3 strong, 2 possible, 1 weak, 0 none. The rules are in `config/assessment.toml`.
 6. **Find documents** (code). For GO and REVIEW tenders, finds the buyer's notice and document names. Documents are downloaded only from buyer portals cleared in `config/document_sites.toml`.
 7. **Report** (code). Missing requirements say "not in source". The report counts tenders with full documents and with titles only.
 
 Claude's settings, including the spending limit per run, are in `config/model.toml`. Its instructions are in `config/prompts/`.
 
+The settings files are copied into the Docker image when it is built. After editing one, rebuild the image (`docker build -t tender-radar .`); a running image does not see the change. `config/secrets.env` is never copied.
+
 ## Cost
 
-Measured on the live run of 30 November 2026 (runs/20261130T190823406455Z, 16 minutes). Assessment uses Claude Sonnet 5.5, and screening uses Claude Haiku 5.5 on the day's new titles (335 titles, $0.01):
+Measured on the Docker live run of 1 December 2026 (runs/20261201T145918491771Z, 17 minutes). Assessment uses Claude Sonnet 5.5, and screening uses Claude Haiku 5.5 on the day's new titles (333 titles, $0.01). The first run in an output folder screens every open title without a search term, so it costs more, mostly in assessing the extra tenders it flags:
 
 | Selection | Claude requests | Estimated cost per run |
 |---|---|---|
-| screened (default) | 92 (7 Haiku screening, 85 Sonnet assessments) | $0.74 |
-| keywords | 74 | about $0.63 |
+| screened (default) | 93 (7 Haiku screening, 86 Sonnet assessments) | $0.75 |
+| keywords | 74 (30 November) | about $0.63 |
 
-Costs are estimates from token counts and the prices in `config/model.toml`. Real billing is in the Claude Console. A run stops sending requests at $5.
+Costs are estimates from token counts and the prices in `config/model.toml`. Real billing is in the Claude Console. A run stops sending requests at $5. The limit is per run: there is no daily cap, so each extra run on the same day can spend up to $5 more.
 
 ## Limits
 
-- **Specifications.** The Korean source lists titles only. No buyer portal has passed the access check yet, so technical requirements are "not in source" for every tender. See `docs/sources.md`.
+- **Specifications.** The Korean source lists titles only. ALIO lists each tender's attachments, but they sit on the buyers' portals, and no portal has passed the access check yet, so technical requirements are "not in source" for every tender. Attachment names and addresses are listed, never opened. See `docs/sources.md`.
 - **Selection misses tenders.** On the 28 November data, keywords missed at least 3 tenders that were clearly in scope. The sample is small, and only titles that were assessed could be counted, so the true miss rate is not known. Screening, the default, catches some of these; in a test on the 28 November titles, it caught 6 of the 8 clear fits that the earlier keywords had missed. A weekly sample of unselected titles, read by a person, is the way to measure it.
 - **Sources.** Many tenders sit behind supplier logins. Other public sites block automated access, publish no rules or have unclear terms. Every source and the reason it was used or not is in `docs/sources.md`.
 - **Fit score.** It is a class decided by code: 3 strong (every GO), 2 possible, 1 weak (no in-scope equipment named), 0 NO-GO. The grouping is this project's choice, and no salesperson has checked it yet.

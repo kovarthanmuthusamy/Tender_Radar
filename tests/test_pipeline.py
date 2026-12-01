@@ -111,7 +111,7 @@ def test_compare_writes_two_reports_that_differ_only_in_selection(tmp_path: Path
     # No earlier run in this folder: every title without a search term is screened.
     assert summary["screened"] == 3
     assert summary["screening_model"] == "claude-haiku-5-5"
-    assert "no earlier screened run" in summary["screening_scope"]
+    assert "no earlier complete screened run" in summary["screening_scope"]
     sent = [json.loads(line) for line in (run_dir / "claude.jsonl").open(encoding="utf-8")]
     screening = [e for e in sent if e["purpose"].startswith("screening")]
     assert [e["request"]["model"] for e in screening] == ["claude-haiku-5-5"]
@@ -231,3 +231,64 @@ def test_after_a_complete_screened_run_only_new_titles_are_screened(tmp_path: Pa
     later = load(second / "agent.json")
     assert later["screened"] == 1
     assert later["screening_scope"].startswith("1 new of 3 ")
+
+
+def test_a_document_lookup_with_a_server_error_is_retried_once(tmp_path: Path) -> None:
+    sites = site()
+
+    def busy(url: str, post: Any = None) -> Any:
+        response = sites(url, post)
+        if "findBidList" in url:
+            return type(response)(url=url, status=503, headers={}, body=b"")
+        return response
+
+    code, run_dir = run(tmp_path, "--selection", "screened", transport=busy)
+    assert code == 0
+    searches = [u for u in sites.requested if "findBidList" in u]
+    assert len(searches) == 2 * 2
+    report = load(run_dir / "report.json")
+    assert report["counts"]["titles_only_by_reason"] == {"document lookup failed": 2}
+
+
+@pytest.mark.parametrize(("last_day", "extra"), [("2000-01-07", 2), ("2000-01-08", 0)])
+def test_titles_posted_since_the_last_complete_screened_run_are_screened(
+    tmp_path: Path, last_day: str, extra: int
+) -> None:
+    out = tmp_path / "out"
+    earlier = out / "20000108T000000000000Z"
+    earlier.mkdir(parents=True)
+    (earlier / "agent.json").write_text(json.dumps({"selection": "screened", "incomplete": []}))
+    (earlier / "selection.json").write_text(json.dumps({"sources": [{"run_day": last_day}]}))
+    code = main(
+        ["--out", str(out), "--profile", PROFILE],
+        transport=site(),
+        claude_factory=factory(),
+        sleep=lambda s: None,
+    )
+    assert code == 0
+    (later,) = [d for d in out.iterdir() if d != earlier]
+    summary = load(later / "agent.json")
+    assert summary["screened"] == 1 + extra
+    assert (f"including {extra} posted since" in summary["screening_scope"]) is bool(extra)
+
+
+def test_an_incomplete_earlier_run_does_not_count_as_screened(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    earlier = out / "20000108T000000000000Z"
+    earlier.mkdir(parents=True)
+    (earlier / "agent.json").write_text(
+        json.dumps({"selection": "screened", "incomplete": ["a source failed"]})
+    )
+    (earlier / "selection.json").write_text(json.dumps({"sources": [{"run_day": "2999-01-01"}]}))
+    main(["--out", str(out), "--profile", PROFILE], transport=site(), claude_factory=factory())
+    (later,) = [d for d in out.iterdir() if d != earlier]
+    assert load(later / "agent.json")["screened"] == 3
+
+
+def test_each_card_shows_the_days_left(tmp_path: Path) -> None:
+    code, run_dir = run(tmp_path, "--selection", "keywords")
+    assert code == 0
+    (tender,) = load(run_dir / "report.json")["tenders"]
+    assert isinstance(tender["days_left"], int) and tender["days_left"] > 3
+    assert tender["eligibility"] == []
+    assert "- Days left: " in (run_dir / "report.md").read_text(encoding="utf-8")

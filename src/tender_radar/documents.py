@@ -32,6 +32,10 @@ ALIO = "https://www.alio.go.kr"
 SEARCH = ALIO + "/occasional/findBidList.json?type=title&word={word}&pageNo=1&area="
 DETAIL = ALIO + "/occasional/findBidDtl.json?seq={seq}"
 PAGE = ALIO + "/occasional/bidDtl.do?seq={seq}"
+# A file ALIO keeps itself has a bare number; ALIO's page links it here. Built, never requested.
+ALIO_FILE = ALIO + "/download/download.json?fileNo={number}"
+# ALIO's placeholder entry when a notice has no attachment.
+NO_ATTACHMENT = "첨부없음"
 PAUSE_SECONDS = 1.0
 REFERENCE = re.compile(r"\[([A-Za-z0-9]{8,})\]")
 
@@ -78,6 +82,17 @@ def load_sites(path: Path) -> dict[str, Site]:
 class Document:
     name: str
     url: str
+
+
+def _document(item: dict[str, Any]) -> Document | None:
+    """One `fileList` entry: a link to the buyer's portal, or the number of a file on ALIO."""
+    name = str(item.get("fileNm", "")).strip()
+    number = str(item.get("fileNo", "")).strip()
+    if not number or name == NO_ATTACHMENT:
+        return None
+    if number.isdigit():
+        return Document(name, ALIO_FILE.format(number=number))
+    return Document(name, number)
 
 
 @dataclass(frozen=True)
@@ -208,9 +223,9 @@ def _korea(notice: Notice, alio: _Alio, sites: dict[str, Site]) -> DocumentStatu
     notice_url = str(detail.get("refrUrl") or "").strip() or None
     files = data.get("fileList") if isinstance(data, dict) else None
     documents = tuple(
-        Document(str(item.get("fileNm", "")).strip(), str(item.get("fileNo", "")).strip())
+        document
         for item in (files if isinstance(files, list) else [])
-        if isinstance(item, dict) and item.get("fileNo")
+        if isinstance(item, dict) and (document := _document(item))
     )
     hosts = [h for h in [_host(notice_url or "")] + [_host(d.url) for d in documents] if h]
     portal = hosts[0].lower() if hosts else None

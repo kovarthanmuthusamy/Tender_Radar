@@ -18,6 +18,7 @@ AI_AGENTS = (
     "bytespider",
     "ccbot",
     "chatgpt-user",
+    "claude-searchbot",
     "claude-user",
     "claude-web",
     "claudebot",
@@ -25,6 +26,7 @@ AI_AGENTS = (
     "google-extended",
     "gptbot",
     "meta-externalagent",
+    "oai-searchbot",
     "perplexity-user",
     "perplexitybot",
 )

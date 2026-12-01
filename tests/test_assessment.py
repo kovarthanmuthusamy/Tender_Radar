@@ -174,6 +174,8 @@ def test_works_contracts_are_flagged_as_contractor_supply(purchase: str, flagged
 
 def test_kilovolts_reads_the_forms_titles_use() -> None:
     assert kilovolts("345/154/23KV") == [345.0, 154.0, 23.0]
+    assert kilovolts("154,000V 및 22,900V") == pytest.approx([154.0, 22.9])
+    assert kilovolts("1,2KV") == [2.0]
     assert kilovolts("6.6㎸") == [6.6]
     assert kilovolts("380V") == [0.38]
     assert kilovolts("154kVA") == []
@@ -242,3 +244,18 @@ def test_a_works_contract_called_a_service_is_not_excluded_but_flagged() -> None
 
     assert result.exclusions == ()
     assert Flag.THROUGH_CONTRACTOR in result.flags
+
+
+def test_gis_needs_a_stated_voltage() -> None:
+    gis = [("switchgear", "GIS")]
+    bare = evaluate(notice("합성 GIS 1식 구매"), answer(equipment=gis), RULES)
+    assert Flag.VOLTAGE_NEEDED in bare.flags
+    stated = evaluate(
+        notice("합성 25.8kV GIS 1식 구매"),
+        answer(equipment=gis, voltage=("equipment", "25.8kV")),
+        RULES,
+    )
+    assert Flag.VOLTAGE_NEEDED not in stated.flags
+    egis = evaluate(notice("합성 EGIS 1식 구매"), answer(equipment=[("switchgear", "EGIS")]), RULES)
+    assert Flag.VOLTAGE_NEEDED not in egis.flags
+    assert Flag.VOLTAGE_NEEDED not in evaluate(notice(), answer(), RULES).flags

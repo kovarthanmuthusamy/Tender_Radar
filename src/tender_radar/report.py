@@ -6,8 +6,10 @@ labelled. Text from tenders is shown in code spans, so it cannot add links or fo
 """
 
 import datetime as dt
+import hashlib
 import json
 import re
+import unicodedata
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -120,8 +122,13 @@ def review_group(decision: Decision) -> str | None:
 
 
 def tender_id(notice: Notice) -> str:
-    """Stable within one run: the source and the record's place in the saved file."""
-    return f"{notice.source_id}-{notice.positions[0]}"
+    """The same from day to day while the tender's title, buyer and closing date stay the same.
+    Row numbers move between days, and reference codes repeat across lots, so neither is used.
+    """
+    parts = [notice.title[0].value, notice.buyer[0].value if notice.buyer else ""]
+    parts.append(notice.closes.value if notice.closes else "")
+    text = "\n".join(unicodedata.normalize("NFKC", part).strip() for part in parts)
+    return f"{notice.source_id}-{hashlib.sha256(text.encode()).hexdigest()[:10]}"
 
 
 def _requirements(decision: Decision) -> list[tuple[str, str]]:
@@ -151,6 +158,8 @@ def _tender_json(
         "review_group": review_group(decision),
         "fit": int(decision.fit),
         "fit_label": decision.fit.label,
+        "days_left": decision.days_left,
+        "eligibility": list(decision.eligibility),
         "reasons": list(decision.reasons),
         "reasoning": decision.reasoning,
         "title": [
@@ -236,6 +245,9 @@ def _card(
         f"- Buyer: {code(notice.buyer[0].value)}",
         f"- Closes, as listed by the source (not the buyer's own notice): {closes}",
     ]
+    if decision.days_left is not None:
+        lines.append(f"- Days left: {decision.days_left}, counted from the source's run day")
+    lines += [f"- Eligibility (a note, not a decision): {note}" for note in decision.eligibility]
     if decision.reasons:
         lines.append("- Why not GO: " + "; ".join(decision.reasons))
     lines.append(f"- Fit: {int(decision.fit)}, {decision.fit.label}")

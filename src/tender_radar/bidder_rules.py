@@ -21,12 +21,24 @@ class SourceNote:
 
 
 @dataclass(frozen=True)
+class BuyerNote:
+    buyer: str
+    text: str
+
+
+@dataclass(frozen=True)
 class BidderRules:
     language: str
     markers: tuple[re.Pattern[str], ...]
     designated: tuple[str, ...]
     designated_until: str
     notes: tuple[SourceNote, ...]
+    buyer_notes: tuple[BuyerNote, ...] = ()
+
+    def eligibility(self, notice: Notice) -> tuple[str, ...]:
+        """Notes for this notice's buyer, matched on the buyer's exact name."""
+        buyers = {b.value.strip() for b in notice.buyer}
+        return tuple(n.text for n in self.buyer_notes if n.buyer in buyers)
 
     def reasons(self, notice: Notice) -> tuple[str, ...]:
         texts = [
@@ -59,8 +71,16 @@ def load_bidder_rules(path: Path) -> BidderRules:
         notes = tuple(
             SourceNote(str(n["source"]), str(n["text"])) for n in document.get("source_notes", [])
         )
+        buyer_notes = tuple(
+            BuyerNote(str(n["buyer"]), str(n["text"])) for n in document.get("buyer_notes", [])
+        )
         rules = BidderRules(
-            str(table["language"]), markers, designated, str(table["designated_until"]), notes
+            str(table["language"]),
+            markers,
+            designated,
+            str(table["designated_until"]),
+            notes,
+            buyer_notes,
         )
     except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
         raise ProfileError(f"{path}: cannot read the bidder rules ({error})") from error

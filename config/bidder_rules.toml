@@ -35,6 +35,8 @@ designated = [
 designated_until = "2027-12-31"
 
 # Shown in the report's Run section when the source was read.
-[[source_notes]]
-source = "kr-alio"
-text = "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"
+[[buyer_notes]]
+# Shown on each KEPCO card as an eligibility line. It is a reported fact, not law, so it does
+# not change the result (review of 2026-12-01, item A1, project lead's decision).
+buyer = "한국전력공사"
+text = "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"

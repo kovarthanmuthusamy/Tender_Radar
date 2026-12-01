@@ -25,3 +25,9 @@ host = "pcms2.gld.gov.hk"
 status = "not established"
 cleared = false
 evidence = "Hong Kong e-Tender Box: a separate application from the open data feed; its terms are unread (docs/sources.md, HK-1)"
+
+[[site]]
+host = "www.alio.go.kr"
+status = "attachments not cleared"
+cleared = false
+evidence = "robots.txt allows all and tdmrep.json is absent (2026-12-01), and its files open without login, but the copyright policy covers only works ALIO fully owns, and these files are the buyers'; project lead's decision, 2026-12-01 (runs/alio-attachment-check-20261201)"

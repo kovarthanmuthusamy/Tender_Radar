@@ -173,19 +173,22 @@ def _read_sources(
     return reads, failures, run_dir
 
 
-def _screened_before(out: Path, this_run: Path) -> bool:
-    """Whether an earlier run in this output folder completed with screening. Without one,
-    titles posted before the new-title window were never screened, so all are screened."""
+def _last_screened(out: Path, this_run: Path) -> dt.date | None:
+    """The run day of the latest earlier run in this output folder that completed with
+    screening, or None. A run's day is the earliest of its sources' run days."""
+    days: list[dt.date] = []
     for summary in out.glob("*/agent.json"):
         if summary.parent == this_run:
             continue
         try:
             data = json.loads(summary.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+            if data.get("selection") not in ("screened", "compare") or data.get("incomplete"):
+                continue
+            chosen = json.loads((summary.parent / "selection.json").read_text(encoding="utf-8"))
+            days.append(min(dt.date.fromisoformat(s["run_day"]) for s in chosen["sources"]))
+        except (OSError, ValueError, KeyError, TypeError):
             continue
-        if data.get("selection") in ("screened", "compare") and not data.get("incomplete"):
-            return True
-    return False
+    return max(days, default=None)
 
 
 def _feed_link(snapshot: Snapshot, notice: Notice) -> str:
@@ -436,7 +439,7 @@ def main(
             claude,
             transport,
             sleep,
-            screen_all=not _screened_before(args.out, run_dir),
+            last_screened=_last_screened(args.out, run_dir),
         )
         for path in agent.reports:
             print(f"Report: {path}")

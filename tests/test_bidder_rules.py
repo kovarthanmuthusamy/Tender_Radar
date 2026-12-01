@@ -51,9 +51,16 @@ def test_other_languages_are_not_checked() -> None:
     assert RULES.reasons(notice("合成 分電盤", "zh-Hant")) == ()
 
 
-def test_the_kepco_note_is_for_the_korean_source() -> None:
-    (note,) = RULES.notes
-    assert note.source == "kr-alio"
+def test_the_kepco_eligibility_note_is_shown_only_for_kepco() -> None:
+    import dataclasses
+
+    kepco = dataclasses.replace(
+        notice("합성 부하개폐기 54대"), buyer=(SourceText("buyer", "ko", "한국전력공사"),)
+    )
+    (note,) = RULES.eligibility(kepco)
+    assert "유자격 등록" in note
+    assert RULES.eligibility(notice("합성 부하개폐기 54대")) == ()
+    assert RULES.reasons(kepco) == ()
 
 
 def test_broken_rules_stop_the_run(tmp_path: Path) -> None:

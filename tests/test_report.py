@@ -244,3 +244,19 @@ def test_a_tender_kept_by_a_product_search_term_stays_with_the_real_doubts() -> 
     relay = decide(evaluate(notice("합성 보호배전반 3set", 1), answer, RULES), core_term="배전반")
     _, data = report(relay)
     assert data["tenders"][0]["review_group"] == "Other doubts"
+
+
+def test_the_tender_id_survives_a_new_row_number_but_not_a_new_closing_date() -> None:
+    import dataclasses
+
+    from tender_radar.report import tender_id
+
+    first = notice("합성 분전반 구매", position=12)
+    moved = notice("합성 분전반 구매", position=4031)
+    later = dataclasses.replace(
+        first, closes=SourceDate("입찰종료일", "2999.01.09", dt.date(2999, 1, 9), None)
+    )
+    assert tender_id(first) == tender_id(moved)
+    assert tender_id(first) != tender_id(later)
+    assert tender_id(first) != tender_id(notice("합성 배전반 구매"))
+    assert tender_id(first).startswith("synthetic-")

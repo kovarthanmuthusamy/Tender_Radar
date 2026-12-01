@@ -636,6 +636,41 @@ Eight requests to `www.alio.go.kr` from 17:12 to 17:14 UTC. `robots.txt` was unc
 
 ALIO wrote Korail's end date as `20261202`, while the others use `2026.12.03`.
 
+### ALIO's attachment section, 2026-12-01
+
+ALIO's detail page has an attachment section. This check asked where those files are and whether the radar may open them.
+
+**From the saved detail records** of the Docker live run `20261201T135009762572Z` (no new requests):
+- 73 of 74 records list attachments: 331 entries in all (pdf 178, hwp 132, zip 11, hwpx 6, xlsx 3, and 1 placeholder named `첨부없음`, "no attachment").
+- Hosts:
+  - srm.kepco.net: 265
+  - www.g2b.go.kr: 34
+  - ebiz.khnp.co.kr: 15
+  - ebid.korail.com: 6
+  - ebid.lh.or.kr: 3
+  - bid.kogas.or.kr: 1
+  - ebid.kwater.or.kr: 1
+  - **ALIO itself: 5**, in 3 records: 2 KEPCO cancellation notices and one KICET bid instruction.
+- ALIO's page links each entry straight to the buyer's portal, except a bare file number, which it links to `www.alio.go.kr/download/download.json?fileNo=…`.
+- **The "바로보기" (quick view) button** opens a third-party viewer, `viewstory.net/previewAjax.do`. ALIO's page passes it ALIO's API key and the file's address on the buyer's portal. It is a route to the same buyer files, not a copy held by ALIO.
+
+**Requests on 2026-12-01, 15:08 to 15:13 UTC,** with User-Agent `tender-radar-check/0.1`. Robots.txt and tdmrep.json were fetched first, then one HEAD request (no body) for one file, only where robots.txt allowed it. No login was attempted. Local copies: `runs/alio-attachment-check-20261201/` (Git-ignored).
+
+| Host | robots.txt | Terms | HEAD for one file |
+|---|---|---|---|
+| www.alio.go.kr | allows all; tdmrep.json 404 | copyright policy only (quoted under KR-5) | 200, PDF, no login |
+| srm.kepco.net | timed out after 30 s | not reached | not sent |
+| www.g2b.go.kr | rules for Googlebot only | not found; home page redirects to a sign-in server | 403 |
+| ebiz.khnp.co.kr | rules for Googlebot only | not found; login page has `noindex, nofollow` | 200, PDF, no login |
+| ebid.korail.com | redirects to an error page | not reached | not sent |
+| ebid.lh.or.kr | allows all | not found | 405 (HEAD not allowed) |
+| bid.kogas.or.kr:9443 | allows the download path | not found; `COPYRIGHT ⓒ2008 KOGAS ALL RIGHT RESERVED.` | 400 |
+| ebid.kwater.or.kr | rules for Googlebot only | not found | 302 to an error page |
+
+**Decision by the project lead on 2026-12-01:** no attachment host is cleared, including ALIO. ALIO's free-use line covers only works whose rights ALIO fully holds, and these files were uploaded by the buyers. The quick-view viewer is not used. Each ALIO-hosted file is reported with its ALIO address, built from its number and never opened.
+
+**An earlier download, recorded here for completeness:** on 2026-11-28 at 20:08 UTC, one KONEPS attachment was downloaded in full during a source check (`runs/g2b-download-check-20261128/04-attachment`): HTTP 200, `application/pdf`, 723,025 bytes, SHA-256 `cab38a64eee4d8475258e0532510510d6b17e9586289d52f1a4f352f3833e0fc`. It had not been recorded in these documents. No code, test or report uses it.
+
 ### Buyer portals
 
 No buyer document has been requested. Decisions are kept in `config/document_sites.toml`. Local copies: `runs/buyer-site-check-20261129/` (Git-ignored).

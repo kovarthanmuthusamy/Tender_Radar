@@ -22,6 +22,7 @@ from tender_radar.llm import Claude, Status
 from tender_radar.notice import Notice
 from tender_radar.quotes import quoted_in
 from tender_radar.screening import Instructions, notice_text
+from tender_radar.search_terms import found
 
 CATEGORIES = (
     "switchgear",
@@ -93,6 +94,8 @@ SCHEMA = _object(
 
 VOLTAGE = re.compile(r"(\d+(?:\.\d+)?(?:\s*/\s*\d+(?:\.\d+)?)*)\s*(kv|v)(?![a-z])", re.IGNORECASE)
 NUMBER = re.compile(r"\d+(?:\.\d+)?")
+# A comma between thousands, as in 22,900V.
+THOUSANDS = re.compile(r"(?<=\d),(?=\d{3}(?!\d))")
 
 
 class Flag(StrEnum):
@@ -102,6 +105,7 @@ class Flag(StrEnum):
     THROUGH_CONTRACTOR = "equipment would be supplied through a works contract (contractor)"
     PART_OR_KIT = "spare part or kit, not complete equipment"
     VOLTAGE_UNCLEAR = "a voltage is written but it is not clear what it describes"
+    VOLTAGE_NEEDED = "the equipment is often above the voltage limit, and no voltage is stated"
     BIDDER_RESTRICTION = "the text states a restriction on who may bid"
     UNCHECKED_ANSWER = "an answer's quote is not in the notice and was ignored"
 
@@ -114,6 +118,10 @@ class Rules:
     possibly_in_scope: frozenset[str]
     excluded: frozenset[str]
     other: frozenset[str]
+    needs_voltage: tuple[str, ...] = ()
+    """Equipment names that are GO only with a stated voltage, such as GIS."""
+    review_below_days: int | None = None
+    """A tender closing in fewer days is REVIEW."""
 
 
 EXCLUDED_EQUIPMENT = "all named equipment is outside the product scope"
@@ -138,6 +146,10 @@ def load_rules(path: Path) -> Rules:
             possibly_in_scope=frozenset(groups["possibly_in_scope"]),
             excluded=frozenset(groups["excluded"]),
             other=frozenset(groups["other"]),
+            needs_voltage=tuple(str(t) for t in document["voltage"].get("needs_voltage", [])),
+            review_below_days=(
+                int(document["lead_time"]["review_below_days"]) if "lead_time" in document else None
+            ),
         )
     except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
         raise ProfileError(f"{path}: cannot read the assessment rules ({error})") from error
@@ -203,7 +215,8 @@ def _in_text(quote: str, text: str) -> bool:
 def kilovolts(text: str) -> list[float]:
     """Every voltage written in `text`, in kV. NFKC turns the single kV sign into letters."""
     found: list[float] = []
-    for numbers, unit in VOLTAGE.findall(unicodedata.normalize("NFKC", text)):
+    plain = THOUSANDS.sub("", unicodedata.normalize("NFKC", text))
+    for numbers, unit in VOLTAGE.findall(plain):
         scale = 1.0 if unit.lower() == "kv" else 0.001
         found += [float(number) * scale for number in numbers.split("/")]
     return found
@@ -302,6 +315,8 @@ def evaluate(notice: Notice, answer: dict[str, Any], rules: Rules) -> Assessment
         flags.append(Flag.PART_OR_KIT)
     if voltage.answer == "unclear" or _band(values, rules) == "mixed":
         flags.append(Flag.VOLTAGE_UNCLEAR)
+    if not values and any(found(term, text) for term in rules.needs_voltage):
+        flags.append(Flag.VOLTAGE_NEEDED)
     if any(r.kind == "bidder_limit" for r in requirements):
         flags.append(Flag.BIDDER_RESTRICTION)
     if not_verified:

@@ -44,16 +44,16 @@
 The account manager reads the top; the regional lead can audit everything.
 
 ## Measuring success
-| Measure | How | Today (live, 30 Nov 2026) |
+| Measure | How | Today (live, 1 Dec 2026) |
 |---|---|---|
-| Missed tenders | Weekly sample of unselected open titles, read by a person | On the 28 Nov data, current keywords missed 3 of 63 clear fits. Haiku screening caught 6 of the 8 that the earlier keywords missed |
+| Missed tenders | Weekly sample of unselected open titles, read by a person | Not known yet. On the 28 Nov data, keywords missed at least 3 clear fits (a small sample, counted only among assessed titles). Haiku screening caught 6 of the 8 that the earlier keywords missed |
 | Noise | Share of GO and REVIEW the account manager rejects (`approvals.jsonl`) | Not measured yet: no approvals so far |
 | Speed | Days from publication to the report | Daily run; new titles screened the same day |
-| Invented facts | Quote and number checks; count of rejected answers | 0 unchecked facts reach the report |
-| Runs unattended | Exit code: 0 complete, 2 incomplete with the reason stated | 2,606 open tenders → 85 assessed → 22 GO, 53 REVIEW, 10 NO-GO; $0.74; 16 minutes |
-| Spec coverage | Tenders with full documents vs titles only | 0 full, 75 titles only: no buyer portal is cleared |
+| Invented facts | Code checks every quote and number against the source; a person spot-checks the reading | Every fact shown has its quote, found in the source by code. The check proves the words are there, not that Claude read them right; that is why the quote is always shown |
+| Runs unattended | Exit code: 0 complete, 2 incomplete with the reason stated | Docker, 1 Dec: exit 0. 2,603 open tenders → 86 assessed → 21 GO, 56 REVIEW, 9 NO-GO; $0.75; 17 minutes |
+| Spec coverage | Tenders with full documents vs titles only | 0 full, 77 titles only. ALIO lists the attachments, but 325 of 331 are on buyers' portals, none cleared |
 
 ## Stack
-Python 3.12 in Docker, the official Anthropic SDK with structured outputs, and 337 tests that use a fake Claude. It is plain code rather than an agent framework, because the steps are fixed and each must be reproducible. Sources: Korea's ALIO bid list and Hong Kong's GLD feed.
+Python 3.12 in Docker, the official Anthropic SDK with structured outputs, and 374 tests that use a fake Claude. It is plain code rather than an agent framework, because the steps are fixed and each must be reproducible. Sources: ALIO, which lists the bids of Korean public institutions such as KEPCO and Korail (not the national KONEPS system), and Hong Kong's GLD feed.
 
 **In production:** the tenders that matter sit behind supplier logins. The customer's own accounts would feed the same collection step, for example Hong Kong's e-Tendering System, which foreign suppliers may join, or PCC with its consent. Assessment would not change.

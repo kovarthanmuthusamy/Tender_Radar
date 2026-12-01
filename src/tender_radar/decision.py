@@ -6,11 +6,12 @@ account manager. Closed notices never reach this step (shortlist.py leaves them 
 NO-GO here always means a checked exclusion.
 """
 
+import dataclasses
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from enum import IntEnum, StrEnum
 
-from tender_radar.assessment import EXCLUDED_EQUIPMENT, Assessment, Flag, Outcome, Scope
+from tender_radar.assessment import Assessment, Flag, Outcome, Scope
 from tender_radar.notice import Notice
 
 DIRECT = ("direct_supply_stated", "direct_supply_inferred")
@@ -55,7 +56,7 @@ FIT_LABELS = {
     Fit.NONE: "none: NO-GO",
     Fit.WEAK: "weak: no in-scope equipment named",
     Fit.POSSIBLE: "possible: may fit; see why not GO",
-    Fit.STRONG: "strong: in-scope equipment bought directly, no doubt",
+    Fit.STRONG: "strong: in-scope equipment bought directly; no doubt found in the text",
 }
 
 
@@ -69,6 +70,10 @@ class Decision:
     reasoning: str
     """Written by code from checked facts only."""
     closes_sort_key: str = "9999-12-31"
+    days_left: int | None = None
+    """Days from the source's run day to the closing date, if the closing date is known."""
+    eligibility: tuple[str, ...] = ()
+    """Notes on who may bid for this buyer, from config/bidder_rules.toml. Not a decision."""
 
     def __post_init__(self) -> None:
         # Every REVIEW and NO-GO must say why; a GO must have no doubt left.
@@ -135,31 +140,50 @@ def decide(
     hold: str | None = None,
     bidders: Sequence[str] = (),
     core_term: str | None = None,
+    days_left: int | None = None,
+    short_notice_days: int | None = None,
 ) -> Decision:
     """`hold` is why the closing date needs a person (from shortlist.py), if it does.
     `bidders` are reasons from the fixed bidder rules (bidder_rules.py); they never exclude.
-    `core_term` is a core product search term found in the notice, if any: Claude's equipment
-    label alone may then not make it NO-GO, because the label may be wrong or incomplete."""
+    `core_term` is a core product search term found in the notice, if any: Claude's reading
+    alone may then not make it NO-GO, because a label, a service reading or a voltage may be
+    wrong or describe something else in the title.
+    `days_left` below `short_notice_days` adds a REVIEW reason: there may be no time to bid.
+    A closing-date hold already says it, so the reason is not added twice."""
     closes = assessment.notice.closes
     key = closes.day.isoformat() if closes else "9999-12-31"
     text = reasoning(assessment)
+    late = (
+        [
+            f"closes in {days_left} day{'' if days_left == 1 else 's'}; check that a bid can be "
+            f"prepared in time"
+        ]
+        if days_left is not None
+        and short_notice_days
+        and days_left < short_notice_days
+        and not hold
+        else []
+    )
+
+    def made(result: Result, fit: Fit, reasons: Sequence[str]) -> Decision:
+        return Decision(assessment, result, fit, tuple(reasons), text, key, days_left)
+
     if assessment.outcome is Outcome.NOT_ASSESSED:
         reasons = [f"not assessed: {assessment.detail}"]
         if hold:
             reasons.append(hold)
-        reasons += bidders
-        return Decision(assessment, Result.REVIEW, Fit.NOT_RATED, tuple(reasons), text, key)
-    if assessment.exclusions and not (
-        core_term and set(assessment.exclusions) == {EXCLUDED_EQUIPMENT}
-    ):
-        return Decision(assessment, Result.NO_GO, Fit.NONE, assessment.exclusions, text, key)
+        reasons += [*bidders, *late]
+        return made(Result.REVIEW, Fit.NOT_RATED, reasons)
+    if assessment.exclusions and not core_term:
+        return made(Result.NO_GO, Fit.NONE, assessment.exclusions)
     if assessment.exclusions:
         doubt = (
-            f"the named equipment looks outside the scope, but the text has the product "
-            f"search term `{core_term}`; check it"
+            f"Claude's reading would make it NO-GO ({'; '.join(assessment.exclusions)}), "
+            f"but the text has the product search term `{core_term}`; check it"
         )
-        reasons = [doubt, *([hold] if hold else []), *bidders]
-        return Decision(assessment, Result.REVIEW, Fit.POSSIBLE, tuple(reasons), text, key)
+        flags = [_reason(flag, assessment) for flag in assessment.flags]
+        reasons = [doubt, *flags, *([hold] if hold else []), *bidders, *late]
+        return made(Result.REVIEW, Fit.POSSIBLE, reasons)
 
     reasons = [_reason(flag, assessment) for flag in assessment.flags]
     kind = assessment.item_kind.answer if assessment.item_kind else "unclear"
@@ -170,11 +194,11 @@ def decide(
         reasons.append("direct purchase not shown")
     if hold:
         reasons.append(hold)
-    reasons += bidders
+    reasons += [*bidders, *late]
     if not reasons:
-        return Decision(assessment, Result.GO, Fit.STRONG, (), text, key)
+        return made(Result.GO, Fit.STRONG, ())
     fit = Fit.WEAK if assessment.scope is Scope.NONE else Fit.POSSIBLE
-    return Decision(assessment, Result.REVIEW, fit, tuple(reasons), text, key)
+    return made(Result.REVIEW, fit, reasons)
 
 
 def decide_all(
@@ -182,19 +206,27 @@ def decide_all(
     holds: dict[int, str] | None = None,
     bidders: Callable[[Notice], Sequence[str]] | None = None,
     core_terms: Callable[[Notice], str | None] | None = None,
+    days_left: Callable[[Notice], int | None] | None = None,
+    short_notice_days: int | None = None,
+    eligibility: Callable[[Notice], Sequence[str]] | None = None,
 ) -> tuple[Decision, ...]:
     """`holds` maps a position in `assessments` to a closing-date hold. `bidders` gives the
-    fixed bidder-rule reasons for a notice, `core_terms` a core search term found in it."""
+    fixed bidder-rule reasons for a notice, `core_terms` a core search term found in it,
+    `days_left` the days until it closes, and `eligibility` notes on who may bid."""
     holds = holds or {}
-    return tuple(
-        decide(
+    decisions = []
+    for index, item in enumerate(assessments):
+        decision = decide(
             item,
             holds.get(index),
             bidders(item.notice) if bidders else (),
             core_terms(item.notice) if core_terms else None,
+            days_left(item.notice) if days_left else None,
+            short_notice_days,
         )
-        for index, item in enumerate(assessments)
-    )
+        notes = tuple(eligibility(item.notice)) if eligibility else ()
+        decisions.append(dataclasses.replace(decision, eligibility=notes))
+    return tuple(decisions)
 
 
 def ordered(decisions: Sequence[Decision]) -> list[Decision]:

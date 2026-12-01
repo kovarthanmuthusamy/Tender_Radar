@@ -1,4 +1,5 @@
 # How Claude's checked answers are grouped. Edit this file to change the rules.
+# In Docker, rebuild the image after an edit: the image holds its own copy.
 #
 # Product scope and voltage limits: MING Labs' replies (docs/answers for question.txt, item 2;
 # docs/answers-round-2.txt, item 4). The category groups are this project's choice.
@@ -9,6 +10,14 @@
 # Low voltage is up to low_max_kv; medium voltage is above it, up to medium_max_kv.
 low_max_kv = 1.0
 medium_max_kv = 52.0
+# Equipment named here is often above the limit (GIS is common at 154 kV and above), so it
+# is GO only with a stated equipment voltage; otherwise REVIEW. Review of 2026-12-01, item A3.
+needs_voltage = ["GIS", "가스절연", "氣體絕緣", "气体绝缘"]
+
+[lead_time]
+# A tender closing in fewer days than this is REVIEW, "check that a bid can be prepared in
+# time". Counted from the source's run day. Review of 2026-12-01, item A2 (lead's decision).
+review_below_days = 3
 
 [categories]
 in_scope = ["switchgear", "load_switch", "distribution_board", "power_monitoring"]

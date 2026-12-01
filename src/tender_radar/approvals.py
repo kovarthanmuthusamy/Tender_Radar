@@ -1,8 +1,14 @@
-"""A person's approval or rejection of a tender in a run's report, recorded and never changed.
+"""A person's approval or rejection of a tender in a run's report.
+
+Each decision is appended to the run's `approvals.jsonl`; the program never rewrites an entry,
+and a later decision on the same tender is added after it. The file is plain text, so anyone
+with access to the folder can still edit it. Approvals belong to one run folder.
 
 Nothing here, or anywhere in this program, contacts a buyer. An approval only records that a
 named person agreed the tender may be pursued, and which exact report they saw: the report's
-SHA-256 is saved with the decision. The name is typed, not verified.
+SHA-256 is saved with the decision, and `status` says if the report file was changed after
+the decision. The name is typed, not verified. A NO-GO may be approved: that is how a person
+overrules the agent.
 """
 
 import argparse
@@ -117,7 +123,7 @@ def main(argv: Sequence[str]) -> int:
         for row in status(args.run_dir, args.report):
             changed = " (report changed since)" if row["report_changed_since"] else ""
             print(
-                f"{row['decision']:8} {row['agent_result']:6} {row['id']:16} "
+                f"{row['decision']:8} {row['agent_result']:6} {row['id']:20} "
                 f"{row['title'][:60]}{changed}"
             )
         return 0

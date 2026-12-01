@@ -3,10 +3,10 @@
 These are speaker notes for presenting to MING Labs. Each block gives the time, what to show, and what to say. Every number comes from a run folder or document named here. Do not round any number up. If one is questioned, open its source.
 
 **Before the call:**
-- Run once on the day: `docker run --rm -e ANTHROPIC_API_KEY -v "$PWD/runs:/app/runs" tender-radar`.
-- Keep the new run folder open. If anything fails, show the 30 November live run, `runs/20261130T190823406455Z`.
+- Run once on the day: `docker run --rm --user "$(id -u):$(id -g)" -e ANTHROPIC_API_KEY -v "$PWD/runs:/app/runs" tender-radar`.
+- Keep the new run folder open. If anything fails, show the 1 December Docker run, `runs/20261201T145918491771Z`.
 - Have these open:
-  - `report-screened.md` from that run
+  - `report.md` from that run
   - `docs/01-approach.md`
   - `docs/decision-log.md`
   - `config/bidder_rules.toml`
@@ -28,14 +28,14 @@ These are speaker notes for presenting to MING Labs. Each block gives the time, 
 - the original title with its machine translation, labelled "not evidence"
 - the buyer and the closing date with its source field name
 - the fit class (3 strong, 2 possible, 1 weak, 0 none) with its meaning in words
+- the days left, and on KEPCO cards the eligibility line about supplier registration
 - the reasoning, where every fact has its quote in backticks
 - "not in source" for anything the title does not state
 - the source link
 
 **Say:**
 - "Each tender traces to the record number and the SHA-256 of the file we downloaded."
-- "Run figures on 30 November: 2,606 open tenders, 85 assessed, 16 minutes, $0.74."
-- "With the SME rule added the next day, 16 GO remain."
+- "The run in Docker on 1 December: 2,603 open tenders, 86 assessed, 21 GO, 56 REVIEW, 9 NO-GO, 17 minutes, $0.75. Every REVIEW states its reason."
 
 **Show:** `runs/<run>/selection.json`. "Every open notice is listed with why it was or was not selected. Nothing is dropped silently."
 
@@ -54,14 +54,15 @@ These are speaker notes for presenting to MING Labs. Each block gives the time, 
 **3. Keywords and a cheap model, together.**
 - "Keywords alone missed real tenders: 분전함 boxes, and 配電設備 in Taiwan, where they found 1 of 3 clear fits."
 - "The model alone also missed: Haiku said 'no' to 3 relevant tenders that keywords caught. So we use both, and screening can only add."
-- "Haiku screens only the day's new titles: 335 titles for $0.01."
+- "Haiku screens only the day's new titles: 333 titles for $0.01 on 1 December. If a day is missed, the next run screens everything since the last complete run; on a first run it screens them all."
 
 **4. Specs from titles only, said plainly.**
-- "The tenders that matter sit behind supplier logins, as you said. For Korea, 0 of 75 GO and REVIEW tenders had full documents, and the report says so."
+- "The tenders that matter sit behind supplier logins, as you said. For Korea, 0 of 77 GO and REVIEW tenders had full documents, and the report says so."
+- "ALIO shows an attachment list, but 325 of its 331 files sit on the buyers' portals, none of them cleared. We list each file's name and address and open none."
 - "Extraction itself is built and tested: on real Taiwan notices it found 28 of 28 expected fields. Any number it cannot find in its quote is rejected."
 
 ## 7:30–10:30 · Things we found on real data (the honest part)
-Show `docs/decision-log.md`, entries 17, 21 and 23. Tell three short stories:
+Show `docs/decision-log.md`, entries 17, 21, 23 and 26. Tell four short stories:
 
 **"GIS"**
 - On the first live run it caused 24 selections and none was GO: the university DGIST, geographic information systems, and 170 kV GIS.
@@ -73,15 +74,20 @@ Show `docs/decision-log.md`, entries 17, 21 and 23. Tell three short stories:
 
 **Korean SME-only products**
 - Distribution boards, enclosed switchboards and motor control panels are designated SME-only until 2027-12-31, binding on KEPCO and other public institutions.
-- A global manufacturer probably cannot bid on these, so 6 of 22 GOs became REVIEW, with the reason and the law cited in `config/bidder_rules.toml`.
+- A global manufacturer probably cannot bid on these. When the rule was added, 6 of 22 GOs on the 30 November data became REVIEW, with the reason and the law cited in `config/bidder_rules.toml`.
 - Load-break switches are not on the list and stay GO.
 - **Ask them:** "Does your client sell in Korea through a local SME partner? If so, those boards are real opportunities through the partner."
+
+**"(일반)" read as a restriction**
+- In the first Docker run, Claude listed "(일반)", which means open to all, as a limit on who may bid, so 6 lots went to REVIEW.
+- The question now asks only for limits and names the Korean markers. On 35 real titles, (일반) was GO 17 of 17 and (지역) was REVIEW 16 of 16.
+- It went to REVIEW, not NO-GO, so nothing was lost; a person would have seen the reason.
 
 **Say:** "Each fix came from reading real output, and each has a test."
 
 ## 10:30–12:30 · Sources and the law
 **Say:**
-- "We used only sources whose terms allow automated use: Korea's ALIO bid list and Hong Kong's GLD feed. Hong Kong had no matching tenders this week."
+- "We used only sources whose terms allow automated use: ALIO, which lists the bids of Korean public institutions such as KEPCO and Korail (not the national KONEPS system), and Hong Kong's GLD feed. Hong Kong had no matching tenders this week."
 - "**Taiwan:** the procurement portal forbids putting its content into a retrieval system without consent. We drafted the consent request for the customer to send (`docs/drafts/pcc-consent-request.md`). Taiwan's open-data tender files are two months late, so we used them as a test set."
 - "**Hong Kong e-Tendering System:** foreign suppliers may register, but the terms limit use to preparing tenders. The account belongs to the customer."
 - "**In production,** the customer's supplier logins feed the same collection step. Assessment does not change."
@@ -101,7 +107,7 @@ Show `docs/decision-log.md`, entries 17, 21 and 23. Tell three short stories:
 **Measures** (from `docs/01-approach.md`):
 - missed tenders, from a weekly sample of unselected titles
 - noise, as the share of GO and REVIEW the account manager rejects (from `approvals.jsonl`)
-- zero unchecked facts
+- facts shown without a quote found in the source (the check makes this zero; a person spot-checks the reading)
 - the exit code
 - tenders with full documents against titles only
 
@@ -118,8 +124,9 @@ Show `docs/decision-log.md`, entries 17, 21 and 23. Tell three short stories:
 - The model is used where language is the problem: what is bought, and what a voltage describes.
 - Plain code is cheaper to run, easier to audit, and can't wander off-task.
 
-**"16 of your GOs look the same."**
-- They are separate KEPCO lots, with different models and quantities, each biddable.
+**"Your GOs look the same."**
+- 20 of the 21 GOs on 1 December are KEPCO lots, with different models and quantities, each biddable.
+- Each KEPCO card carries the eligibility note: KEPCO is reported to accept only pre-registered suppliers. **Ask them:** is the client registered with KEPCO?
 - Grouping them into one card is the next presentation change. We chose not to hide lots before you saw them.
 
 **"Is the English invented?"**
@@ -136,7 +143,7 @@ Show `docs/decision-log.md`, entries 17, 21 and 23. Tell three short stories:
 - Assessment stays on Sonnet.
 
 **"What does a day cost?"**
-- $0.74 on 30 November: 92 Claude requests, 16 minutes.
+- $0.75 on 1 December, in Docker: 93 Claude requests, 17 minutes.
 - The spending limit is $5.
 
 **"What if ALIO changes its format?"**
@@ -151,4 +158,5 @@ Show `docs/decision-log.md`, entries 17, 21 and 23. Tell three short stories:
 **"Your fit score is only 0 to 3. Why not a number like 87?"**
 - A finer number would need weights that nobody has validated; ours were made up, so we removed them.
 - The class comes straight from checked facts: in scope, how it is bought, and any doubt. Every card says which.
+- Within a class, tenders are ordered by closing date, soonest first: that is what the account manager acts on.
 - Approvals in `approvals.jsonl` will show whether the account manager accepts "possible" tenders; that is the evidence to refine it with.

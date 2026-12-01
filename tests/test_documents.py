@@ -201,3 +201,23 @@ def test_the_search_word_is_the_reference_number_or_the_longest_word() -> None:
     assert search_word(korail) == "적격)KTX차량출입문개폐장치 승강문장치용회전모터 수리키트"
     for title in (lh, korail):
         assert search_word(title) in title
+
+
+def test_a_file_alio_keeps_gets_alio_link_and_the_no_attachment_entry_is_skipped() -> None:
+    files = [
+        {"fileNm": "입찰설명서.pdf", "fileNo": "3090970"},
+        {"fileNm": "첨부없음", "fileNo": "file URL"},
+    ]
+    fake = FakeAlio(detail_data=detail(refr="https://srm.kepco.net/n?id=1", files=files))
+    (status,), _ = run([notice()], fake)
+    assert [(d.name, d.url) for d in status.documents] == [
+        ("입찰설명서.pdf", "https://www.alio.go.kr/download/download.json?fileNo=3090970")
+    ]
+    assert not any("download.json" in url for url in fake.urls)
+
+
+def test_alio_itself_is_listed_and_not_cleared() -> None:
+    from tender_radar.documents import load_sites
+
+    sites = load_sites(Path(__file__).parents[1] / "config" / "document_sites.toml")
+    assert sites["www.alio.go.kr"].cleared is False

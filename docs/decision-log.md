@@ -131,7 +131,7 @@ An official open-data feed under an open licence counts as allowing automated us
 - **Why:** it lets the whole pipeline be tested, including inside Docker, at no cost. Saved real answers can also be replayed with new rules.
 - **Evidence:** `agent-files-test-20261130` (exit code 0), `replay-20261130`.
 
-## 1 December: fit as a class
+## 1 December: fit as a class, fixes from the live run, Docker
 
 **25. The fit score is a class decided by code, not points.**
 - The classes:
@@ -151,7 +151,7 @@ An official open-data feed under an open licence counts as allowing automated us
 - **Why:** in the Docker live run, 6 lots marked (일반) went to REVIEW as "restricted".
 - **Evidence:** `bidder-limit-check-20261201`, two runs on 35 real titles: (일반) 17 of 17 GO with no limit reason; (지역) 16 of 16 REVIEW with the regional reason.
 
-**27. A product search term blocks a NO-GO that rests only on "excluded equipment".** The tender goes to REVIEW (fit 2, "Other doubts"), and the reason names the term. A service-only or above-52 kV NO-GO is not affected.
+**27. A product search term blocks a NO-GO that rests only on "excluded equipment".** The tender goes to REVIEW (fit 2, "Other doubts"). The reason names the term and keeps every other doubt, such as a regional limit. **Widened by 36** to every exclusion.
 - **Why:** NO-GO must never be a doubt. A title containing `배전반` that Claude labels "protection panel" could still be a board.
 - **Evidence:** `local-check-20261201` (`보호배전반_저주파계전기용`).
 
@@ -168,10 +168,48 @@ An official open-data feed under an open licence counts as allowing automated us
 - **Why:** to save cost and keep paid runs for the image MING will run.
 - **Evidence:** `local-check-20261201`: 10 real ALIO titles; every expected result was checked.
 
+**32. ALIO's attachments are not opened, and no attachment host is cleared, ALIO included.** The quick-view button (`바로보기`) is not used either.
+- ALIO lists 331 attachment files for 73 of the 74 tenders it was asked about. 325 are on buyers' portals, which are not cleared. 5 are on ALIO, but they are the buyers' documents, and ALIO's free-use line covers only works ALIO fully owns.
+- The quick view sends the buyer's file to a third-party viewer with ALIO's API key. It is a side route to the same files.
+- The report lists each file's name and address, and for ALIO-hosted files builds the ALIO address from the file number. Nothing is opened. A "no attachment" placeholder is no longer listed as a document.
+- **Why:** respect logins and terms; the rights in these files are the buyers'.
+- **Evidence:** `docs/sources.md`, "ALIO's attachment section, 2026-12-01"; `alio-attachment-check-20261201`.
+
+**33. Final Docker live run with the key.** Exit code 0: 10,702 records read, 2,603 open, 86 assessed, GO 21, REVIEW 56, NO-GO 9. 93 Claude requests, $0.75, 17 minutes. Every REVIEW has a reason.
+- On Linux the container runs with `--user "$(id -u):$(id -g)"`, so it can write to the mounted `runs` folder.
+- **Evidence:** `20261201T145918491771Z`. Decisions 27 (other reasons kept) and 32 were made after this run, and the run's report predates them.
+
+**34. No ranking within a fit class.** Inside each result and class, tenders are ordered by closing date, soonest first.
+- **Why:** a finer rank would need weights again, the kind removed in 25. The closing date is what the account manager acts on. The real reading load is repeated KEPCO lots (20 of 21 GOs on 1 December), and grouping lots is the next change for that.
+- Approvals in `approvals.jsonl` will show whether a finer order is needed.
+
+## 1 December: fixes from the code review
+
+The review is in `docs/review-2026-12-01.md`. The project lead approved these items on 1 December. They were checked by replaying the live run's saved Claude answers through file mode, with no network (`replay-20261201`): GO 19, REVIEW 61, NO-GO 6, against 21, 56 and 9 in the live run.
+
+**35. Small corrections.**
+- Voltages written with thousands separators (`22,900V`) are read correctly (review A6).
+- `claude-searchbot` and `oai-searchbot` were added to the AI crawler names (C2).
+- Document lookups retry once after 10 seconds on a network or server error; up to 77 lookups a day, so longer waits would add up (B6).
+- The README says that settings are built into the image, so the image must be rebuilt after an edit, and that the $5 limit is per run, with no daily cap (B7, B8).
+- The approvals text says what is true: entries are appended, never rewritten by the program, but the file is plain text; approving a NO-GO is how a person overrules it (B2).
+
+**36. With a core search term, any exclusion gives REVIEW, not NO-GO (review A4).** Claude's "service" or "above 52 kV" reading can be wrong when a title names a board and also a substation voltage.
+- **Cost, seen in the replay:** 3 correct NO-GOs became REVIEW: two supervision services (`책임감리용역`) and one 154 kV protection panel. Accepted: doubt is never NO-GO.
+
+**37. Stable tender IDs (review B1).** The ID is a hash of the title, buyer and closing date, so it is the same on the next day's run. Row numbers moved for 4,299 notices between 30 November and 1 December; reference codes such as `E012608395` repeat across lots. Title, buyer and closing date were unique among the 2,614 open notices of the live run.
+
+**38. Screening covers every title posted since the last complete screened run (review B4).** A missed or failed day no longer loses titles. A run that ended incomplete does not count. Replaces the "new titles only" rule of 30.
+
+**39. Too little time to bid is REVIEW (review A2).** Each card shows the days left. A tender closing in fewer than 3 days (`config/assessment.toml`, `[lead_time]`) gets the reason "closes in N days; check that a bid can be prepared in time". It never turns a NO-GO into REVIEW. In the replay, 2 GOs became REVIEW (1 and 2 days left).
+
+**40. GIS is GO only with a stated voltage (review A3).** GIS is common at 154 kV and above, so a GIS title with no stated voltage is REVIEW. Other in-scope equipment does not need one. The fit 3 label now reads "no doubt found in the text", not "no doubt".
+
+**41. KEPCO's reported supplier registration is an eligibility line on each KEPCO card, not a REVIEW reason (review A1).** The only source is a newspaper report, while the SME rule (23) is law. Making it a reason would have moved 20 of 21 GOs to REVIEW. MING should be asked whether the client is registered with KEPCO.
+
 ## Open
 - **"Up to 20" became all matches:** MING has not been told yet.
 - **TED data:** European notices downloaded by the screening research for offline tests. The use needs confirming or rejecting; the data is kept only in a temporary folder.
 - **PCC consent request:** drafted, not sent. Sending it is the customer's decision.
 - **Hong Kong e-Tendering System:** foreign suppliers may register, but the terms limit use to preparing tenders. The customer should register, not this project.
 - **Korean data.go.kr key:** appears to be unavailable to foreign individuals.
-- **The Docker image has not been built yet.** It is planned for 1 December, first with `--claude-files` and then with the key.

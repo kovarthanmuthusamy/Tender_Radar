@@ -173,11 +173,55 @@ def test_bidder_rule_reasons_make_review_but_never_no_go() -> None:
     assert excluded.result is Result.NO_GO
 
 
-def test_a_core_term_stops_a_no_go_from_the_equipment_label_alone() -> None:
+def test_a_core_term_turns_any_no_go_into_review() -> None:
     relay = decide(assessed(category="protection_relay_or_panel"), core_term="배전반")
     assert relay.result is Result.REVIEW
     assert relay.fit is Fit.POSSIBLE
     assert "`배전반`" in relay.reasons[0]
     assert decide(assessed(category="protection_relay_or_panel")).result is Result.NO_GO
     service = decide(assessed(purchase="service_only"), core_term="배전반")
-    assert service.result is Result.NO_GO
+    assert service.result is Result.REVIEW
+    assert "a service only" in service.reasons[0]
+    assert decide(assessed(purchase="service_only")).result is Result.NO_GO
+
+
+def test_a_core_term_review_keeps_the_other_reasons() -> None:
+    relay = decide(
+        assessed(
+            category="protection_relay_or_panel",
+            requirements=[("bidder_limit", "regional", "지역제한")],
+        ),
+        core_term="배전반",
+    )
+    assert relay.result is Result.REVIEW
+    assert any("who may bid" in reason for reason in relay.reasons), relay.reasons
+
+
+@pytest.mark.parametrize(
+    ("days", "result"), [(0, Result.REVIEW), (2, Result.REVIEW), (3, Result.GO)]
+)
+def test_too_little_time_to_bid_is_review(days: int, result: Result) -> None:
+    decision = decide(assessed(), days_left=days, short_notice_days=3)
+    assert decision.result is result
+    assert decision.days_left == days
+    if result is Result.REVIEW:
+        assert decision.reasons == (
+            f"closes in {days} day{'' if days == 1 else 's'}; check that a bid can be "
+            "prepared in time",
+        )
+
+
+def test_little_time_never_makes_a_no_go_into_review() -> None:
+    no_go = decide(assessed(category="transformer"), days_left=1, short_notice_days=3)
+    assert no_go.result is Result.NO_GO
+
+
+def test_eligibility_notes_are_shown_but_do_not_change_the_result() -> None:
+    (decision,) = decide_all([assessed()], eligibility=lambda notice: ("registration note",))
+    assert decision.result is Result.GO
+    assert decision.eligibility == ("registration note",)
+
+
+def test_a_closing_date_hold_is_not_repeated_as_too_little_time() -> None:
+    decision = decide(assessed(), hold="closes on the run date", days_left=0, short_notice_days=3)
+    assert decision.reasons == ("closes on the run date",)
