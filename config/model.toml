@@ -39,3 +39,12 @@ input = 0.1
 output = 0.5
 cache_write = 0.125
 cache_read = 0.01
+
+# Requirement extraction: a notice text longer than split_above characters is sent in parts of
+# at most part_size characters, cut at line or sentence ends (decision 53). Chosen by the
+# project lead on 2026-12-02 after runs/dataset-check-20261202/split-test: on the 13 long
+# notices of 50, key requirements found rose from 58% to 75% in two runs each, at about 1.8
+# times their cost.
+[requirements]
+split_above = 4000
+part_size = 3000

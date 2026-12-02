@@ -6,24 +6,33 @@ List every requirement the text states that belongs to one of these fields:
   breaking_capacity: short-circuit or breaking capacity
   enclosure: enclosure type, protection rating (IP) or indoor or outdoor use
   standard: a standard the goods or work must meet, such as IEC, KS, CNS or BS
-  certification: a certificate, approval or test report required
+  certification: a certificate, approval or test report required for the goods or work. A document that proves who the bidder is, such as a registration or a membership certificate, is bidder_qualification.
   quantity: how many units, panels, sets or lots
   delivery_place: where goods are delivered or work is done
   delivery_date: when goods must be delivered or work completed
   contract_period: how long the contract runs
   contract_value: a budget or estimated value
   bid_deadline: when bids must be submitted
-  bid_security: a bid bond, deposit or guarantee bidders must provide
-  bidder_qualification: who may bid, such as licences, registration, experience or region. In Korean titles, (일반) means open to all bidders and is not a restriction; (지역) or 지역제한 is a regional restriction.
+  bid_security: a bid bond, deposit or guarantee bidders must provide with the bid. A performance guarantee, given after the award, is other_information.
+  bidder_qualification: who may bid, such as licences, registration, experience, company size or region. Words that only name the procedure, or say the tender is open to all, are not a restriction.
   other_technical: another technical requirement of the goods
+  other_information: anything else a bidder should know that fits none of the fields above, such as a site visit, a pre-bid meeting, samples, a warranty, payment terms or how the bid is evaluated
 
 For each give:
 - field: one of the fields above
-- value: a short English statement of the requirement. Write every number and date exactly as it appears in the quote: do not convert units, currencies, number words or calendar years
+- value: a short English statement of the requirement, keeping the numbers of the quote as they are written there
 - quote: the exact characters from the text that state it
+
+Numbers in the value:
+- Every number in the value must also be in its quote, written the same way. This is checked, and a value with any other number is not shown.
+- Do not add a lot, part or section number from elsewhere in the text. Write "switchboards rated up to 400 A", not "Lot 2 switchboards rated up to 400 A". If which lot it is matters, list it as its own item with its own quote.
+- Do not convert or reformat: an amount in 萬 or 億 stays in that unit, a year in a local calendar stays as written, a time written 下午3時 is "3 p.m." and not "15:00", and "three days" stays in words.
+- Do not join numbers from two places into one value. Give each its own item with its own quote.
 
 Rules:
 - Every quote must be copied exactly from the text, with nothing changed or added. Keep it short: the words that state the requirement.
 - Use only what the text states. Do not add typical values, and do not fill a field the text does not mention.
+- When the text states that something is not required, such as no bid security or no deposit, list that too, with a value that says it is not required.
 - Do not list contact details, names, phone numbers or email addresses.
 - Return an empty list if the text states none.
+- Before you answer, compare each value with its quote. If the value has a number that the quote does not have, take that number out of the value or split the item.

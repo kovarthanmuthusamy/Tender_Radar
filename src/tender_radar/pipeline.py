@@ -17,7 +17,7 @@ from typing import Any
 
 from tender_radar.assess.assessment import Assessment, Outcome, Rules, assess, load_rules
 from tender_radar.assess.llm import Claude, ModelSettings, load_model_settings
-from tender_radar.assess.requirements import extract
+from tender_radar.assess.requirements import Split, extract, load_split
 from tender_radar.collect.documents import DocumentStatus, Site, find_documents, load_sites
 from tender_radar.collect.transport import Transport, retrying
 from tender_radar.core.notice import Notice
@@ -53,6 +53,7 @@ class Settings:
     screening: Instructions
     assessment: Instructions
     requirements: Instructions
+    split: Split
     rules: Rules
     sites: dict[str, Site]
     bidders: BidderRules
@@ -65,6 +66,7 @@ def load_settings(config: Path) -> Settings:
         screening=load_instructions(config / "prompts" / "screening.txt"),
         assessment=load_instructions(config / "prompts" / "assessment.txt"),
         requirements=load_instructions(config / "prompts" / "requirements.txt"),
+        split=load_split(config / "model.toml"),
         rules=load_rules(config / "assessment.toml"),
         sites=load_sites(config / "document_sites.toml"),
         bidders=load_bidder_rules(config / "bidder_rules.toml"),
@@ -196,7 +198,8 @@ def run_agent(
         for d in decisions
         if d.result is not Result.NO_GO and d.assessment.outcome is Outcome.ASSESSED
     ]
-    extracted = {e.notice: e for e in extract(wanted, claude, settings.requirements)}
+    found_text = extract(wanted, claude, settings.requirements, settings.split)
+    extracted = {e.notice: e for e in found_text}
     unextracted = sum(e.status.startswith("not extracted") for e in extracted.values())
     if unextracted and claude is not None:
         outcome.incomplete.append(f"{unextracted} notices' requirements were not extracted")

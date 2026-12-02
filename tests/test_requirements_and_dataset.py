@@ -59,7 +59,8 @@ def test_checked_requirements_are_kept_and_the_rest_listed() -> None:
         ("standard", "KS C IEC 62271-200"),
         ("quantity", "4 panels"),
     ]
-    assert len(result.not_verified) == 3
+    # The wrong 1250 A shares its quote with the checked 630 A, which is the one kept.
+    assert len(result.not_verified) == 2
 
 
 def fake(body: Any) -> Any:
@@ -167,7 +168,72 @@ def test_quotes_may_differ_only_in_spacing_and_character_width() -> None:
     assert not quoted_in("  ", source)
 
 
-def test_a_converted_number_is_still_refused() -> None:
-    result = check(notice(), "總價350萬元", answer(("contract_value", "3.5 million", "350萬元")))
-    assert result.items == ()
-    assert result.not_verified
+def test_english_with_a_number_not_in_the_quote_is_not_shown_but_the_quote_is_kept() -> None:
+    from tender_radar.decide.decision import NO_ENGLISH
+    from tender_radar.output.cards import _text_requirements
+
+    # Seen on Claude Sonnet, 1 December: a converted unit and an added lot number.
+    text = "總價350萬元. Lot 4: typically at 132kV"
+    result = check(
+        notice(),
+        text,
+        answer(
+            ("contract_value", "3.5 million", "350萬元"),
+            ("rated_voltage", "Lot 4 works at 132kV", "typically at 132kV"),
+        ),
+    )
+    assert [(i.field, i.value, i.quote) for i in result.items] == [
+        ("contract_value", None, "350萬元"),
+        ("rated_voltage", None, "typically at 132kV"),
+    ]
+    assert result.not_verified == ()
+    lines = _text_requirements(result)
+    assert any("350萬元" in line and NO_ENGLISH in line for line in lines)
+    assert not any("3.5 million" in line or "Lot 4" in line for line in lines)
+
+
+def test_checked_english_wins_over_none_for_the_same_quote() -> None:
+    result = check(
+        notice(),
+        TEXT,
+        answer(
+            ("rated_current", "1250 A", "정격전류 630A"),
+            ("rated_current", "630 A", "정격전류 630A"),
+        ),
+    )
+    assert [(i.value, i.quote) for i in result.items] == [("630 A", "정격전류 630A")]
+
+
+def test_other_information_is_checked_and_shown_only_when_found() -> None:
+    from tender_radar.output.cards import _text_requirements
+
+    result = check(
+        notice(),
+        TEXT,
+        answer(
+            ("other_information", "Delivery to the test substation", "납품: 시험변전소"),
+            ("other_information", "5 samples required", "견본 5개"),
+        ),
+    )
+    assert [(i.field, i.quote) for i in result.items] == [("other_information", "납품: 시험변전소")]
+    assert len(result.not_verified) == 1
+    lines = _text_requirements(result)
+    found = lines.index("  - Other information found:")
+    assert "납품: 시험변전소" in lines[found + 1]
+    plain = check(notice(), TEXT, answer(("rated_current", "630 A", "정격전류 630A")))
+    assert not any("Other information" in line for line in _text_requirements(plain))
+
+
+def test_the_instructions_ask_for_no_added_numbers_and_for_stated_non_requirements() -> None:
+    text = load_instructions(ROOT / "config/prompts/requirements.txt").text
+    assert "Every number in the value must also be in its quote" in text
+    assert "not required" in text
+    assert "other_information" in text
+    assert "일반" not in text
+
+
+def test_a_performance_guarantee_and_bidder_documents_have_their_own_fields() -> None:
+    # The verifier test of 2 December: both were filed in the wrong field.
+    text = load_instructions(ROOT / "config/prompts/requirements.txt").text
+    assert "A performance guarantee, given after the award, is other_information." in text
+    assert "membership certificate, is bidder_qualification." in text
