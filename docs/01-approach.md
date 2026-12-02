@@ -21,12 +21,13 @@
 - **Model:**
   - **Screening:** Claude Haiku, about 1 cent a day.
   - **Assessment:** Claude Sonnet. It names the equipment, says whether the tender is a part or a whole product and how it is bought, says what any voltage describes, and lists the requirements stated.
-  - **Requirement extraction from full text,** when a source has full text. Tested on real Taiwan notices: 28 of 28 expected fields found.
+  - **Requirement extraction from full text,** when a source has full text. Tested on 50 real UK notices: 88% of the key requirements reached the card, 75% under the right field (`docs/04-requirements-test.md`).
 - **Rule:** no model output reaches the report unless code has found its quote in the source.
 - **No dataset patches.** A wrong result is fixed by improving a general question and checking it against the whole evaluation set, never by a word list for one case. Only law the model cannot know, such as Korea's SME-only product list, is kept as data.
 
 ## What the agent decides alone
 - **NO-GO,** but only with a checked reason that nothing in scope is bought: a service only, excluded equipment, or equipment above 52 kV. It is listed in one table, so a person can overrule it.
+  - **Limit:** "excluded equipment" rests on Claude's category for each item, and a quote proves the words, not the category. On 2 Dec, 13 of 32 NO-GOs rested on "other equipment" alone. Most were right, such as a crane and portable test kits, but a contactor, a current indicator and a substation diagnosis system were among them. The NO-GO table is short so that it can be read.
 - **Order, fit class, and what to look up.**
 - **What it never decides:**
   - GO is a recommendation.
@@ -53,10 +54,10 @@ The account manager reads the top; the regional lead can audit everything.
 | Noise | Share of GO and REVIEW the account manager rejects (`approvals.jsonl`) | Not measured yet: no approvals so far |
 | Speed | Days from publication to the report | Daily run; new titles screened the same day |
 | Invented facts | Code checks every quote and number against the source; a person spot-checks the reading | Every fact shown has its quote, found in the source by code. The check proves the words are there, not that Claude read them right; that is why the quote is always shown |
-| Runs unattended | Exit code: 0 complete, 2 incomplete with the reason stated | Docker, 1 Dec: exit 0. 2,655 open tenders → 93 assessed → 22 GO, 63 REVIEW, 8 NO-GO; $0.80; 17 minutes |
-| Spec coverage | Tenders with full documents vs titles only | 0 full, 85 titles only. ALIO lists the attachments, but in the check of 1 Dec, 325 of 331 were on buyers' portals, none cleared |
+| Runs unattended | Exit code: 0 complete, 2 incomplete with the reason stated | Docker, 2 Dec: exit 0. 2,689 open tenders → 114 assessed → 27 GO, 55 REVIEW, 32 NO-GO; $0.46; 18 minutes |
+| Spec coverage | Tenders with full documents vs titles only | 0 full, 82 titles only. ALIO lists the attachments, but in the check of 1 Dec, 325 of 331 were on buyers' portals, none cleared. Extraction from full text is tested separately (`docs/04-requirements-test.md`) |
 
 ## Stack
-Python 3.12 in Docker, the official Anthropic SDK with structured outputs, and 380 tests that use a fake Claude. It is plain code rather than an agent framework, because the steps are fixed and each must be reproducible. Sources: ALIO, which lists the bids of Korean public institutions such as KEPCO and Korail (not the national KONEPS system), and Hong Kong's GLD feed.
+Python 3.12 in Docker, the official Anthropic SDK with structured outputs, and 410 tests that use a fake Claude. It is plain code rather than an agent framework, because the steps are fixed and each must be reproducible. Sources: ALIO, which lists the bids of Korean public institutions such as KEPCO and Korail (not the national KONEPS system), and Hong Kong's GLD feed.
 
 **In production:** the tenders that matter sit behind supplier logins. The customer's own accounts would feed the same collection step, for example Hong Kong's e-Tendering System, which foreign suppliers may join, or PCC with its consent. Assessment would not change.

@@ -247,9 +247,95 @@ The review is in `docs/review-2026-12-01.md`. The project lead approved these it
 
 **49. Screening stays on new titles.** Screening every title daily would make Sonnet assess the same carried-over flagged tenders every day, about $1 more a day, until assessments are stored and reused (roadmap, D1). The rule is general: titles posted since the last complete screened run.
 
+## 1 December: dataset check of the full-text requirements
+
+**50. Four fixes and one new field, from a check on three new datasets.** Datasets: Taiwan port agency notices (full text), UK Find a Tender (full text) and Taiwan PCC July (titles only). Results are in `runs/dataset-check-20261201/RESULTS.md`; the labels were written blind.
+- **Other equipment** (air conditioning, tools) now counts as outside the scope when Claude quotes that the contract buys equipment. Before, it never ruled a tender out, and most of the false REVIEWs and pass-to-pass flips came from it.
+- **Not required:** extraction now lists stated non-requirements, such as "no bid bond". Before, one pass listed them and the other did not, so bid security was found in 4 of 9 notices in one pass and 9 of 9 in the other.
+- **The Korean (일반)/(지역) hint** left in the extraction prompt is replaced by the general wording used in the assessment (47).
+- **The reason "an answer's quote is not in the notice"** also covered failed number checks. It now reads "an answer did not pass the check against the notice and was ignored".
+- **New field `other_information`:** anything else a bidder should know that fits no field, such as the award method, a site visit or payment terms. It is quote-checked like every field. Cards show it under "Other information found" only when there is some.
+- **Lot numbers:** both prompts now say to use no number that is not in the quote. That alone did not fix it on Sonnet: Claude still added lot numbers, converted 350萬 into "3.5 million" and joined numbers from two places, and the number check dropped those true facts (12 of 152 items, including the 132 to 400 kV ratings).
+- **So a requirement whose quote checks out is now always kept.** If Claude's English has a number that is not in the quote, only the quote is shown, with "English not shown: it had numbers not in the quote". Every number shown is still in the source. On the same Sonnet answers, re-checked: 0 rejected, 12 kept with only the quote, key requirements found 82 of 99 (was 78), rated voltage 5 of 5 (was 2).
+- **Evidence:** a real Sonnet 5.5 run on the 22 full-text notices on 1 December cost $0.19 (`spec-api/`). It found 78 of 99 key requirements and bid security 9 of 9, and produced 37 other-information items. An end-to-end uk-fts run cost $0.08 (`e2e-api/`).
+
+**51. The extraction prompt has its own short section on numbers in the value.** It has one rule for each kind of added number seen: a lot number taken from elsewhere, a converted unit or date, and numbers from two sentences joined into one value. It ends with a check of each value against its quote before answering. The examples are made up, not taken from the test notices.
+- **Evidence:** real Sonnet 5.5, the 22 full-text notices (`runs/dataset-check-20261201/prompt-test/`, about $0.19 a run).
+  - English hidden for added numbers: 9 to 12 per run (6 to 7%) with the earlier wording, and 5 (3.2%) in two runs of this one.
+  - Key requirements found: 80 to 83 of 99 with the earlier wording, and 79 to 82 with this one.
+- **A stricter version did no better** (7 hidden; "the value says only what its own quote says"). What is left is Claude summing up two sentences under a short quote. Better wording does not remove that. The code rule of decision 50 keeps those facts, with only their quote shown.
+- **A second quote per item was tried and not adopted** (2 December). The schema gained an optional `second_quote`, and the number check accepted a number found in either quote.
+  - Claude used it on 8 items in one run and on none in the other.
+  - It used it only where the English already passed the check, for example to name the lot a voltage belongs to. On the items it was meant to fix, it never gave the second quote that holds the missing number.
+  - English hidden: 6 and 6, against 5 and 5 with this wording. Key requirements found: 77 and 75 of 99, against 82 and 79.
+  - The schema stays at one quote per item (`prompt-test/v4a`, `v4b`, $0.36).
+
+**52. No second Claude pass to check each requirement. Two field definitions are sharper instead.** (2 December)
+- **What was tried:** a verifier, Sonnet 5.5 with the full text, judged each item whose English is shown. It could only take away: hide English, or flag a field.
+- **Evidence** (`runs/dataset-check-20261201/verify-test/`, two runs, $0.29), read by hand:
+  - Of 152 items, 23 were flagged (15%), and the two runs flag 19 to 20 of the same items.
+  - English that states something false: none.
+  - Most "partly" flags were true facts from another line, which the verifier's own rules allow.
+  - Real problems: 2 field errors and 3 small omissions.
+  - Hiding on its flags would have hidden about 18 correct English values. It costs about 80% of the extraction again.
+- **The change:** the two real errors were fixed in the extraction prompt.
+  - bid_security is what is given with the bid, and a performance guarantee (履約保證金) is other_information.
+  - A document that proves who the bidder is, such as a membership certificate (會員證), is bidder_qualification, not certification.
+- **Test** (`prompt-test/v5`, one run, $0.19):
+  - All 4 performance guarantees moved to other_information, and the membership certificate moved to bidder_qualification.
+  - English hidden for added numbers: 4 (2.6%).
+- **The labels were corrected for the same error.** The blind labeller had filed the 4 performance guarantees as bid_security. The original file is kept, and the corrected copy is `labels/expected-requirements-corrected.json`.
+  - Key requirements found against the corrected labels: 80 of 99, against 79 and 76 for the earlier wording.
+- **What stays a known limit:** a quote that is real but read the wrong way. The card always shows the quote next to the English, and a person approves before anything reaches a buyer.
+
+## 2 December: a second test set, and long notices read in parts
+
+**53. A full text longer than 4,000 characters is sent to Claude in parts of up to 3,000 characters, and the items of all parts are merged.** Chosen by the project lead.
+- **Why:** on a new set of 50 UK electrical notices, Claude dropped items from lists when it read a long notice in one request. In notices over 4,000 characters it found 29% of key requirements nowhere: value bands, the regions of each lot, county lists, and a standard deep in a paragraph. In shorter notices the figure was 11–14%.
+- **How:**
+  - Cuts fall after a line break, otherwise after a sentence end, otherwise after a space. The parts join back to exactly the text.
+  - Each part is sent with the tender title and "part k of n", and its quotes are checked against that part.
+  - If any part fails, the notice is not extracted, so a partial list never looks complete.
+  - The merge keeps one item per field and fact: one quote inside the other, or the same checked English. It keeps the longer quote, and checked English wins over none. English taken from the shorter quote stays checked, because that quote lies inside the longer one.
+  - A text that is not split is sent exactly as before.
+  - The 60,000-character cap stays.
+  - The settings are in `config/model.toml` under `[requirements]`.
+- **Evidence** (`runs/dataset-check-20261202/`, real Sonnet 5.5, blind labels by a separate subagent):
+  - On the 13 long notices, the key requirements found in the right field rose from 57–58% (2 runs whole) to 74–76% (2 runs split). Those found nowhere fell from 29% to 13–15%.
+  - The built version, run on all 50 notices: key requirements found in the right field 75% (68% before), and on the card under any field 88% (81% before). English hidden for added numbers: 2.7%.
+  - Cost $0.52 against $0.40 for the 50 notices. The long notices cost about 1.8 times as much.
+- **Cost on the card:** long notices show about 16 items instead of 9. The merge removes about 60% of the repeated facts. The rest quote different places in the text, for example the same sentence under two lots.
+- **What the test set showed about the source:** UK notice texts almost never state ratings. Only 7 of 108 electrical tender notices do; the specifications are in the tender documents. Rating fields there are empty because the source text has none.
+
+## 2 December: preparing the delivery
+
+**54. The report counts tenders with notice text apart from tenders with titles only.** Found while preparing the UK example report.
+- **Why:** on a full-text source, the report said "15 had titles only" and headed each card's requirements "from the title", although Claude had read the notice text. Both were wrong, and MING asked for exactly this count.
+- **How:**
+  - Document coverage now reads "full documents", "the notice text but no documents" and "titles only". The JSON has a new count, `notice_text_only`.
+  - A card with notice text heads its first block "from the title and notice text", and its technical line points to the requirements from the notice text.
+  - A title-only report, such as every ALIO run, is worded exactly as before.
+- **Evidence:** `examples/uk-requirements-test/report.md`; a test in `tests/test_report.py`.
+
+**55. In the assessment, English with a number that is not in its quote is withheld for every requirement kind.** Chosen by the project lead.
+- **Why:** the assessment checked numbers only for quantity and model codes. On the UK example, 5 of 47 other items had English that added a number, for example "Royal Glamorgan Hospital (Lot 2)" from the quote "Royal Glamorgan Hospital", and "split into 12 lots" from "The framework will be split into the following lots:". They are probably true, but the quote shown does not prove them. On the 1 December ALIO run, 0 of 214 had this.
+- **How:** the same rule as requirement extraction (decision 50). The quote is kept and shown with "English not shown: it had numbers not in the quote". Quantity and model codes are still rejected, as before.
+- **Evidence:** `examples/uk-requirements-test/`; a test in `tests/test_assessment.py`.
+
+**56. The requirement test is shown to MING as a labelled test, not as live data.** Chosen by the project lead.
+- **Why:** the live Korean source gives titles only, so the live report cannot show requirement extraction on full text.
+- **How:** `docs/04-requirements-test.md` gives the method, the numbers and the limits. `examples/uk-requirements-test/` holds a full run on 50 real UK notices (Open Government Licence) that was made without contact details. `tests/test_examples.py` fails if any committed example contains an email address or phone number.
+
+**57. Kept: a tender whose only equipment is "other equipment" can be NO-GO (decision 50).** Chosen by the project lead.
+- **Seen on the final live run** (`runs/20261202T163948435307Z`, GO 27, REVIEW 55, NO-GO 32): 13 of the 32 NO-GOs rested on Claude labelling every item "other equipment", which the prompt defines as clearly not electrical power equipment.
+  - Most were right: a hoist crane, portable partial-discharge test kits, aviation lights.
+  - Some were electrical items outside the product scope: neutral grounding resistors, a pole-mounted voltage regulator, line fuses.
+  - Three could be in scope: a contactor (`CMA접촉기`), a current indicator (`전류지시계`) and a substation diagnosis system (`변전소 종합 예방진단 시스템`).
+- **Choice:** keep the rule and state the limit, rather than send all 13 to REVIEW. It is a question for MING in the walkthrough.
+- **The live report predates decision 55:** it was made by the image built before that fix. One English value in it adds a number: "annual unit price for 2026" from `'26년 연간단가`. Today's code would withhold that English and show only the quote.
+
 ## Open
 - **"Up to 20" became all matches:** MING has not been told yet.
-- **TED data:** European notices downloaded by the screening research for offline tests. The use needs confirming or rejecting; the data is kept only in a temporary folder.
 - **PCC consent request:** drafted, not sent. Sending it is the customer's decision.
 - **Hong Kong e-Tendering System:** foreign suppliers may register, but the terms limit use to preparing tenders. The customer should register, not this project.
-- **Korean data.go.kr key:** appears to be unavailable to foreign individuals.
+- **Korean specifications:** the official PPS bid-notice API on data.go.kr is free, lists no usage restrictions and returns attachment links (checked 2 December). Open: whether a foreign individual can get a key, whether it answers from outside Korea, and whether the g2b terms allow automatic download of the attachments. Apify was checked the same day and not used: its Korean actors wrap this API, and its Japanese actors read kkj.go.jp, whose robots.txt disallows all crawlers.

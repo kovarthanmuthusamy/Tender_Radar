@@ -4,7 +4,7 @@ These are speaker notes for presenting to MING Labs. Each block gives the time, 
 
 **Before the call:**
 - Run once on the day: `docker run --rm --user "$(id -u):$(id -g)" -e ANTHROPIC_API_KEY -v "$PWD/runs:/app/runs" tender-radar`.
-- Keep the new run folder open. If anything fails, show the final 1 December Docker run, `runs/20261201T162018727290Z`.
+- Keep the new run folder open. If anything fails, show the final Docker run of 2 December, `runs/20261202T163948435307Z`.
 - Have these open:
   - `report.md` from that run
   - `docs/01-approach.md`
@@ -35,7 +35,7 @@ These are speaker notes for presenting to MING Labs. Each block gives the time, 
 
 **Say:**
 - "Each tender traces to the record number and the SHA-256 of the file we downloaded."
-- "The final run in Docker on 1 December: 2,655 open tenders, 93 assessed, 22 GO, 63 REVIEW, 8 NO-GO, 17 minutes, $0.80. Every REVIEW states its reason."
+- "The final run in Docker on 2 December: 2,689 open tenders, 114 assessed, 27 GO, 55 REVIEW, 32 NO-GO, 18 minutes, $0.46. Every REVIEW states its reason."
 
 **Show:** `runs/<run>/selection.json`. "Every open notice is listed with why it was or was not selected. Nothing is dropped silently."
 
@@ -54,15 +54,20 @@ These are speaker notes for presenting to MING Labs. Each block gives the time, 
 **3. Keywords and a cheap model, together.**
 - "Keywords alone missed real tenders: 분전함 boxes, and 配電設備 in Taiwan, where they found 1 of 3 clear fits."
 - "The model alone also missed: Haiku said 'no' to 3 relevant tenders that keywords caught. So we use both, and screening can only add."
-- "Haiku screens only the day's new titles: 390 titles for $0.01 on 1 December. If a day is missed, the next run screens everything since the last complete run; on a first run it screens them all."
+- "Haiku screens only the day's new titles: 430 titles for $0.01 on 2 December. If a day is missed, the next run screens everything since the last complete run; on a first run it screens them all."
 
 **4. Specs from titles only, said plainly.**
-- "The tenders that matter sit behind supplier logins, as you said. For Korea, 0 of 85 GO and REVIEW tenders had full documents, and the report says so."
+- "The tenders that matter sit behind supplier logins, as you said. For Korea, 0 of 82 GO and REVIEW tenders had full documents on 2 December, and the report says so."
 - "ALIO shows an attachment list, but 325 of its 331 files sit on the buyers' portals, none of them cleared. We list each file's name and address and open none."
-- "Extraction itself is built and tested: on real Taiwan notices it found 28 of 28 expected fields. Any number it cannot find in its quote is rejected."
+- "Extraction itself is built and tested on full-text sources. We show it as a test, not as live data."
+  - **Show:** `examples/uk-requirements-test/report.md`, a full run on 50 real UK electrical notices (Find a Tender, Open Government Licence).
+  - "Against 233 key requirements marked by a separate labeller, 88% reached the card and 75% were under the right field. Every quote shown is checked word for word against the notice."
+  - "On the first test set, a second Claude pass checked the English of 152 items and flagged 23. We read those 23 by hand: none stated anything false. The other 129 were not read by a person."
+  - "About 1 in 8 key requirements is still missed, so the card always links the full notice."
+  - Details and limits: `docs/04-requirements-test.md`.
 
 ## 7:30–10:30 · Things we found on real data (the honest part)
-Show `docs/decision-log.md`, entries 17, 21, 23, 26 and 47. Tell five short stories:
+Show `docs/decision-log.md`, entries 17, 21, 23, 26, 47 and 57. Tell five short stories, then name one limit:
 
 **"GIS"**
 - On the first live run it caused 24 selections and none was GO: the university DGIST, geographic information systems, and 170 kV GIS.
@@ -87,6 +92,11 @@ Show `docs/decision-log.md`, entries 17, 21, 23, 26 and 47. Tell five short stor
 - "Those fixes worked, but each was a word list for one dataset: Korean words for GIS software, 감리 for supervision, a hint about (일반). They would not help with a Japanese source."
 - "We replaced them with general questions, such as 'does this contract buy any equipment? quote it', and tested both versions on 165 labelled tenders from Korea and Taiwan, including a month neither version had seen."
 - "The general version caught the same 26 of 26 clear fits, gave one more correct GO and one less false REVIEW, and needed no word lists."
+
+**A limit we kept on purpose** (entry 57)
+- NO-GO for "excluded equipment" rests on Claude's category for each item. A quote proves the words are in the title, not that the category is right.
+- On 2 December, 13 of 32 NO-GOs rested on "other equipment" alone. Most were right: a crane, portable test kits, aviation lights. A contactor, a current indicator and a substation diagnosis system were among them too.
+- "Sending all 13 to REVIEW would make the list noisier every day. We kept the NO-GO table short and readable instead. Do you agree, or should these be REVIEW?"
 
 **Say:** "Each fix came from reading real output, and each has a test."
 
@@ -131,7 +141,9 @@ Show `docs/decision-log.md`, entries 17, 21, 23, 26 and 47. Tell five short stor
 - **Standard libraries for the plumbing:** `httpx` and `tenacity` for downloads, `protego` for robots.txt (with our strict AI-crawler rule kept on top), `pydantic` for settings, the `logging` module with JSON output, and `zoneinfo` with `holidays` before any country with daylight saving time is added.
 - **Document lookups** stay while they give the attachment list and the titles-only count. They can be switched off until a buyer portal is cleared.
 - **The quote check** proves the quoted words are in the source, not that Claude read them right. A stricter rule, such as an equipment quote having to contain a search term, would stop screening from ever finding a GO, so the limit is stated instead of hidden.
-- **Brittle points, said openly:** ALIO's download and its undocumented detail requests can change without notice. A daily format check with an alert is the mitigation; the official PPS procurement API needs a data.go.kr key, which appears to be unavailable to foreign individuals.
+- **Korean specifications, first:** the official PPS (조달청) bid-notice API on data.go.kr is free, lists "이용허락범위 제한 없음" (no usage restrictions) and returns links to the specification attachments. Before building it: a data.go.kr key (sign-up may need Korean identity verification), a test that it answers from outside Korea, and a reading of the g2b terms (조달청고시 제2026-28호) for the attachment downloads.
+  - We checked Apify on 2 December: every Korean actor wraps this same API (1–2 users each, no ratings), and every Japanese actor reads kkj.go.jp, whose robots.txt disallows all crawlers. Neither is used.
+- **Brittle points, said openly:** ALIO's download and its undocumented detail requests can change without notice. A daily format check with an alert is the mitigation.
 
 ---
 
@@ -141,11 +153,10 @@ Show `docs/decision-log.md`, entries 17, 21, 23, 26 and 47. Tell five short stor
 - The model is used where language is the problem: what is bought, and what a voltage describes.
 - Plain code is cheaper to run, easier to audit, and can't wander off-task.
 
-**"Your GOs look the same."** (if asked about the 1 December report)
-- 21 of the 22 GOs in the final 1 December run are KEPCO tenders, 16 of them lots of one load-break switch buy, with different models and quantities, each biddable.
+**"Your GOs look the same."**
+- 24 of the 27 GOs in the final 2 December run are KEPCO tenders, 16 of them lots of one load-break switch buy, with different models and quantities, each biddable.
 - Lots of one buy now share one card, with a row per lot and its own ID: the 16-lot load-break switch buy is one card. Nothing is hidden, and each lot is approved on its own.
 - Each KEPCO card carries the eligibility note: KEPCO is reported to accept only pre-registered suppliers. **Ask them:** is the client registered with KEPCO?
-- Grouping them into one card is the next presentation change. We chose not to hide lots before you saw them.
 
 **"Is the English invented?"**
 - English values are Claude's wording, and every number in them is checked against the quote.
@@ -161,7 +172,8 @@ Show `docs/decision-log.md`, entries 17, 21, 23, 26 and 47. Tell five short stor
 - Assessment stays on Sonnet.
 
 **"What does a day cost?"**
-- $0.80 on 1 December, in Docker: 101 Claude requests (8 Haiku, 93 Sonnet), 17 minutes.
+- $0.46 on 2 December, in Docker: 123 Claude requests (9 Haiku, 114 Sonnet), 18 minutes. The fixed instructions are cached, so an assessment costs about $0.004.
+- A tender with full notice text costs about $0.01 more for requirement extraction (`docs/04-requirements-test.md`).
 - The spending limit is $5.
 
 **"What if ALIO changes its format?"**
@@ -170,6 +182,7 @@ Show `docs/decision-log.md`, entries 17, 21, 23, 26 and 47. Tell five short stor
 
 **"Japan? China?"**
 - Japan's procurement portal sends even its robots.txt to a login page, and its old procurement API was merged into the portal.
+- The SME Agency's tender portal (kkj.go.jp) has an API in the government catalogue, but its robots.txt disallows all crawlers. We follow robots.txt, so it is a question for the customer, not something we work around. Apify's Japanese tender tools all read that host.
 - Mainland China blocked our requests.
 - Both are listed in `docs/sources.md` with what was tried.
 

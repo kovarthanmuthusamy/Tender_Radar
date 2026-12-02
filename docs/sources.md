@@ -689,3 +689,11 @@ Checked on 2026-11-29 to test the agent outside East Asia. Neither is used by th
 |---|---|
 | EU TED, `ted.europa.eu` | `robots.txt` returned HTTP 429 from CloudFront on the first request, with no body. Treated as a block; nothing more was sent. `api.ted.europa.eu` and `docs.ted.europa.eu` had no `robots.txt` or `tdmrep.json`. The reuse terms are only on `ted.europa.eu`, so TED is not cleared. Local copies: `runs/ted-check-20261129/` |
 | UK Find a Tender, `www.find-tender.service.gov.uk` | No `robots.txt` or `tdmrep.json`. The developer page says notice data is under the Open Government Licence. The terms allow reuse under that licence, offer feeds for applications, and prohibit crawling that impairs or disrupts the service. Passes for test use; no notice data downloaded. Local copies: `runs/uk-fts-check-20261129/` |
+
+**Find a Tender downloads for the requirement tests.** Both used the OCDS release package API with `limit=100` and cursor paging. Every page states the Open Government Licence v3.0. Each request is logged with its time, status, URL and SHA-256 in `requests.tsv`.
+- **1 December:** 15 requests (`runs/dataset-check-20261201/uk-fts/`).
+  - With `stages=tender`, the API returned 1,221 releases for May to December 2026, almost all from Scottish buyers.
+- **2 December:** 31 requests (`runs/dataset-check-20261202/uk-equip/`).
+  - Without a stage filter, one day (30 November) held 443 releases, with buyers across the UK.
+  - Paging back from 30 November, 2 seconds apart, got HTTP 429 at the 31st request, with `retry-after: 120`. The rate limit is about 30 requests in two minutes. Nothing more was sent. A later download should leave 5 to 10 seconds between requests.
+- **Finding:** of 1,660 tender notices, 108 have an electrical CPV, and only 7 state any rating or standard in their text. UK notices keep technical specifications in tender documents on buyer portals, which usually need a login and were not opened.

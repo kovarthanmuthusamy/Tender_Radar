@@ -55,10 +55,10 @@ Each tender in the report has an ID for this. It stays the same from day to day 
 2. **Select** (code). Keeps open notices with a product search term. The terms are in `config/product_profile.toml`. Capital-letter terms such as GIS match only as whole words. There are no per-word ignore rules: Claude's assessment decides, for example, that a GIS database is a service or that a 170 kV GIS is above the scope.
    **Screen** (Claude Haiku, batches of 50). Reads the open titles without a search term that were posted since the last complete screened run (all of them on the first run in an output folder), so a missed day loses nothing, and flags possible fits. It can only add notices, never remove one.
 3. **Assess** (Claude Sonnet, one request per notice). General questions in any language: what equipment is named, whether any equipment is bought at all, whether it is a part, how it is bought, what any voltage describes, who may bid, the other requirements the title states, and an English title. Every answer must quote the notice exactly. The fixed instructions are cached, so each later request reads them at a fraction of the price.
-4. **Check** (code). Every quote must appear in the notice; spacing, line breaks next to Chinese, Japanese or Korean letters, and dash variants may differ, but letters and digits must match exactly. A quantity or a model code in Claude's English must use only numbers from its quote. Anything else is ignored and listed as not verified.
+4. **Check** (code). Every quote must appear in the notice; spacing, line breaks next to Chinese, Japanese or Korean letters, and dash variants may differ, but letters and digits must match exactly. A quantity or a model code in Claude's English must use only numbers from its quote, or the answer is ignored and listed as not verified. For any other requirement, English with a number that is not in its quote is not shown; the quote is.
 5. **Decide** (code). NO-GO only with a checked reason that nothing in scope is bought: Claude quoted that no equipment is bought, all named equipment is outside the scope, or the equipment is above 52 kV. GO needs complete in-scope equipment bought directly, with no doubt. Everything else is REVIEW, with its reasons, including a stated limit on who may bid, a product on Korea's SME-only list, and a tender closing in fewer than 3 days. If the title has a core product search term, Claude's reading alone cannot make it NO-GO, unless Claude quoted that no equipment is bought. Supply through a contractor is its own REVIEW group. Each card shows the days left and, for KEPCO, a note on supplier registration. Each tender also gets a fit class: 3 strong, 2 possible, 1 weak, 0 none. The rules are in `config/assessment.toml`.
 6. **Find documents** (code). For GO and REVIEW tenders, finds the buyer's notice and document names. Documents are downloaded only from buyer portals cleared in `config/document_sites.toml`.
-7. **Report** (code). Missing requirements say "not in source". The report counts tenders with full documents and with titles only. Lots of one buy (same buyer, closing date, result and title apart from reference code, model and quantity) share one card with a row and an ID per lot. Each card says whether the tender is new or carried over.
+7. **Report** (code). Missing requirements say "not in source". Anything else Claude found in a notice's full text that fits no requirement field is listed under "Other information found", quote-checked like the rest. A full text longer than 4,000 characters is read in parts of up to 3,000 characters (set in `config/model.toml`), and the items of all parts are merged, so a fact repeated lot by lot is shown once. The report counts tenders with full documents and with titles only. Lots of one buy (same buyer, closing date, result and title apart from reference code, model and quantity) share one card with a row and an ID per lot. Each card says whether the tender is new or carried over.
 
 Claude's settings, including the spending limit per run, are in `config/model.toml`. Its instructions are in `config/prompts/`.
 
@@ -66,12 +66,14 @@ The settings files are copied into the Docker image when it is built. After edit
 
 ## Cost
 
-Measured on the final Docker live run of 1 December 2026 (runs/20261201T162018727290Z, 17 minutes). Assessment uses Claude Sonnet 5.5, and screening uses Claude Haiku 5.5 on the day's new titles (390 titles, $0.01). The first run in an output folder screens every open title without a search term, so it costs more, mostly in assessing the extra tenders it flags:
+Measured on the final Docker live run of 2 December 2026 (runs/20261202T163948435307Z, 18 minutes). Assessment uses Claude Sonnet 5.5, and screening uses Claude Haiku 5.5 on the day's new titles (430 titles, $0.01). The fixed instructions are cached, so each assessment costs about $0.004. The first run in an output folder screens every open title without a search term, so it costs more, mostly in assessing the extra tenders it flags:
 
 | Selection | Claude requests | Estimated cost per run |
 |---|---|---|
-| screened (default) | 101 (8 Haiku screening, 93 Sonnet assessments) | $0.80 |
-| keywords | 74 (30 November) | about $0.63 |
+| screened (default) | 123 (9 Haiku screening, 114 Sonnet assessments) | $0.46 |
+| keywords | 74 (30 November, before caching) | about $0.63 |
+
+A source with full notice text adds requirement extraction, about $0.01 per GO or REVIEW tender (`docs/04-requirements-test.md`).
 
 Costs are estimates from token counts and the prices in `config/model.toml`. Real billing is in the Claude Console. A run stops sending requests at $5. The limit is per run: there is no daily cap, so each extra run on the same day can spend up to $5 more.
 
@@ -93,6 +95,8 @@ Costs are estimates from token counts and the prices in `config/model.toml`. Rea
 |---|---|
 | `docs/01-approach.md` | The approach on one page |
 | `docs/03-walkthrough.md` | Notes for the 15-minute walkthrough, with the roadmap |
+| `docs/04-requirements-test.md` | How well requirement extraction works, tested on 72 real full-text notices |
+| `examples/uk-requirements-test/` | The full agent run on 50 real UK notices: a test, not live data |
 | `docs/decision-log.md` | Every decision, why it was made and its evidence |
 | `docs/sources.md` | Every source checked, its terms and access signals, and why it was used or not |
 | `docs/review-2026-12-01.md` | Our own code review of 1 December; the fixes are in the decision log |
