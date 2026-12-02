@@ -102,6 +102,7 @@ def test_sections_counts_and_approval_appear() -> None:
         "review": 1,
         "no_go": 1,
         "full_documents": 0,
+        "notice_text_only": 0,
         "titles_only": 2,
         "titles_only_by_reason": {"buyer portal not cleared": 2},
         "not_screened": 0,
@@ -316,3 +317,28 @@ def test_lots_are_grouped_even_when_claudes_english_differs() -> None:
         reasons=("x: `(지역)` (English by Claude, not evidence: regional restriction)",),
     )
     assert lot_key(worded) == lot_key(reworded)
+
+
+def test_a_tender_with_notice_text_is_not_counted_or_shown_as_titles_only() -> None:
+    import dataclasses
+
+    # A full-text source (such as Find a Tender): the notice text is read, documents are not.
+    with_text = decision("합성 분전반 19면 구매", position=1)
+    described = dataclasses.replace(
+        with_text.assessment.notice,
+        description=(SourceText("description", "ko", "합성 분전반 19면, 정격전류 630A"),),
+    )
+    with_text = dataclasses.replace(
+        with_text, assessment=dataclasses.replace(with_text.assessment, notice=described)
+    )
+    title_only = decision("합성 배전반 4면 구매", position=2)  # another buy, not a lot
+    md, data = report(with_text, title_only)
+    assert (
+        "**0 had full documents**, **1 had the notice text but no documents** and "
+        "**1 had titles only**" in md
+    )
+    assert data["counts"]["notice_text_only"] == 1 and data["counts"]["titles_only"] == 1
+    assert md.count("- Key requirements from the title and notice text:") == 1
+    assert md.count("- Key requirements from the title:") == 1
+    assert "documents not reached; see the requirements from the notice text below" in md
+    assert 'Every requirement not in the title or notice text is marked "not in source"' in md

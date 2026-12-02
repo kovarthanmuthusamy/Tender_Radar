@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from tender_radar.assess.assessment import Outcome
-from tender_radar.assess.requirements import Extracted
+from tender_radar.assess.requirements import Extracted, full_text
 from tender_radar.collect.documents import Access, DocumentStatus
 from tender_radar.core.notice import Notice
 from tender_radar.decide.decision import Decision, Result, ordered
@@ -191,13 +191,29 @@ def _no_go_table(decisions: Sequence[Decision]) -> list[str]:
     return md
 
 
+def _coverage(selected: int, documents: int, text: int, titles: int) -> str:
+    """The document coverage line MING asked for: full documents against titles only."""
+    if not text:
+        return (
+            f"Of {selected} GO and REVIEW tenders, **{documents} had full documents** and "
+            f"**{titles} had titles only**."
+        )
+    return (
+        f"Of {selected} GO and REVIEW tenders, **{documents} had full documents**, "
+        f"**{text} had the notice text but no documents** and **{titles} had titles only**."
+    )
+
+
 def _unavailable_table(
-    unreached: Sequence[Decision], documents: Mapping[Notice, DocumentStatus]
+    unreached: Sequence[Decision],
+    documents: Mapping[Notice, DocumentStatus],
+    some_text: bool = False,
 ) -> list[str]:
     """GO and REVIEW tenders whose documents were not reached, with what ALIO lists."""
+    where = "title or notice text" if some_text else "title"
     md = [
         "Tenders whose documents the agent could not reach. Every requirement not in the "
-        'title is marked "not in source". The account manager can open these by hand.',
+        f'{where} is marked "not in source". The account manager can open these by hand.',
         "",
         "| Title | Portal | Why | Documents listed (not opened) | Links |",
         "|---|---|---|---|---|",
@@ -249,6 +265,8 @@ def build(
         if (s := documents.get(d.assessment.notice)) and s.access is Access.FULL_DOCUMENTS
     ]
     unreached = [d for d in selected if d not in reached]
+    # Of those, the tenders whose source gave notice text beyond the title, which is read.
+    with_text = [d for d in unreached if full_text(d.assessment.notice)]
     why = Counter(
         str(s.why) if (s := documents.get(d.assessment.notice)) else "document status not checked"
         for d in unreached
@@ -264,8 +282,7 @@ def build(
     md += [
         "## Document coverage",
         "",
-        f"Of {len(selected)} GO and REVIEW tenders, **{len(reached)} had full documents** and "
-        f"**{len(unreached)} had titles only**.",
+        _coverage(len(selected), len(reached), len(with_text), len(unreached) - len(with_text)),
         "",
     ]
     md += [f"- {reason}: {n}" for reason, n in sorted(why.items())]
@@ -276,7 +293,7 @@ def build(
     md += [f"## NO-GO ({counts[Result.NO_GO]})", ""]
     md += _no_go_table(decisions)
     md += ["", "## Requirements not available", ""]
-    md += _unavailable_table(unreached, documents)
+    md += _unavailable_table(unreached, documents, bool(with_text))
     md += ["", "## Problems", ""]
     md.append(f"- Not screened by Claude: {len(not_screened)}")
     md += [f"  - {code(s.notice.title[0].value)}: {s.note}" for s in not_screened]
@@ -305,7 +322,8 @@ def build(
             "review": counts[Result.REVIEW],
             "no_go": counts[Result.NO_GO],
             "full_documents": len(reached),
-            "titles_only": len(unreached),
+            "notice_text_only": len(with_text),
+            "titles_only": len(unreached) - len(with_text),
             "titles_only_by_reason": dict(why),
             "not_screened": len(not_screened),
             "not_assessed": len(not_assessed),

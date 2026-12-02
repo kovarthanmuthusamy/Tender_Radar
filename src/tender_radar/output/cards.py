@@ -9,10 +9,10 @@ from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from tender_radar.assess.assessment import REQUIREMENT_KINDS, Flag, Outcome
-from tender_radar.assess.requirements import FIELDS, Extracted
+from tender_radar.assess.requirements import EXTRA, FIELDS, Extracted, full_text
 from tender_radar.collect.documents import Access, DocumentStatus
 from tender_radar.core.notice import Notice
-from tender_radar.decide.decision import ENGLISH, Decision, Fit, Result
+from tender_radar.decide.decision import Decision, Fit, Result, english
 from tender_radar.output.format import NOT_IN_SOURCE, TECHNICAL, code, link, tender_id, trace
 from tender_radar.output.lots import lots
 
@@ -59,7 +59,7 @@ def requirements(decision: Decision) -> list[tuple[str, str]]:
         item = found.get(kind)
         label = kind.replace("_", " ").capitalize()
         rows.append(
-            (label, f"{code(item.quote)} ({ENGLISH}: {item.value})" if item else NOT_IN_SOURCE)
+            (label, f"{code(item.quote)} ({english(item.value)})" if item else NOT_IN_SOURCE)
         )
     return rows
 
@@ -73,11 +73,15 @@ def _text_requirements(found: Extracted | None) -> list[str]:
         return [*lines, f"  - {found.status}"]
     by_field: dict[str, list[str]] = {}
     for item in found.items:
-        by_field.setdefault(item.field, []).append(f"{code(item.quote)} ({ENGLISH}: {item.value})")
+        by_field.setdefault(item.field, []).append(f"{code(item.quote)} ({english(item.value)})")
     for name in FIELDS:
         label = name.replace("_", " ").capitalize()
         shown = "; ".join(by_field[name]) if name in by_field else NOT_IN_SOURCE
         lines.append(f"  - {label}: {shown}")
+    # Facts outside the fields above: listed only when Claude found some.
+    if EXTRA in by_field:
+        lines.append("  - Other information found:")
+        lines += [f"    - {row}" for row in by_field[EXTRA]]
     if found.truncated:
         lines.append("  - Note: the text was too long and only its start was read")
     if found.not_verified:
@@ -183,13 +187,20 @@ def card(
         lines.append("- Why not GO: " + "; ".join(decision.reasons))
     lines.append(f"- Fit: {int(decision.fit)}, {decision.fit.label}")
     lines.append(f"- Reasoning: {decision.reasoning}")
-    lines.append("- Key requirements from the title:")
-    lines += [f"  - {label}: {value}" for label, value in requirements(decision)]
-    access = (
-        "documents reached"
-        if status and status.access is Access.FULL_DOCUMENTS
-        else f"{NOT_IN_SOURCE}; documents not reached"
+    # Claude's assessment reads the title and, when the source gives one, the notice text.
+    has_text = bool(full_text(notice))
+    lines.append(
+        "- Key requirements from the title and notice text:"
+        if has_text
+        else "- Key requirements from the title:"
     )
+    lines += [f"  - {label}: {value}" for label, value in requirements(decision)]
+    if status and status.access is Access.FULL_DOCUMENTS:
+        access = "documents reached"
+    elif has_text:
+        access = "documents not reached; see the requirements from the notice text below"
+    else:
+        access = f"{NOT_IN_SOURCE}; documents not reached"
     lines.append(f"  - {TECHNICAL}: {access}")
     lines += _text_requirements(extracted.get(notice))
     if a.not_verified:
