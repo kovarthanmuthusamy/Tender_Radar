@@ -35,6 +35,13 @@ ORDER = (Result.GO, Result.REVIEW, Result.NO_GO)
 # Claude's English for a quoted value. Its numbers are checked against the quote, its words are
 # not, so the quote is the fact and the English only a translation.
 ENGLISH = "English by Claude, not evidence"
+# Shown instead of Claude's English when that English had a number that is not in the quote.
+NO_ENGLISH = "English not shown: it had numbers not in the quote"
+
+
+def english(value: str | None) -> str:
+    """Claude's checked English with its label, or why it is not shown."""
+    return f"{ENGLISH}: {value}" if value is not None else NO_ENGLISH
 
 
 class Fit(IntEnum):
@@ -117,7 +124,7 @@ def reasoning(assessment: Assessment) -> str:
     for requirement in assessment.requirements:
         parts.append(
             f"{requirement.kind.replace('_', ' ').capitalize()}: `{requirement.quote}` "
-            f"({ENGLISH}: {requirement.value})"
+            f"({english(requirement.value)})"
         )
     if assessment.exclusions:
         parts.append("Excluded: " + "; ".join(assessment.exclusions))
@@ -131,7 +138,7 @@ def _reason(flag: Flag, assessment: Assessment) -> str:
     if flag is not Flag.BIDDER_RESTRICTION:
         return str(flag)
     stated = [
-        f"`{r.quote}` ({ENGLISH}: {r.value})"
+        f"`{r.quote}` ({english(r.value)})"
         for r in assessment.requirements
         if r.kind == "bidder_limit"
     ]

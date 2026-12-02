@@ -58,7 +58,7 @@ Give a quote: the exact characters from the text that show it. Leave it empty on
   bidder_limit: a limit the text states on who may bid, such as a region, licence, registration, maker or company-size limit. Words that name the type of competition, or say the tender is open or general, are not a limit; but a competition open only to small or medium companies is a company-size limit. Titles often carry short procurement tags, in brackets or joined by underscores, slashes or commas; read every tag in such a list, including the last one, as the full procurement term it abbreviates before deciding whether it limits who may bid
   contract_type: the kind of contract or price, such as an annual unit price or lump sum
   delivery_place: where the goods go, such as a site or substation name
-- value: a short English description of the fact. For quantity and model_or_type_code, write every number exactly as it appears in the quote
+- value: a short English description of the fact. For quantity and model_or_type_code, write every number exactly as it appears in the quote, and use no number that is not in the quote, such as a lot number from elsewhere in the text
 - quote: the exact characters from the text that state it
 Return an empty list if the text states none. Do not add facts the text does not state.
 

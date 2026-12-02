@@ -167,6 +167,27 @@ def test_requirements_are_kept_only_when_quote_and_numbers_check_out() -> None:
     assert Flag.BIDDER_RESTRICTION in result.flags
 
 
+def test_descriptive_english_with_an_added_number_is_withheld_and_its_quote_kept() -> None:
+    from tender_radar.decide.decision import NO_ENGLISH, decide
+    from tender_radar.output.cards import requirements
+
+    # Seen on the UK example of 2 December: "(Lot 2)" added to a quote that has no lot number.
+    title = "합성 분전반 19면 (시험SS)"
+    result = evaluate(
+        notice(title),
+        answer(requirements=[("delivery_place", "test substation (Lot 2)", "시험SS")]),
+        RULES,
+    )
+    assert [(r.kind, r.value, r.quote) for r in result.requirements] == [
+        ("delivery_place", None, "시험SS")
+    ]
+    assert result.not_verified == ()
+    decision = decide(result)
+    assert f"`시험SS` ({NO_ENGLISH})" in decision.reasoning
+    assert "Lot 2" not in decision.reasoning
+    assert ("Delivery place", f"`시험SS` ({NO_ENGLISH})") in requirements(decision)
+
+
 @pytest.mark.parametrize(
     ("purchase", "flagged"),
     [("works_with_supply_stated", True), ("works_supply_not_shown", True), ("unclear", False)],
@@ -268,3 +289,23 @@ def test_gis_without_a_voltage_is_decided_like_any_other_equipment() -> None:
         RULES,
     )
     assert any("above 52 kV" in item for item in above.exclusions)
+
+
+@pytest.mark.parametrize(
+    ("bought", "excluded"), [(("yes", "19면"), True), (("unclear", ""), False)]
+)
+def test_other_equipment_is_outside_the_scope_only_when_claude_quoted_that_it_is_bought(
+    bought: tuple[str, str], excluded: bool
+) -> None:
+    # The dataset check of 1 December: air conditioning or line tools alone stayed REVIEW.
+    result = evaluate(
+        notice(), answer(equipment=[("other_equipment", "분전반")], bought=bought), RULES
+    )
+    assert ("all named equipment is outside the product scope" in result.exclusions) is excluded
+
+
+def test_a_failed_number_check_is_not_called_a_missing_quote() -> None:
+    requirements = [("quantity", "Lot 4: 19 panels", "19면")]
+    result = evaluate(notice(), answer(requirements=requirements), RULES)
+    assert Flag.UNCHECKED_ANSWER in result.flags
+    assert "quote" not in Flag.UNCHECKED_ANSWER.value

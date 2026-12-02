@@ -62,7 +62,8 @@ WORKS = ("works_with_supply_stated", "works_supply_not_shown")
 EQUIPMENT_BOUGHT = ("yes", "no", "unclear")
 NO_EQUIPMENT_BOUGHT = "no equipment is bought"
 # Requirement kinds whose digits are the fact itself: every number in Claude's English must be
-# in the quote. For descriptive kinds the quote is the evidence and the English is a label.
+# in the quote, or the answer is rejected. For the other kinds the quote is the evidence: English
+# with a number that is not in the quote is withheld and the quote is kept (as in requirements.py).
 NUMERIC_KINDS = ("quantity", "model_or_type_code")
 
 
@@ -113,7 +114,7 @@ class Flag(StrEnum):
     PART_OR_KIT = "spare part or kit, not complete equipment"
     VOLTAGE_UNCLEAR = "a voltage is written but it is not clear what it describes"
     BIDDER_RESTRICTION = "the text states a restriction on who may bid"
-    UNCHECKED_ANSWER = "an answer's quote is not in the notice and was ignored"
+    UNCHECKED_ANSWER = "an answer did not pass the check against the notice and was ignored"
 
 
 @dataclass(frozen=True)
@@ -179,8 +180,9 @@ class Quoted:
 @dataclass(frozen=True)
 class Requirement:
     kind: str
-    value: str
-    """Claude's English wording, checked: every number in it appears in the quote."""
+    value: str | None
+    """Claude's English wording, checked: every number in it appears in the quote. None when
+    the English had a number that is not in the quote; the quote is still shown."""
     quote: str
 
 
@@ -299,6 +301,10 @@ def evaluate(notice: Notice, answer: dict[str, Any], rules: Rules) -> Assessment
             not_verified.append(f"{kind} {value!r}: quote not in the notice: {quote!r}")
         elif kind in NUMERIC_KINDS and not _numbers(value) <= _numbers(quote):
             not_verified.append(f"{kind} {value!r}: has numbers that are not in {quote!r}")
+        elif not _numbers(value) <= _numbers(quote):
+            # For example "Royal Glamorgan Hospital (Lot 2)" from the quote "Royal Glamorgan
+            # Hospital": probably true, but not shown by the quote, so only the quote is kept.
+            requirements.append(Requirement(kind, None, quote))
         else:
             requirements.append(Requirement(kind, value, quote))
 
@@ -313,13 +319,17 @@ def evaluate(notice: Notice, answer: dict[str, Any], rules: Rules) -> Assessment
         scope = Scope.NONE
 
     # 4. Exclusions: checked reasons that nothing in scope is bought. They lead to NO-GO.
-    exclusions = []
-    if categories and all(c in rules.excluded for c in categories):
-        exclusions.append(EXCLUDED_EQUIPMENT)
     # Claude's checked answer to "does this contract buy any equipment?" is the one test for
     # "nothing is bought". A quoted "no" is firm: a product search term does not override it.
     asked = answer["equipment_bought"]
     bought = checked("equipment bought", asked["answer"], asked["quote"], ("unclear",))
+    # Other equipment (air conditioning, tools) is outside the scope only when Claude quoted
+    # that the contract buys equipment; otherwise it stays a doubt. Every category here has
+    # passed the quote check, since a failed quote turns into "unclear".
+    outside = rules.excluded | (rules.other if bought.answer == "yes" else frozenset())
+    exclusions = []
+    if categories and all(c in outside for c in categories):
+        exclusions.append(EXCLUDED_EQUIPMENT)
     firm = bought.answer == "no"
     if firm:
         exclusions.append(f"{NO_EQUIPMENT_BOUGHT} (`{bought.quote}`)")

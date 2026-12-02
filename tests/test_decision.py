@@ -67,7 +67,7 @@ def test_go_needs_complete_in_scope_equipment_bought_directly_with_no_doubt() ->
         ({"category": "electricity_meter"}, "not enough information"),
         ({"voltage": ("unclear", "23kV")}, "not clear what it describes"),
         ({"requirements": [("bidder_limit", "regional", "지역제한")]}, "who may bid"),
-        ({"quote": "없는 말"}, "quote is not in the notice"),
+        ({"quote": "없는 말"}, "did not pass the check against the notice"),
     ],
 )
 def test_any_doubt_sends_it_to_review(changes: dict[str, Any], reason: str) -> None:
