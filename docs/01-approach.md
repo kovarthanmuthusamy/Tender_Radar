@@ -27,7 +27,7 @@
 
 ## What the agent decides alone
 - **NO-GO,** but only with a checked reason that nothing in scope is bought: a service only, excluded equipment, or equipment above 52 kV. It is listed in one table, so a person can overrule it.
-  - **Limit:** "excluded equipment" rests on Claude's category for each item, and a quote proves the words, not the category. On 3 Dec, 7 of 36 NO-GOs rested on "other equipment" alone: three portable partial-discharge test kits, a lift, grounding rods, a UPS and a 600 V bus duct. On 2 Dec it was 13 of 32, and a contactor, a current indicator and a substation diagnosis system were among them. The NO-GO table is short so that it can be read.
+  - **Limit:** "excluded equipment" rests on Claude's category for each item, and a quote proves the words, not the category. On 3 Dec, 8 of 38 NO-GOs rested on "other equipment" alone: three portable partial-discharge test kits, two LED light fittings, a lift, a UPS and a 600 V bus duct. On 2 Dec it was 13 of 32, and a contactor, a current indicator and a substation diagnosis system were among them. The NO-GO table is short so that it can be read.
 - **Order, fit class, and what to look up.**
 - **What it never decides:**
   - GO is a recommendation. From a title only, it means "a strong fit by its title: open the documents", not "bid". Ratings, standards and who may bid are rarely in a title, and are marked "not in source".
@@ -54,7 +54,7 @@ The account manager reads the top; the regional lead can audit everything.
 | Noise | Share of GO and REVIEW the account manager rejects (`approvals.jsonl`) | Not measured yet: no approvals so far |
 | Speed | Days from publication to the report | Daily run; new titles screened the same day |
 | Invented facts | Code checks every quote and number against the source; a person spot-checks the reading | Every fact shown has its quote, found in the source by code. The check proves the words are there, not that Claude read them right; that is why the quote is always shown |
-| Runs unattended | Exit code: 0 complete, 2 incomplete with the reason stated | 3 Dec, run locally: exit 0. 2,898 open tenders → 119 assessed → 26 GO, 57 REVIEW, 36 NO-GO; $0.47; 19 minutes. In Docker on 2 Dec: exit 0, 27 GO, 55 REVIEW, 32 NO-GO |
+| Runs unattended | Exit code: 0 complete, 2 incomplete with the reason stated | 3 Dec, run locally: exit 0. 2,898 open tenders → 121 assessed → 25 GO, 58 REVIEW, 38 NO-GO; $0.48; 20 minutes. In Docker on 2 Dec: exit 0, 27 GO, 55 REVIEW, 32 NO-GO |
 | Spec coverage | Tenders with full documents vs titles only | 0 full, 83 titles only. ALIO lists the attachments, but in the check of 1 Dec, 325 of 331 were on buyers' portals, none cleared. Extraction from full text is tested separately (`docs/04-requirements-test.md`). So today a GO is a reason to open the documents, not to bid. This follows from public sources only and respecting buyer portals' terms, as the brief requires |
 
 ## Stack

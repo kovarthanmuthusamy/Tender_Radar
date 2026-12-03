@@ -375,11 +375,20 @@ The review is in `docs/review-2026-12-01.md`. The project lead approved these it
   - cost for 50: $0.53, $0.62, $1.20; time 4.6, 5.3, 11.2 minutes;
   - items 439, 514, 558; near-duplicate pairs 33, 48, 52.
 
-  Medium scored 179 on 2 December by the same script, so the gain of 19 is well beyond run-to-run variation. It is in delivery places, standards and contract values.
+  The gain is in delivery places, standards and contract values. Medium scored 179 on 2 December by the same script, so its run-to-run variation is small. xhigh's is larger on long notices (see decision 64), so the size of the gain is uncertain: one 50-notice run per effort.
 - **How:** `config/model.toml` has `effort = "xhigh"` under `[requirements]`. Extraction sends it with each request; assessment keeps the main effort. Without the setting, extraction uses the main effort as before. A value the API does not accept stops the run before any request.
 - **Cost on live runs:** none today. ALIO gives titles only, so the live run sends no extraction requests. A full-text source would cost about $0.025 per GO or REVIEW tender instead of $0.01.
-- **The UK example** in `examples/uk-requirements-test/` was rerun with this setting on 3 December: 15 notices extracted, 177 items (125 before), 6 with the English withheld, 0 quotes rejected, $0.57.
+- **The UK example** was rerun with this setting on 3 December (15 notices extracted, 177 items, $0.57) and then again with decision 64's labels; the second run is the one delivered.
 - **Evidence:** tests in `tests/test_requirements_split.py`. One run per effort, and the labels are a stand-in agent's, not yet checked by a person.
+
+**64. Claude's English is labelled "MT"; the delivered reports are fresh runs that use it.** Chosen by the project lead.
+- **Why:** "English by Claude, not evidence" stood beside every quote: 221 times in the live report. It made the cards hard to read.
+- **How:** each translation now says "MT": `19면` (MT: 19 panels), and "English (MT)" for a title. The top of every report says once: "**MT** = machine translation by Claude. It is not evidence: the quoted source text is." English with a number not in its quote is shown as "MT not shown: it had numbers not in the quote". This replaces the labels of decision 28; the rule is unchanged. The JSON keys keep their full names.
+- **Fresh runs, not edited reports:** both delivered reports were rerun with the API, so they come straight from the delivered code.
+  - **Live,** `runs/20261203T175212579676Z`, run locally with Python: exit 0. Same source files as the run of decision 62 (identical SHA-256). 2,898 open, 121 assessed (96 keyword, 25 flagged by screening 538 titles), GO 25, REVIEW 58, NO-GO 38. 132 Claude requests (11 Haiku, 121 Sonnet), $0.48, 20 minutes. 0 not screened, 0 not assessed, 0 answers that failed the quote check, 0 failed lookups. It replaces the run of decision 62 as `02-live-run-2026-12-03`; the cleaned Hong Kong feed is unchanged, since the feed is byte-identical.
+  - **UK example,** `runs/uk-example-mt-20261203`: 23 assessed, GO 1, REVIEW 13, NO-GO 9; 14 notices extracted at xhigh, 131 items, 2 with the English withheld, 0 quotes rejected; 48 requests, $0.51. Its README lists what differs from 2 December.
+- **Seen in the reruns:** extraction at xhigh varies between runs on long notices. On one framework notice (RM4S) the first xhigh run found 12 of 12 labelled key requirements and the second 4 of 12. Both runs still beat medium on the notices all three extracted (51 and 42 of 54, against 39). Recorded in `docs/04-requirements-test.md`.
+- **Evidence:** tests in `tests/test_report.py` and `tests/test_decision.py`.
 
 ## Open
 - **"Up to 20" became all matches:** MING has not been told yet.

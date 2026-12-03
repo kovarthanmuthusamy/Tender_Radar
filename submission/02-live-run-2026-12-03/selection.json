@@ -14,7 +14,7 @@
       "attribution": "Source: ALIO (공공기관 경영정보 공개시스템), bid notice list from alio.go.kr.",
       "access_evidence": "docs/sources.md, KR-5",
       "saved_file": "kr-alio/bid-list.csv",
-      "fetched_at": "2026-12-03T16:25:47.016653+00:00",
+      "fetched_at": "2026-12-03T17:52:12.579146+00:00",
       "sha256": "f4fa3b80b0d4244d49d820833a2e5bc0a2a6fec6558105684e617f427d1512e6",
       "file_generated_at": null,
       "counts": {
@@ -37,7 +37,7 @@
       "attribution": "Source: Government Logistics Department, obtained through DATA.GOV.HK. The Government of the Hong Kong Special Administrative Region and the relevant organisations own the intellectual property rights in the data.",
       "access_evidence": "docs/sources.md, HK-1",
       "saved_file": "hk-gld/feed.xml",
-      "fetched_at": "2026-12-03T16:25:52.129608+00:00",
+      "fetched_at": "2026-12-03T17:52:16.790162+00:00",
       "sha256": "b76e14475990afb7f86d204dc6680a473a71df0e83769727f88648b1ac05e0af",
       "file_generated_at": "2026-12-04T00:01:12+08:00",
       "counts": {
@@ -50,7 +50,7 @@
     }
   ],
   "rule": {
-    "run_at": "2026-12-03T16:25:52.129608+00:00"
+    "run_at": "2026-12-03T17:52:16.790162+00:00"
   },
   "counts": {
     "records": 10882,

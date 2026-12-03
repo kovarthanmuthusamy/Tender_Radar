@@ -4,7 +4,7 @@ The three deliverables from the brief, plus the agent as a ready-built Docker im
 
 | Brief | Where |
 |---|---|
-| 01 One page: the approach | `01-approach.md` |
+| 01 One page: the approach | `01-approach.pdf` |
 | 02 A working slice: 20+ real, live tenders | `02-live-run-2026-12-03/report.md` |
 | 03 The 15-minute walkthrough | In the call |
 | Rerun on the next day's tenders | `tender-radar-image.tar.gz`. See "Run it" below |
@@ -23,6 +23,7 @@ docker run --rm --user "$(id -u):$(id -g)" -e ANTHROPIC_API_KEY -v "$PWD/runs:/a
 - `--user` lets the container write its output to your `runs/` folder (needed on Linux).
 - The key is read only from `ANTHROPIC_API_KEY`. It is never written to a file, log or report.
 - The image is built for x86-64 Linux (`linux/amd64`). On a Mac with Apple silicon, Docker Desktop runs it under emulation, which is slower.
+- The first run in a new `runs/` folder screens every open title once: about 40 minutes and under $1. Later runs screen only the titles posted since the last complete run.
 
 Each run downloads that day's notices and writes a new folder under `runs/`:
 
@@ -66,28 +67,26 @@ Add these after `tender-radar` in the `docker run` command:
 
 ## Cost
 
-Measured on the live run of 3 December 2026 (19 minutes). Assessment uses Claude Sonnet 5.5, and screening uses Claude Haiku 5.5 on the day's new titles (538 titles, $0.015). The fixed instructions are cached, so each assessment costs about $0.004.
+Estimated total per daily run, from the live run (121 tenders assessed, 83 of them GO or REVIEW):
 
-| Selection | Claude requests | Estimated cost per run |
+| Run | Total per run | Per tender |
 |---|---|---|
-| screened (default) | 130 (11 Haiku screening, 119 Sonnet assessments) | $0.47 |
-| keywords | 74 (30 November, before caching) | about $0.63 |
+| Without documents: requirements from the titles (the current sources) | $0.48 | about $0.004 |
+| With documents: requirements also read from each GO and REVIEW tender's full text | about $2.50 | about $0.028 per GO or REVIEW tender; about $0.004 for the rest |
 
-Sonnet runs at effort medium for assessment and at xhigh for requirement extraction from full text, which found more key requirements in a test (decision 63). The live Korean source gives titles only, so it has no extraction requests; a full-text source adds about $0.025 per GO or REVIEW tender.
-
-Costs are estimates from token counts and the prices in `config/model.toml`. Each run records its estimate in `agent.json`. Real billing is in the Claude Console. The agent has no spending limit: a run sends every request it needs.
+Reading the full text adds about $0.024 per GO or REVIEW tender, as measured on 50 real UK notices; longer documents cost more. Each run records its own estimate in `agent.json`.
 
 ## 02: the live run of 3 December 2026
 
-- **Run at** 2026-12-03 16:25:52 UTC, on ALIO (South Korea, public institutions) and the GLD tender feed (Hong Kong), with the same code that is in the image.
-- **Result:** 119 tenders assessed: GO 26, REVIEW 57, NO-GO 36. 130 Claude requests, estimated cost $0.47, 19 minutes. Exit code 0: every title was screened and every selected tender assessed.
+- **Run at** 2026-12-03 17:52:16 UTC, on ALIO (South Korea, public institutions) and the GLD tender feed (Hong Kong), with the same code that is in the image.
+- **Result:** 121 tenders assessed: GO 25, REVIEW 58, NO-GO 38. 132 Claude requests, estimated cost $0.48, 20 minutes. Exit code 0: every title was screened and every selected tender assessed.
 - **What each tender shows:**
   - **GO and REVIEW,** in `report.md`: one card each, with fit class, key requirements, reasoning with exact source quotes, source link and a trace to the record in the saved source file. Days left are counted from the run date.
-  - **NO-GO:** one table in `report.md`, with buyer, closing date and the checked reason. Each row has the tender's ID, so a person can overrule it. Its fit (0), reasoning and trace are in `report.json`, which holds all 119 tenders.
+  - **NO-GO:** one table in `report.md`, with buyer, closing date and the checked reason. Each row has the tender's ID, so a person can overrule it. Its fit (0), reasoning and trace are in `report.json`, which holds all 121 tenders.
 - **Requirements come from titles only.** The live Korean source gives titles only, and the report says so for all 83 GO and REVIEW tenders. Extraction from full notice text is shown separately, as a labelled test on 50 real UK notices:
   - `examples/uk-requirements-test/`
   - `docs/04-requirements-test.md`
-- **Run with Python, not inside Docker.** The image holds the same code. The last live run inside Docker was on 2 December, with earlier code (`docs/decision-log.md`, decisions 57 and 62).
+- **Also run inside the submitted image,** in an empty `runs/` folder: exit code 0. A first run screens every open title once (2,806 here), so it assessed 217 tenders: GO 26, REVIEW 105, NO-GO 86. 274 Claude requests, estimated cost $0.85, 39 minutes. Later runs screen only the titles posted since the last complete run.
 
 ### Evidence files
 
@@ -118,13 +117,13 @@ Costs are estimates from token counts and the prices in `config/model.toml`. Eac
 
 | Document | What it is |
 |---|---|
-| `01-approach.md` | The approach on one page |
-| `docs/decision-log.md` | Every decision, why it was made and its evidence |
-| `docs/sources.md` | Every source checked, its terms and access signals, and why it was used or not |
+| `01-approach.pdf` | The approach on one page |
+| `docs/decision-log.md` | The ten key decisions and why they were made |
+| `docs/sources.md` | The two sources used, their terms and access signals, and why the other sources checked are not used |
 | `docs/04-requirements-test.md` | How well requirement extraction works, tested on 72 real full-text notices |
 | `examples/uk-requirements-test/` | The full agent run on 50 real UK notices: a test, not live data |
 
-The decision log and sources name some files that are not in this folder, such as tests, local run folders and our questions to you. They are available on request.
+The full decision log, the full source check with every request, and the local run folders are available on request.
 
 ## What is not included
 
