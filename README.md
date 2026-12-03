@@ -66,11 +66,11 @@ The settings files are copied into the Docker image when it is built. After edit
 
 ## Cost
 
-Measured on the live run of 3 December 2026 (runs/20261203T202300824862Z, 19 minutes). Assessment uses Claude Sonnet 5.5, and screening uses Claude Haiku 5.5 on the day's new titles (538 titles, $0.015). The fixed instructions are cached, so each assessment costs about $0.004. The first run in an output folder screens every open title without a search term, so it costs more, mostly in assessing the extra tenders it flags:
+Measured on the live run of 3 December 2026 (runs/20261203T213823444166Z, 19 minutes). Assessment uses Claude Sonnet 5.5, and screening uses Claude Haiku 5.5 on the day's new titles (538 titles, $0.015). The fixed instructions are cached, so each assessment costs about $0.004. The first run in an output folder screens every open title without a search term, so it costs more, mostly in assessing the extra tenders it flags:
 
 | Selection | Claude requests | Estimated cost per run |
 |---|---|---|
-| screened (default) | 130 (11 Haiku screening, 119 Sonnet assessments) | $0.47 |
+| screened (default) | 133 (11 Haiku screening, 122 Sonnet assessments) | $0.48 |
 | keywords | 74 (30 November, before caching) | about $0.63 |
 
 A source with full notice text adds requirement extraction, about $0.025 per GO or REVIEW tender, at effort xhigh (`docs/04-requirements-test.md`). The live Korean source gives titles only, so it has no extraction requests.

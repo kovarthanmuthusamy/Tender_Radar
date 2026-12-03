@@ -27,7 +27,7 @@
 
 ## What the agent decides alone
 - **NO-GO,** always with a checked reason that nothing in scope is bought: a service only, excluded equipment, or equipment above 52 kV. All NO-GOs sit in one short table with their IDs, so a person can review and overrule any of them in a minute.
-  - "Excluded equipment" rests on Claude's category for each item, which is why the table stays short and easy to check. In the latest run, 5 of 36 NO-GOs rested on "other equipment" alone: portable partial-discharge test kits, LED floodlights, a lift and grounding rods.
+  - "Excluded equipment" rests on Claude's category for each item, which is why the table stays short and easy to check. In the latest run, 6 of 37 NO-GOs rested on "other equipment" alone: portable partial-discharge test kits, LED light fittings, a lift and grounding rods.
 - **Order, fit class, and what to look up.**
 - **What stays with people:**
   - GO is a recommendation. From a title, it means "a strong fit: open the documents". Ratings, standards and who may bid are shown wherever the source states them, and marked "not in source" otherwise.
@@ -55,8 +55,8 @@ The account manager reads the top; the regional lead can audit everything.
 | Noise | Share of GO and REVIEW the account manager rejects (`approvals.jsonl`) | Tracked from the first approvals |
 | Speed | Days from publication to the report | Daily run; new titles screened the same day |
 | Invented facts | Code checks every quote and number against the source; a person spot-checks the reading | Every fact shown carries its quote, matched to the source by code. The quote is always on the card, so a reader can confirm Claude's reading at a glance |
-| Runs unattended | Exit code: 0 complete, 2 incomplete with the reason stated | Exit 0 on both runs. Daily run: 2,898 open tenders → 119 assessed → 25 GO, 58 REVIEW, 36 NO-GO; $0.47; 19 minutes. First run of the submitted Docker image, which screens every open title once: 200 assessed → 26 GO, 103 REVIEW, 71 NO-GO; $0.80; 36 minutes |
-| Spec coverage | Tenders with full documents vs titles only | 83 GO and REVIEW tenders, all assessed from their titles. ALIO lists every attachment with its address (325 of 331 on buyers' portals), ready to open once a portal is cleared, and full-text extraction is built and tested (`docs/04-requirements-test.md`). A GO is the signal to open the documents. This keeps to public sources and buyer portals' terms, as the brief requires |
+| Runs unattended | Exit code: 0 complete, 2 incomplete with the reason stated | Exit 0 on both runs. Daily run: 2,898 open tenders → 122 assessed → 26 GO, 59 REVIEW, 37 NO-GO; $0.48; 19 minutes. First run of the submitted Docker image, which screens every open title once: 206 assessed → 26 GO, 107 REVIEW, 73 NO-GO; $0.81; 37 minutes |
+| Spec coverage | Tenders with full documents vs titles only | 85 GO and REVIEW tenders, all assessed from their titles. ALIO lists every attachment with its address (325 of 331 on buyers' portals), ready to open once a portal is cleared, and full-text extraction is built and tested (`docs/04-requirements-test.md`). A GO is the signal to open the documents. This keeps to public sources and buyer portals' terms, as the brief requires |
 
 ## Stack
 Python 3.12 in Docker, the official Anthropic SDK with structured outputs, and 422 automated tests. It is plain code rather than an agent framework, because the steps are fixed and each must be reproducible. Sources: ALIO, which lists the bids of Korean public institutions such as KEPCO and Korail, and Hong Kong's GLD feed.

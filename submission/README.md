@@ -67,26 +67,26 @@ Add these after `tender-radar` in the `docker run` command:
 
 ## Cost
 
-Estimated total per daily run, from the live run (119 tenders assessed, 83 of them GO or REVIEW):
+Estimated total per daily run, from the live run (122 tenders assessed, 85 of them GO or REVIEW):
 
 | Run | Total per run | Per tender |
 |---|---|---|
-| Without documents: requirements from the titles (the current sources) | $0.47 | about $0.004 |
+| Without documents: requirements from the titles (the current sources) | $0.48 | about $0.004 |
 | With documents: requirements also read from each GO and REVIEW tender's full text | about $2.50 | about $0.028 per GO or REVIEW tender; about $0.004 for the rest |
 
 Reading the full text adds about $0.024 per GO or REVIEW tender, as measured on 50 real UK notices; longer documents cost more. Each run records its own estimate in `agent.json`.
 
 ## 02: the live run of 3 December 2026
 
-- **Run at** 2026-12-03 20:23:05 UTC, on ALIO (South Korea, public institutions) and the GLD tender feed (Hong Kong), with the same code that is in the image.
-- **Result:** 119 tenders assessed: GO 25, REVIEW 58, NO-GO 36. 130 Claude requests, estimated cost $0.47, 19 minutes. Exit code 0: every title was screened and every selected tender assessed. One document lookup timed out at ALIO; the report counts it under "document lookup failed".
+- **Run at** 2026-12-03 21:38:28 UTC, on ALIO (South Korea, public institutions) and the GLD tender feed (Hong Kong), with the same code that is in the image.
+- **Result:** 122 tenders assessed: GO 26, REVIEW 59, NO-GO 37. 133 Claude requests, estimated cost $0.48, 19 minutes. Exit code 0: every title was screened and every selected tender assessed. Two document lookups failed at ALIO; the report counts them under "document lookup failed".
 - **What each tender shows:**
   - **GO and REVIEW,** in `report.md`: first a summary table, one row each with closing date, days left and why not GO; then one card each, with fit class, key requirements, reasoning with exact source quotes, source link and a trace to the record in the saved source file. Days left are counted from the run date.
-  - **NO-GO:** one table in `report.md`, with buyer, closing date and the checked reason. Each row has the tender's ID, so a person can overrule it. Its fit (0), reasoning and trace are in `report.json`, which holds all 119 tenders.
-- **Requirements come from titles only.** The live Korean source gives titles only, and the report says so for all 83 GO and REVIEW tenders. Extraction from full notice text is shown separately, as a labelled test on 50 real UK notices:
+  - **NO-GO:** one table in `report.md`, with buyer, closing date and the checked reason. Each row has the tender's ID, so a person can overrule it. Its fit (0), reasoning and trace are in `report.json`, which holds all 122 tenders.
+- **Requirements come from titles only.** The live Korean source gives titles only, and the report says so for all 85 GO and REVIEW tenders. Extraction from full notice text is shown separately, as a labelled test on 50 real UK notices:
   - `examples/uk-requirements-test/`
   - `docs/04-requirements-test.md`
-- **Also run inside the submitted image,** in an empty `runs/` folder: exit code 0. A first run screens every open title once (2,806 here), so it assessed 200 tenders: GO 26, REVIEW 103, NO-GO 71. 257 Claude requests, estimated cost $0.80, 36 minutes. Later runs screen only the titles posted since the last complete run.
+- **Also run inside the submitted image,** in an empty `runs/` folder: exit code 0. A first run screens every open title once (2,806 here), so it assessed 206 tenders: GO 26, REVIEW 107, NO-GO 73. 263 Claude requests, estimated cost $0.81, 37 minutes. Later runs screen only the titles posted since the last complete run.
 
 ### Evidence files
 
