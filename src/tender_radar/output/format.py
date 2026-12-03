@@ -12,7 +12,9 @@ from tender_radar.core.notice import Notice
 NOT_IN_SOURCE = "not in source"
 
 
-TECHNICAL = "Technical requirements (ratings, standards, certificates, delivery terms)"
+def cell(value: str) -> str:
+    """A value for a Markdown table cell: a | would end the cell, so it is escaped."""
+    return value.replace("|", "\\|")
 
 
 def code(text: str) -> str:

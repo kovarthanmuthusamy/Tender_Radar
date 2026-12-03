@@ -169,7 +169,7 @@ def test_requirements_are_kept_only_when_quote_and_numbers_check_out() -> None:
 
 def test_descriptive_english_with_an_added_number_is_withheld_and_its_quote_kept() -> None:
     from tender_radar.decide.decision import NO_ENGLISH, decide
-    from tender_radar.output.cards import requirements
+    from tender_radar.output.cards import _requirement_lines
 
     # Seen on the UK example of 2 December: "(Lot 2)" added to a quote that has no lot number.
     title = "합성 분전반 19면 (시험SS)"
@@ -185,7 +185,8 @@ def test_descriptive_english_with_an_added_number_is_withheld_and_its_quote_kept
     decision = decide(result)
     assert f"`시험SS` ({NO_ENGLISH})" in decision.reasoning
     assert "Lot 2" not in decision.reasoning
-    assert ("Delivery place", f"`시험SS` ({NO_ENGLISH})") in requirements(decision)
+    found = _requirement_lines(decision, has_text=False, status=None)[0]
+    assert f"Delivery place `시험SS` ({NO_ENGLISH})" in found
 
 
 @pytest.mark.parametrize(

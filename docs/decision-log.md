@@ -390,6 +390,24 @@ The review is in `docs/review-2026-12-01.md`. The project lead approved these it
 - **Seen in the reruns:** extraction at xhigh varies between runs on long notices. On one framework notice (RM4S) the first xhigh run found 12 of 12 labelled key requirements and the second 4 of 12. Both runs still beat medium on the notices all three extracted (51 and 42 of 54, against 39). Recorded in `docs/04-requirements-test.md`.
 - **Evidence:** tests in `tests/test_report.py` and `tests/test_decision.py`.
 
+**65. The report opens with a summary; the cards follow.** Chosen by the project lead.
+- **Why:** the report was 121 cards one after another, 1,447 lines, with the KEPCO registration note and the list of facts not in source repeated on every card. A reader could not see the day's list without scrolling through all of it.
+- **How:** `report.md` now reads, in order:
+  1. **At a glance:** run time and sources, the counts, the cards closing within 3 days (marked ⚠), document coverage, and the GO note of decision 59;
+  2. a **GO table** and **REVIEW tables** by group, one row per card, numbered G1… and R1…, with closing date, days left, English title (MT), buyer and why not GO;
+  3. the **GO cards**, then the **REVIEW cards** by group, under the same numbers;
+  4. the **NO-GO table**, now with the original title beside the English one;
+  5. **Notes,** printed once: closing dates, "not in source", the fit classes, and numbered eligibility notes that each card refers to;
+  6. **About this run.**
+
+  On each card, the requirements found, what is not in source, the closing date with its source field, the documents and the links each have their own line. A lots table shows each lot's posting date, marked "new" if posted since the previous weekday, instead of a column that repeated "carried over"; Notes says once what new and carried over mean. `report.json` is unchanged.
+- **Fresh runs, not edited reports:** both delivered reports were rerun with the API.
+  - **Live,** `runs/20261203T202300824862Z`, run locally with Python: exit 0. Same source files as the run of decision 64 (identical SHA-256). 2,898 open, 119 assessed (96 keyword, 23 flagged by screening 538 titles), GO 25, REVIEW 58, NO-GO 36. 130 Claude requests (11 Haiku, 119 Sonnet), $0.47, 19 minutes. 0 not screened, 0 not assessed, 0 answers that failed the quote check. One document lookup timed out at ALIO and is reported as failed. Replaying it offline through the final code gave the same `report.md`, apart from the model and cost lines. It replaces the run of decision 64 as `02-live-run-2026-12-03`; the cleaned Hong Kong feed is unchanged, since the feed is byte-identical. The report is 1,034 lines.
+  - **What differs from the run of decision 64,** all Claude's run-to-run variation: screening did not flag two LED lighting titles and a UPS, and flagged a grounding-rod works tender (NO-GO); a portable partial-discharge kit went from NO-GO to REVIEW, because Claude named its equipment as GIS switchgear. NO-GOs resting on "other equipment" alone: 5 of 36, against 8 of 38.
+  - **UK example,** `runs/uk-example-layout-20261203`: 25 assessed, GO 1, REVIEW 13, NO-GO 11; 14 notices extracted at xhigh, 165 items, 4 with the English withheld, 0 quotes rejected; 50 requests, $0.53. On the 13 notices that every example run extracted, 51 of 54 labelled key requirements are under the right field (RM4S 12 of 12), against 42 in the run of decision 64 and 39 at medium on 2 December.
+- **Docker:** the image was rebuilt with this code and run live in an empty output folder (`runs/docker-test-layout-20261203`): exit 0. As a first run it screened all 2,806 open titles without a search term (104 flagged), assessed 200: GO 26, REVIEW 103, NO-GO 71. 257 Claude requests (57 Haiku, 200 Sonnet), $0.80, 36 minutes; 0 not screened, 0 not assessed; 2 document lookups failed. The API key is in none of its files. This image is the one in `submission/tender-radar-image.tar.gz`.
+- **Evidence:** tests in `tests/test_report.py`, `tests/test_pipeline.py` and `tests/test_assessment.py`.
+
 ## Open
 - **"Up to 20" became all matches:** MING has not been told yet.
 - **PCC consent request:** drafted, not sent. Sending it is the customer's decision.

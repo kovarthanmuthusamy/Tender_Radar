@@ -3,7 +3,7 @@
 **The idea:** the model reads, code decides. Claude answers focused questions about each tender and quotes the source for every answer. Code checks each quote, then decides, classifies the fit and writes the brief. A person approves before any contact.
 
 ## Design choices
-| Common approach | What real tenders showed | Our design |
+| Common approach | What real tenders showed | My design |
 |---|---|---|
 | An LLM reads each tender and decides | Verdicts vary between runs (13 of 179 changed between two identical runs), and missing ratings get filled in | Claude describes with quotes; code decides from the checked quotes. A missing value is shown as "not in source" |
 | Keyword search | Different wording slips through (분전함, 配電設備; on Taiwan data, keywords found 1 of 3 clear fits), and some hits are noise ("GIS" in "DGIST", GIS mapping software) | Keywords **plus** a fast Haiku screen of the new titles. The assessment sorts out the noise, with no word lists |
@@ -27,7 +27,7 @@
 
 ## What the agent decides alone
 - **NO-GO,** always with a checked reason that nothing in scope is bought: a service only, excluded equipment, or equipment above 52 kV. All NO-GOs sit in one short table with their IDs, so a person can review and overrule any of them in a minute.
-  - "Excluded equipment" rests on Claude's category for each item, which is why the table stays short and easy to check. In the latest run, 8 of 38 NO-GOs rested on "other equipment" alone: portable partial-discharge test kits, LED light fittings, a lift, a UPS and a 600 V bus duct.
+  - "Excluded equipment" rests on Claude's category for each item, which is why the table stays short and easy to check. In the latest run, 5 of 36 NO-GOs rested on "other equipment" alone: portable partial-discharge test kits, LED floodlights, a lift and grounding rods.
 - **Order, fit class, and what to look up.**
 - **What stays with people:**
   - GO is a recommendation. From a title, it means "a strong fit: open the documents". Ratings, standards and who may bid are shown wherever the source states them, and marked "not in source" otherwise.
@@ -38,6 +38,7 @@
 "Missing one costs more than reading ten" governs **selection**: wide, union-based, and nothing dropped silently. Doubt means REVIEW, never NO-GO.
 
 "Send me noise and I stop opening it" governs **presentation**:
+- The report opens with a summary: the counts, the tenders closing within 3 days, and a table with one row per GO and REVIEW tender (closing date, days left, buyer and why not GO). The cards follow in the same order.
 - GO comes first.
 - REVIEW is grouped: supplied through a contractor, spare parts and kits, other doubts, and last, "No in-scope equipment named".
 - Lots of one buy share one card, with a row and an ID per lot.
@@ -54,7 +55,7 @@ The account manager reads the top; the regional lead can audit everything.
 | Noise | Share of GO and REVIEW the account manager rejects (`approvals.jsonl`) | Tracked from the first approvals |
 | Speed | Days from publication to the report | Daily run; new titles screened the same day |
 | Invented facts | Code checks every quote and number against the source; a person spot-checks the reading | Every fact shown carries its quote, matched to the source by code. The quote is always on the card, so a reader can confirm Claude's reading at a glance |
-| Runs unattended | Exit code: 0 complete, 2 incomplete with the reason stated | Exit 0 on both runs. Daily run: 2,898 open tenders → 121 assessed → 25 GO, 58 REVIEW, 38 NO-GO; $0.48; 20 minutes. First run of the submitted Docker image, which screens every open title once: 217 assessed → 26 GO, 105 REVIEW, 86 NO-GO; $0.85; 39 minutes |
+| Runs unattended | Exit code: 0 complete, 2 incomplete with the reason stated | Exit 0 on both runs. Daily run: 2,898 open tenders → 119 assessed → 25 GO, 58 REVIEW, 36 NO-GO; $0.47; 19 minutes. First run of the submitted Docker image, which screens every open title once: 200 assessed → 26 GO, 103 REVIEW, 71 NO-GO; $0.80; 36 minutes |
 | Spec coverage | Tenders with full documents vs titles only | 83 GO and REVIEW tenders, all assessed from their titles. ALIO lists every attachment with its address (325 of 331 on buyers' portals), ready to open once a portal is cleared, and full-text extraction is built and tested (`docs/04-requirements-test.md`). A GO is the signal to open the documents. This keeps to public sources and buyer portals' terms, as the brief requires |
 
 ## Stack

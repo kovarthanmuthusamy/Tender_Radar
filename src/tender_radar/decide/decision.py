@@ -95,8 +95,11 @@ def _quoted(answer: str, quote: str) -> str:
     return f"{answer} (`{quote}`)" if quote else answer
 
 
-def reasoning(assessment: Assessment) -> str:
-    """The reasoning text: each checked fact with its quote, and what is not in source."""
+def reasoning(assessment: Assessment, with_requirements: bool = True) -> str:
+    """The reasoning text: each checked fact with its quote, and what is not in source.
+
+    `with_requirements=False` leaves out the title requirements, for a report card that
+    shows them in their own lines."""
     if assessment.outcome is Outcome.NOT_ASSESSED:
         return f"Not assessed: {assessment.detail}. Read the notice in full."
     parts = []
@@ -122,7 +125,7 @@ def reasoning(assessment: Assessment) -> str:
             "unclear": "not clear what it describes",
         }[voltage.answer]
         parts.append(f"Voltage: {_quoted(where, voltage.quote)}")
-    for requirement in assessment.requirements:
+    for requirement in assessment.requirements if with_requirements else ():
         parts.append(
             f"{requirement.kind.replace('_', ' ').capitalize()}: `{requirement.quote}` "
             f"({english(requirement.value)})"

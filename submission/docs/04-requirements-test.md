@@ -41,7 +41,7 @@ The same 50 notices were run at three efforts with the current code and scored b
 
 - **xhigh found 26 labelled requirements that medium missed** (and 7 the other way round).
 - **The gains are in the fields that matter for a bid decision:** delivery place 38 to 45 of 46, standards 23 to 27 of 29, contract value 8 to 11 of 17. Examples: the value bands of uk-equip-10, the lot regions of uk-equip-20, the portal registration of uk-equip-23.
-- **xhigh came out ahead of medium in every run.** Medium is very stable between runs (177 and 179 of 233). At xhigh, long notices vary more: on the 13 notices extracted in both UK example runs and the medium run, the right-field counts were 51, 42 and 39 of 54.
+- **xhigh came out ahead of medium in every run.** Medium is very stable between runs (177 and 179 of 233). At xhigh, long notices vary more: on the 13 notices extracted in all three UK example runs and the medium run, the right-field counts were 51, 42 and 51 of 54, against 39 at medium.
 - **The trade-off:** cards are richer (27% more items, with somewhat more near-duplicates), and extraction costs about 2.2 times as much, still about 2.4 cents a notice.
 - **Assessment stays at medium.** On the 165 labelled titles of the evaluation set, high gave the same accuracy as medium. A title is short, so the extra thinking pays off on full notice texts.
 

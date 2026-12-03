@@ -3,6 +3,9 @@
 Nothing reaches a buyer from here: the report only lists tenders for a person to approve.
 Every fact shown is copied from the source or checked against it; Claude's English is
 labelled. Text from tenders is shown in code spans, so it cannot add links or formatting.
+
+The Markdown is laid out for reading: at a glance, one-line tables of GO and REVIEW tenders,
+then a card for each, the NO-GO table, the notes the cards refer to, and the run's details.
 """
 
 import datetime as dt
@@ -17,9 +20,23 @@ from tender_radar.assess.assessment import Outcome
 from tender_radar.assess.requirements import Extracted, full_text
 from tender_radar.collect.documents import Access, DocumentStatus
 from tender_radar.core.notice import Notice
-from tender_radar.decide.decision import Decision, Result, ordered
-from tender_radar.output.cards import NO_EQUIPMENT_GROUP, REVIEW_GROUPS, cards, review_group
-from tender_radar.output.format import NOT_IN_SOURCE, code, link, tender_id, trace
+from tender_radar.decide.decision import FIT_LABELS, Decision, Fit, Result, ordered
+from tender_radar.output.cards import (
+    NO_EQUIPMENT_GROUP,
+    REVIEW_GROUPS,
+    SOON,
+    SOON_DAYS,
+    Entry,
+    cards,
+    closing_day,
+    english_title,
+    entries,
+    review_group,
+    soon,
+    summary_row,
+    translated,
+)
+from tender_radar.output.format import cell, code, tender_id, trace
 from tender_radar.output.lots import lots
 from tender_radar.selection.screening import ScreeningRun, Verdict
 
@@ -119,7 +136,7 @@ def _tender_json(
 def _run_section(facts: RunFacts, counts: Counter[Result]) -> list[str]:
     """How the run went: sources, model, cost, instructions and the result counts."""
     md = [
-        "## Run",
+        "## About this run",
         "",
         f"- Run at: {facts.run_at}",
         f"- Selection: {facts.selection}",
@@ -150,47 +167,57 @@ def _run_section(facts: RunFacts, counts: Counter[Result]) -> list[str]:
     return md
 
 
-def _review_section(
-    decisions: Sequence[Decision],
-    documents: Mapping[Notice, DocumentStatus],
-    sources: Mapping[str, Mapping[str, Any]],
-    extracted: Mapping[Notice, Extracted],
-    labels: Mapping[Notice, str],
-) -> list[str]:
-    """REVIEW tenders in their groups, real doubts first."""
-    md: list[str] = []
+NO_EQUIPMENT_NOTE = (
+    "Claude found no in-scope or possibly in-scope equipment in these titles. They are "
+    "REVIEW, not NO-GO, because that is not proof nothing in scope is bought."
+)
+
+
+def review_entries(decisions: Sequence[Decision]) -> list[tuple[str, list[Entry]]]:
+    """REVIEW tenders in their groups, real doubts first, numbered R1, R2, ... across groups."""
+    grouped: list[tuple[str, list[Entry]]] = []
+    start = 1
     for title, _ in REVIEW_GROUPS:
         group = [d for d in decisions if review_group(d) == title]
-        if not group:
-            continue
-        md += [f"### {title} ({len(group)})", ""]
-        if title == NO_EQUIPMENT_GROUP:
-            md += [
-                "Claude found no in-scope or possibly in-scope equipment in these titles. They "
-                "are REVIEW, not NO-GO, because that is not proof nothing in scope is bought.",
-                "",
-            ]
-        md += cards(group, documents, sources, extracted, labels)
-    return md
+        if group:
+            numbered = entries(group, "R", start)
+            grouped.append((title, numbered))
+            start += len(numbered)
+    return grouped
+
+
+def _summary_table(
+    selected: Sequence[Entry], labels: Mapping[Notice, str], review: bool
+) -> list[str]:
+    """One row per card, in card order."""
+    header = "| # | Closes | Days left | Tender | Buyer |" + (" Why not GO |" if review else "")
+    rule = "|---|---|---|---|---|" + ("---|" if review else "")
+    return [header, rule, *(summary_row(e, labels, review) for e in selected), ""]
 
 
 def _no_go_table(decisions: Sequence[Decision]) -> list[str]:
     """NO-GO tenders in one table, so a person can overrule any of them."""
     md = [
         "Decided by the agent alone: each has a checked reason that nothing in scope is bought. "
-        "To overrule one, approve it with its ID.",
+        "To overrule one, approve it with its ID. Each one's reasoning and trace are in the "
+        "JSON report.",
         "",
-        "| ID for approval | Title | Buyer | Closes | Reason |",
-        "|---|---|---|---|---|",
+        "| ID for approval | Tender | Original title | Buyer | Closes | Reason |",
+        "|---|---|---|---|---|---|",
     ]
     for d in decisions:
         if d.result is Result.NO_GO:
             n = d.assessment.notice
-            closes = code(n.closes.value) if n.closes else NOT_IN_SOURCE
-            md.append(
-                f"| {code(tender_id(n))} | {code(n.title[0].value)} | {code(n.buyer[0].value)} | "
-                f"{closes} | {'; '.join(d.reasons)} |"
-            )
+            english = english_title(d) if translated(d) else ""
+            row = [
+                code(tender_id(n)),
+                english,
+                code(n.title[0].value),
+                code(n.buyer[0].value),
+                closing_day(n),
+                "; ".join(d.reasons),
+            ]
+            md.append("| " + " | ".join(cell(value) for value in row) + " |")
     return md
 
 
@@ -217,35 +244,44 @@ def _go_without_documents(some_text: bool) -> str:
     )
 
 
-def _unavailable_table(
-    unreached: Sequence[Decision],
-    documents: Mapping[Notice, DocumentStatus],
-    some_text: bool = False,
-) -> list[str]:
-    """GO and REVIEW tenders whose documents were not reached, with what ALIO lists."""
-    where = "title or notice text" if some_text else "title"
+def _eligibility_notes(decisions: Sequence[Decision]) -> dict[str, int]:
+    """Each distinct note on who may bid, numbered in the order the cards first show it."""
+    notes: dict[str, int] = {}
+    for d in decisions:
+        for note in d.eligibility:
+            notes.setdefault(note, len(notes) + 1)
+    return notes
+
+
+def _notes(notes: Mapping[str, int]) -> list[str]:
+    """What the cards refer to, said once."""
     md = [
-        "Tenders whose documents the agent could not reach. Every requirement not in the "
-        f'{where} is marked "not in source". The account manager can open these by hand.',
+        "## Notes",
         "",
-        "| Title | Portal | Why | Documents listed (not opened) | Links |",
-        "|---|---|---|---|---|",
+        "- **Closing dates** are as listed by the source, not by the buyer's own notice. Each "
+        "card gives the source's field and text. Days left are counted from the source's run "
+        f"day; {SOON} marks {SOON_DAYS} days or fewer.",
+        '- **"Not in source"** means the source does not state it.',
+        "- **New** means posted on the source since the previous weekday; **carried over** "
+        "means posted earlier and still open. The posting date is the source's own.",
+        "- **Fit classes,** decided by code from checked facts:",
+        *(f"  - {int(f)} {FIT_LABELS[f]}" for f in (Fit.STRONG, Fit.POSSIBLE, Fit.WEAK, Fit.NONE)),
     ]
-    for d in unreached:
-        status = documents.get(d.assessment.notice)
-        names = ", ".join(code(x.name) for x in status.documents) if status else ""
-        links = (
-            ", ".join(link(u) for u in (status.source_page, status.notice_url) if u)
-            if status
-            else ""
-        )
-        detail = f"{status.why}: {status.detail}" if status else "document status not checked"
-        md.append(
-            f"| {code(d.assessment.notice.title[0].value)} | "
-            f"{(status.portal if status else None) or 'unknown'} | {detail} | "
-            f"{names or 'none'} | {links or 'none'} |"
-        )
-    return md
+    if notes:
+        md.append("- **Eligibility notes** (a note, not a decision):")
+        md += [f"  {number}. {note}" for note, number in notes.items()]
+    return [*md, ""]
+
+
+def _run_time(run_at: str) -> str:
+    """The run time to the minute, in UTC when the run time says so."""
+    try:
+        moment = dt.datetime.fromisoformat(run_at)
+    except ValueError:
+        return run_at
+    if moment.utcoffset() == dt.timedelta(0):
+        return moment.strftime("%Y-%m-%d %H:%M UTC")
+    return moment.isoformat(timespec="minutes")
 
 
 def build(
@@ -290,31 +326,75 @@ def build(
     not_assessed = [d for d in decisions if d.assessment.outcome is Outcome.NOT_ASSESSED]
     go = [d for d in decisions if d.result is Result.GO]
 
-    md = ["# Tender radar report", "", APPROVAL, "", MT_KEY, ""]
-    md += _run_section(facts, counts)
-    md += [
-        "## Document coverage",
-        "",
-        _coverage(len(selected), len(reached), len(with_text), len(unreached) - len(with_text)),
-        "",
+    go_entries = entries(go, "G")
+    reviews = review_entries(decisions)
+    notes = _eligibility_notes(selected)
+    closing_soon = [
+        e.number
+        for e in [*go_entries, *(e for _, group in reviews for e in group)]
+        if soon(e.first)
     ]
-    md += [f"- {reason}: {n}" for reason, n in sorted(why.items())]
+
+    md = ["# Tender radar report", "", APPROVAL, "", MT_KEY, ""]
+    md += ["## At a glance", ""]
+    md.append(
+        f"- **Run:** {_run_time(facts.run_at)} · sources: "
+        + (", ".join(f"{s['country']} ({s['id']})" for s in facts.sources) or "none")
+    )
+    if facts.failed_sources:
+        md.append(
+            "- **Sources not read:** "
+            + "; ".join(f"{s['country']} ({s['id']}): {s['reason']}" for s in facts.failed_sources)
+            + ". Their tenders are missing from this report."
+        )
+    if facts.claude_stopped:
+        md.append(f"- **Claude stopped early:** {facts.claude_stopped}")
+    if not_screened or not_assessed:
+        md.append(
+            f"- **Problems:** not screened by Claude {len(not_screened)}, not assessed by "
+            f"Claude {len(not_assessed)}; see About this run"
+        )
+    md.append(
+        f"- **Results:** GO {counts[Result.GO]} · REVIEW {counts[Result.REVIEW]} · "
+        f"NO-GO {counts[Result.NO_GO]}, of {len(decisions)} tenders assessed. "
+        f"{facts.open_not_selected:,} open tenders were not selected."
+    )
+    md.append(
+        f"- **Closing within {SOON_DAYS} days ({SOON}):** "
+        + (", ".join(closing_soon) if closing_soon else "none")
+    )
+    md.append(
+        "- **Documents:** "
+        + _coverage(len(selected), len(reached), len(with_text), len(unreached) - len(with_text))
+    )
+    md += [f"  - {reason}: {n}" for reason, n in sorted(why.items())]
     if unreached:
-        md += ["", _go_without_documents(bool(with_text))]
+        md.append(f"- {_go_without_documents(bool(with_text))}")
     md += ["", f"## GO ({counts[Result.GO]})", ""]
-    md += cards(go, documents, sources, extracted, labels)
+    md += _summary_table(go_entries, labels, review=False)
     md += [f"## REVIEW ({counts[Result.REVIEW]})", ""]
-    md += _review_section(decisions, documents, sources, extracted, labels)
+    for title, group in reviews:
+        size = sum(len(e.tenders) for e in group)
+        md += [f"### {title} ({size})", ""]
+        if title == NO_EQUIPMENT_GROUP:
+            md += [NO_EQUIPMENT_NOTE, ""]
+        md += _summary_table(group, labels, review=True)
+    md += ["## GO details", ""]
+    md += cards(go_entries, documents, sources, extracted, labels, notes)
+    md += ["## REVIEW details", ""]
+    for title, group in reviews:
+        md += [f"### {title}", ""]
+        md += cards(group, documents, sources, extracted, labels, notes)
     md += [f"## NO-GO ({counts[Result.NO_GO]})", ""]
     md += _no_go_table(decisions)
-    md += ["", "## Requirements not available", ""]
-    md += _unavailable_table(unreached, documents, bool(with_text))
-    md += ["", "## Problems", ""]
+    md += [""]
+    md += _notes(notes)
+    md += _run_section(facts, counts)[:-1]
     md.append(f"- Not screened by Claude: {len(not_screened)}")
     md += [f"  - {code(s.notice.title[0].value)}: {s.note}" for s in not_screened]
     md.append(f"- Not assessed by Claude: {len(not_assessed)} (listed under REVIEW)")
-    md += ["", "## Sources", ""]
-    md += [f"- {s['country']}: {s['attribution']}" for s in facts.sources]
+    md.append("- Attribution:")
+    md += [f"  - {s['country']}: {s['attribution']}" for s in facts.sources]
     md += ["", APPROVAL, ""]
 
     data = {

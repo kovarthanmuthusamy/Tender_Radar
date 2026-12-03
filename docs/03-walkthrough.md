@@ -3,7 +3,7 @@
 Speaker notes for MING Labs: time, what to show, what to say. Every number comes from a run folder or document named here. Do not round any number up; if one is questioned, open its source.
 
 **Before the call:**
-- Run once on the day: `docker run --rm --user "$(id -u):$(id -g)" -e ANTHROPIC_API_KEY -v "$PWD/runs:/app/runs" tender-radar`. If it fails, show the delivered run of 3 December, `runs/20261203T175212579676Z` (`02-live-run-2026-12-03` in the submission).
+- Run once on the day: `docker run --rm --user "$(id -u):$(id -g)" -e ANTHROPIC_API_KEY -v "$PWD/runs:/app/runs" tender-radar`. If it fails, show the delivered run of 3 December, `runs/20261203T202300824862Z` (`02-live-run-2026-12-03` in the submission).
 - Have open: that run's `report.md`, `docs/01-approach.md`, `docs/decision-log.md`, `config/bidder_rules.toml`.
 
 ---
@@ -16,16 +16,16 @@ Speaker notes for MING Labs: time, what to show, what to say. Every number comes
 **Why it matters to them:** their gate is "one invented fact fails". This design makes an invented fact hard to produce and easy to find.
 
 ## 1:30–4:30 · Show a real run
-**Show:** the top of `report.md` (Run, Document coverage) and the first GO card. On the card, point at:
+**Show:** the top of `report.md` (At a glance, then the GO and REVIEW tables: one row each, with days left and why not GO) and the first GO card, G1. On the card, point at:
 - the approval ID
 - the title with its translation labelled "MT" (machine translation, not evidence)
 - buyer and closing date with their source field names
-- the fit class in words, the days left, and the KEPCO registration note
+- the fit class, the days left (⚠ within 3 days), and the KEPCO registration note, printed once under Notes and referenced from each card
 - quotes in backticks, "not in source", and the source link
 
 **Say:**
 - "Each tender traces to the record number and the SHA-256 of the file we downloaded."
-- "Delivered run on 3 December: 2,898 open tenders, 121 assessed, 25 GO, 58 REVIEW, 38 NO-GO, 20 minutes, $0.48. Every REVIEW states its reason." It was run locally; the Docker run of 2 December gave 27 GO, 55 REVIEW, 32 NO-GO.
+- "Delivered run on 3 December: 2,898 open tenders, 119 assessed, 25 GO, 58 REVIEW, 36 NO-GO, 19 minutes, $0.47. Every REVIEW states its reason." It was run locally. The submitted Docker image, run the same evening in an empty folder, screened all 2,806 titles without a search term and gave 200 assessed, 26 GO, 103 REVIEW, 71 NO-GO, exit 0, $0.80.
 
 **Show:** `selection.json`. "Every open notice is listed with why it was or was not selected. Nothing is dropped silently."
 
@@ -55,7 +55,7 @@ Show `docs/decision-log.md`, entries 17, 21, 23, 26, 47 and 57.
   - **Ask them:** "Does your client sell in Korea through a local SME partner? Then those boards are real opportunities."
 - **"(일반)" read as a restriction:** in the first Docker run, Claude listed "(일반)", which means open to all, as a bidder limit, so 6 lots went to REVIEW (not NO-GO, so nothing was lost). The question now asks only for limits: on 35 real titles, (일반) was GO 17 of 17 and (지역) REVIEW 16 of 16.
 - **From patches to general questions** (entry 47): "Each early fix was a word list for one dataset. We replaced them with general questions, such as 'does this contract buy any equipment? quote it', and tested both on 165 labelled tenders from Korea and Taiwan. The general version caught the same 26 of 26 clear fits, one more correct GO, one less false REVIEW, with no word lists."
-- **A limit we kept** (entry 57): NO-GO for "excluded equipment" rests on Claude's category; a quote proves the words, not the category. On 3 December, 8 of 38 NO-GOs rested on "other equipment" alone: three portable partial-discharge test kits, two LED light fittings, a lift, a UPS and a 600 V bus duct. On 2 December it was 13 of 32, and a contactor, a current indicator and a substation diagnosis system were among them.
+- **A limit we kept** (entry 57): NO-GO for "excluded equipment" rests on Claude's category; a quote proves the words, not the category. On 3 December, 5 of 36 NO-GOs rested on "other equipment" alone: two portable partial-discharge test kits, LED floodlights, a lift and grounding rods. On 2 December it was 13 of 32, and a contactor, a current indicator and a substation diagnosis system were among them.
   - **Ask them:** "Sending all 13 to REVIEW makes the list noisier every day. Do you agree with keeping them NO-GO?"
 
 **Say:** "Each fix came from reading real output, and each has a test."
@@ -102,7 +102,7 @@ Show `docs/decision-log.md`, entries 17, 21, 23, 26, 47 and 57.
 
 **"Why Haiku for screening?"** On the same 3,157 titles, Haiku and Sonnet found the same 4 of 8 clear fits that keywords missed: $0.10 against $0.99. Assessment stays on Sonnet.
 
-**"What does a day cost?"** $0.48 on 3 December: 132 requests (11 Haiku, 121 Sonnet), 20 minutes. Cached instructions make an assessment about $0.004; full notice text adds about $0.025 per tender. There is no spending limit; each run records its estimated cost in `agent.json`.
+**"What does a day cost?"** $0.47 on 3 December: 130 requests (11 Haiku, 119 Sonnet), 19 minutes. Cached instructions make an assessment about $0.004; full notice text adds about $0.025 per tender. There is no spending limit; each run records its estimated cost in `agent.json`.
 
 **"What if ALIO changes its format?"** Records that cannot be parsed are rejected and listed. If a source fails, the run exits with code 2 and names it; it never reports "no tenders" by mistake.
 

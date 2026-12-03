@@ -87,19 +87,25 @@ def test_sections_counts_and_approval_appear() -> None:
     )
     assert md.startswith("# Tender radar report")
     assert md.count(APPROVAL) == 2
-    for heading in (
+    # Laid out for reading: overview and one-line tables first, details after.
+    headings = (
+        "## At a glance",
         "## GO (1)",
         "## REVIEW (1)",
         "### Supplied through a contractor (1)",
+        "## GO details",
+        "## REVIEW details",
         "## NO-GO (1)",
-        "## Requirements not available",
-        "## Document coverage",
-    ):
-        assert heading in md
+        "## Notes",
+        "## About this run",
+    )
+    places = [md.index(heading) for heading in headings]
+    assert places == sorted(places)
+    assert "## Requirements not available" not in md
     assert "**0 had full documents** and **2 had titles only**" in md
     # The NO-GO table gives each tender's ID, so a person can overrule it.
     no_go = next(t for t in data["tenders"] if t["result"] == "NO-GO")
-    assert "| ID for approval | Title | Buyer | Closes | Reason |" in md
+    assert "| ID for approval | Tender | Original title | Buyer | Closes | Reason |" in md
     assert f"| `{no_go['id']}` | " in md
     assert (
         "Without full documents, GO means a strong fit by what the source shows: a reason to "
@@ -122,14 +128,20 @@ def test_sections_counts_and_approval_appear() -> None:
 
 def test_a_card_shows_facts_quotes_labels_and_missing_requirements() -> None:
     md, data = report(decision("합성 분전반 19면 구매"))
-    assert "- English (MT): " in md
+    # The English title leads, marked MT; the original title is under it.
+    heading = "#### G1 · `Synthetic distribution boards, 19 panels` (MT)"
+    assert f"{heading}\n\n`합성 분전반 19면 구매`" in md
     assert md.count("**MT** = machine translation by Claude. It is not evidence") == 1
-    assert "Quantity: `19면` (MT: 19 panels)" in md
-    assert "Model or type code: not in source" in md
+    assert "- **Requirements found (title):** Quantity `19면` (MT: 19 panels)" in md
+    missing = next(line for line in md.splitlines() if line.startswith("- **Not in source:**"))
+    assert "model or type code" in missing
     assert (
-        "Technical requirements (ratings, standards, certificates, delivery terms): "
-        "not in source; documents not reached" in md
+        "technical requirements (ratings, standards, certificates, delivery terms): "
+        "documents not reached" in missing
     )
+    # The closing date as read, and the source's own field and text.
+    assert "- **Closes:** 2999-01-02" in md and "(source: 입찰종료일 `2999.01.02`" in md
+    assert "- **Documents listed:** `규격서.pdf`. **Not opened:** buyer portal not cleared" in md
     assert "<https://example.invalid/page?seq=1>" in md
     assert "synthetic record 1 in `synthetic/feed.csv`" in md
     tender = data["tenders"][0]
@@ -281,14 +293,43 @@ def test_lots_of_one_buy_share_a_card_but_keep_their_ids() -> None:
     lot_b = decision("[G0000000002](연간단가)합성 분전반 구매(33-D-M)-19면(일반)", position=2)
     other_site = decision("합성 분전반 19면 (북부SS) 구매", position=3)
     md, data = report(lot_a, lot_b, other_site)
-    assert md.count("#### GO") == 2
-    assert "#### GO · fit 3 · 2 lots · " in md
+    assert md.count("\n#### G") == 2
+    assert "#### G1 · 2 lots · " in md
+    assert "and 1 more lots" in md
     tenders = {t["title"][0]["value"]: t for t in data["tenders"]}
     first_id = tenders[lot_a.assessment.notice.title[0].value]["id"]
     second = tenders[lot_b.assessment.notice.title[0].value]
     assert second["lot_group"] == first_id
     assert f"`{second['id']}`" in md
     assert tenders[other_site.assessment.notice.title[0].value]["lot_group"] is None
+
+
+def test_each_lot_shows_its_posting_date_and_the_labels_are_explained_once() -> None:
+    import dataclasses
+
+    def posted(d: Any, day: dt.date) -> Any:
+        n = dataclasses.replace(
+            d.assessment.notice,
+            posted=SourceDate("등록일", day.strftime("%Y.%m.%d"), day, None),
+        )
+        return dataclasses.replace(d, assessment=dataclasses.replace(d.assessment, notice=n))
+
+    lot_a = posted(
+        decision("[G0000000001](연간단가)합성 분전반 구매(44-D-A)-19면(일반)", position=1),
+        dt.date(2998, 11, 24),
+    )
+    lot_b = posted(
+        decision("[G0000000002](연간단가)합성 분전반 구매(33-D-M)-19면(일반)", position=2),
+        dt.date(2998, 12, 3),
+    )
+    labels = {lot_a.assessment.notice: "carried over", lot_b.assessment.notice: "new"}
+    docs = {d.assessment.notice: titles_only(d.assessment.notice) for d in (lot_a, lot_b)}
+    md, _ = build(FACTS, [lot_a, lot_b], docs, None, labels=labels)
+    assert "| ID for approval | Title | Posted | Source |" in md
+    assert " | 2998-11-24 | " in md
+    assert " | 2998-12-03, new | " in md
+    assert "| carried over |" not in md
+    assert md.count("**New** means posted on the source since the previous weekday") == 1
 
 
 def test_titles_without_korean_or_chinese_words_are_never_grouped() -> None:
@@ -305,7 +346,8 @@ def test_new_and_carried_over_tenders_are_marked() -> None:
         {board.assessment.notice: titles_only(board.assessment.notice)},
         labels={board.assessment.notice: "new"},
     )
-    assert "#### GO · fit 3 · new · " in md
+    assert "| G1 new | " in md
+    assert "· **Fit:** 3, strong · new" in md
     assert data["tenders"][0]["label"] == "new"
 
 
@@ -348,10 +390,9 @@ def test_a_tender_with_notice_text_is_not_counted_or_shown_as_titles_only() -> N
         "**1 had titles only**" in md
     )
     assert data["counts"]["notice_text_only"] == 1 and data["counts"]["titles_only"] == 1
-    assert md.count("- Key requirements from the title and notice text:") == 1
-    assert md.count("- Key requirements from the title:") == 1
-    assert "documents not reached; see the requirements from the notice text below" in md
-    assert 'Every requirement not in the title or notice text is marked "not in source"' in md
+    assert md.count("- **Requirements found (title and notice text):**") == 1
+    assert md.count("- **Requirements found (title):**") == 1
+    assert "technical requirements: documents not reached; see the notice text below" in md
     assert 'rarely in a title or notice text, and are marked "not in source".' in md
 
 
@@ -367,3 +408,39 @@ def test_go_is_explained_only_when_documents_were_not_reached() -> None:
     assert "**1 had full documents** and **0 had titles only**" in md
     assert data["counts"]["full_documents"] == 1
     assert "Without full documents, GO means" not in md
+
+
+def test_cards_are_numbered_and_shared_notes_are_printed_once() -> None:
+    import dataclasses
+
+    note = "Synthetic buyer accepts only registered suppliers."
+    soon = dataclasses.replace(
+        decision("합성 분전반 19면 구매", position=1), days_left=2, eligibility=(note,)
+    )
+    later = dataclasses.replace(
+        decision("합성 분전반 19면 (북부SS) 구매", position=2), days_left=9, eligibility=(note,)
+    )
+    review = decision("합성 분전반 19면 구매", purchase="works_supply_not_shown", position=3)
+    md, _ = report(soon, later, review)
+    # The summary tables and the cards use the same numbers.
+    assert "| G1 | 2999-01-02 | 2 ⚠ | " in md and "| G2 | 2999-01-02 | 9 | " in md
+    assert "| R1 | " in md and "#### R1 · " in md
+    assert "- **Closing within 3 days (⚠):** G1" in md
+    # A note shared by many cards is printed once and referred to by number.
+    assert md.count(note) == 1
+    assert md.count("- **Eligibility:** see note 1 under Notes") == 2
+
+
+def test_an_english_title_is_not_repeated_as_a_translation() -> None:
+    import dataclasses
+
+    board = decision("Supply of 분전반 19면 구매")
+    same = dataclasses.replace(
+        board,
+        assessment=dataclasses.replace(
+            board.assessment, title_english="Supply of  분전반 19면 구매"
+        ),
+    )
+    md, _ = report(same)
+    assert "#### G1 · `Supply of 분전반 19면 구매`\n\n- **Buyer:**" in md
+    assert "(MT) |" not in md

@@ -1,7 +1,7 @@
 {
   "approval_required": true,
   "run": {
-    "run_at": "2026-12-03 17:52:16.790162+00:00",
+    "run_at": "2026-12-03 20:23:05.557802+00:00",
     "selection": "keywords plus Claude screening (claude-haiku-5-5; 538 new of 2806 open titles without a search term)",
     "sources": [
       {
@@ -16,7 +16,7 @@
         "attribution": "Source: ALIO (공공기관 경영정보 공개시스템), bid notice list from alio.go.kr.",
         "access_evidence": "docs/sources.md, KR-5",
         "saved_file": "kr-alio/bid-list.csv",
-        "fetched_at": "2026-12-03T17:52:12.579146+00:00",
+        "fetched_at": "2026-12-03T20:23:00.824292+00:00",
         "sha256": "f4fa3b80b0d4244d49d820833a2e5bc0a2a6fec6558105684e617f427d1512e6",
         "file_generated_at": null,
         "counts": {
@@ -39,7 +39,7 @@
         "attribution": "Source: Government Logistics Department, obtained through DATA.GOV.HK. The Government of the Hong Kong Special Administrative Region and the relevant organisations own the intellectual property rights in the data.",
         "access_evidence": "docs/sources.md, HK-1",
         "saved_file": "hk-gld/feed.xml",
-        "fetched_at": "2026-12-03T17:52:16.790162+00:00",
+        "fetched_at": "2026-12-03T20:23:05.557802+00:00",
         "sha256": "b76e14475990afb7f86d204dc6680a473a71df0e83769727f88648b1ac05e0af",
         "file_generated_at": "2026-12-04T00:01:12+08:00",
         "counts": {
@@ -53,8 +53,8 @@
     ],
     "failed_sources": [],
     "model": "claude-sonnet-5-5",
-    "requests": 132,
-    "estimated_cost_usd": 0.4764,
+    "requests": 130,
+    "estimated_cost_usd": 0.4662,
     "prices_checked": "claude-sonnet-5-5 2026-11-29; claude-haiku-5-5 2026-11-30",
     "claude_stopped": null,
     "instructions": {
@@ -62,17 +62,18 @@
       "assessment": "016410ca89f5",
       "requirements": "45a2a9d22fe1"
     },
-    "open_not_selected": 2781
+    "open_not_selected": 2783
   },
   "counts": {
     "go": 25,
     "review": 58,
-    "no_go": 38,
+    "no_go": 36,
     "full_documents": 0,
     "notice_text_only": 0,
     "titles_only": 83,
     "titles_only_by_reason": {
-      "buyer portal not cleared": 83
+      "buyer portal not cleared": 82,
+      "document lookup failed": 1
     },
     "not_screened": 0,
     "not_assessed": 0
@@ -89,7 +90,7 @@
       "days_left": 3,
       "eligibility": [],
       "reasons": [],
-      "reasoning": "Equipment: distribution board (`전원분배판넬`). Item: complete equipment (`전원분배판넬 구매`). Purchase: purchase stated (`구매`). Voltage: not in source. Delivery place: `인천기지` (MT: Incheon terminal (Incheon LNG base)).",
+      "reasoning": "Equipment: distribution board (`전원분배판넬`). Item: complete equipment (`전원분배판넬`). Purchase: purchase stated (`구매`). Voltage: not in source. Delivery place: `인천기지` (MT: Incheon terminal). Contract type: `장기운영` (MT: long-term operation).",
       "title": [
         {
           "field": "제목",
@@ -97,7 +98,7 @@
           "value": "2026년 인천기지 장기운영 전원분배판넬 구매"
         }
       ],
-      "title_english_machine_translation": "2026 Purchase of Power Distribution Panels for Long-term Operation at Incheon Terminal",
+      "title_english_machine_translation": "2026 Incheon Terminal Long-term Operation Power Distribution Panel Purchase",
       "buyer": [
         {
           "field": "기관명",
@@ -111,8 +112,13 @@
       "requirements": [
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Incheon terminal (Incheon LNG base)",
+          "value_english_by_claude": "Incheon terminal",
           "quote": "인천기지"
+        },
+        {
+          "kind": "contract_type",
+          "value_english_by_claude": "long-term operation",
+          "quote": "장기운영"
         }
       ],
       "not_verified": [],
@@ -152,7 +158,7 @@
         "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"
       ],
       "reasons": [],
-      "reasoning": "Equipment: load switch (`25.8KV 내염형 ECO-부하개폐기`). Item: complete equipment (`25.8KV 내염형 ECO-부하개폐기(일반_자동) 54대`). Purchase: purchase inferred from the item and count; no purchase word (`25.8KV 내염형 ECO-부하개폐기(일반_자동) 54대`). Voltage: equipment, medium (`25.8KV`). Quantity: `54대` (MT: 54 units). Delivery place: `김해 외` (MT: Gimhae and others). Model or type code: `25.8KV 내염형 ECO-부하개폐기(일반_자동)` (MT: 25.8KV salt-resistant ECO load break switch (general, automatic)).",
+      "reasoning": "Equipment: load switch (`25.8KV 내염형 ECO-부하개폐기(일반_자동)`). Item: complete equipment (`25.8KV 내염형 ECO-부하개폐기(일반_자동) 54대`). Purchase: purchase inferred from the item and count; no purchase word (`25.8KV 내염형 ECO-부하개폐기(일반_자동) 54대`). Voltage: equipment, medium (`25.8KV`). Quantity: `54대` (MT: 54 units). Delivery place: `김해 외` (MT: Gimhae and others).",
       "title": [
         {
           "field": "제목",
@@ -160,7 +166,7 @@
           "value": "[G012606673](재공고)25.8KV 내염형 ECO-부하개폐기(일반_자동) 54대 - 김해 외"
         }
       ],
-      "title_english_machine_translation": "[G012606673](Re-announcement) 25.8KV Salt-resistant ECO Load Break Switch (General_Automatic) 54 units - Gimhae and others",
+      "title_english_machine_translation": "[G012606673] (Re-announcement) 25.8KV Salt-resistant ECO Load Break Switch (General_Automatic) 54 units - Gimhae and others",
       "buyer": [
         {
           "field": "기관명",
@@ -181,11 +187,6 @@
           "kind": "delivery_place",
           "value_english_by_claude": "Gimhae and others",
           "quote": "김해 외"
-        },
-        {
-          "kind": "model_or_type_code",
-          "value_english_by_claude": "25.8KV salt-resistant ECO load break switch (general, automatic)",
-          "quote": "25.8KV 내염형 ECO-부하개폐기(일반_자동)"
         }
       ],
       "not_verified": [],
@@ -235,7 +236,7 @@
       "days_left": 4,
       "eligibility": [],
       "reasons": [],
-      "reasoning": "Equipment: load switch (`부하개폐기`). Item: complete equipment (`부하개폐기`). Purchase: purchase inferred from the item and count; no purchase word (`부하개폐기 1품목`). Voltage: not in source. Quantity: `1품목` (MT: 1 item). Contract type: `총액` (MT: lump sum (total amount)). Contract type: `재공고_외자` (MT: re-announcement of a foreign-procured (external capital) tender).",
+      "reasoning": "Equipment: load switch (`부하개폐기`). Item: complete equipment (`부하개폐기`). Purchase: purchase inferred from the item and count; no purchase word (`부하개폐기 1품목`). Voltage: not in source. Quantity: `1품목` (MT: 1 item). Contract type: `총액` (MT: lump sum (total amount)). Contract type: `재공고_외자` (MT: re-announcement of foreign-procurement tender).",
       "title": [
         {
           "field": "제목",
@@ -267,7 +268,7 @@
         },
         {
           "kind": "contract_type",
-          "value_english_by_claude": "re-announcement of a foreign-procured (external capital) tender",
+          "value_english_by_claude": "re-announcement of foreign-procurement tender",
           "quote": "재공고_외자"
         }
       ],
@@ -308,7 +309,7 @@
         "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"
       ],
       "reasons": [],
-      "reasoning": "Equipment: switchgear (`친환경개폐장치`). Item: complete equipment (`친환경개폐장치`). Purchase: purchase inferred from the item and count; no purchase word (`친환경개폐장치 6BAY`). Voltage: equipment, medium (`25.8kV`). Quantity: `6BAY` (MT: 6BAY). Delivery place: `서이동S/S (신설)` (MT: Seo-Idong S/S (new)). Model or type code: `25.8kV 단모선` (MT: 25.8kV single busbar).",
+      "reasoning": "Equipment: switchgear (`친환경개폐장치`). Item: complete equipment (`친환경개폐장치 6BAY`). Purchase: purchase inferred from the item and count; no purchase word (`친환경개폐장치 6BAY`). Voltage: equipment, medium (`25.8kV`). Quantity: `6BAY` (MT: 6 BAY). Delivery place: `서이동S/S (신설)` (MT: Seo-Idong substation (new)).",
       "title": [
         {
           "field": "제목",
@@ -330,18 +331,13 @@
       "requirements": [
         {
           "kind": "quantity",
-          "value_english_by_claude": "6BAY",
+          "value_english_by_claude": "6 BAY",
           "quote": "6BAY"
         },
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Seo-Idong S/S (new)",
+          "value_english_by_claude": "Seo-Idong substation (new)",
           "quote": "서이동S/S (신설)"
-        },
-        {
-          "kind": "model_or_type_code",
-          "value_english_by_claude": "25.8kV single busbar",
-          "quote": "25.8kV 단모선"
         }
       ],
       "not_verified": [],
@@ -397,7 +393,7 @@
         "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"
       ],
       "reasons": [],
-      "reasoning": "Equipment: switchgear (`25.8kV 친환경개폐장치(MAIN) 2BAY 외 5종`). Item: complete equipment (`25.8kV 친환경개폐장치(MAIN) 2BAY 외 5종`). Purchase: purchase inferred from the item and count; no purchase word (`25.8kV 친환경개폐장치(MAIN) 2BAY 외 5종`). Voltage: equipment, medium (`25.8kV`). Quantity: `2BAY` (MT: 2BAY). Quantity: `외 5종` (MT: 5 other types). Delivery place: `영신S/S` (MT: Yeongsin substation (S/S)).",
+      "reasoning": "Equipment: switchgear (`친환경개폐장치(MAIN)`). Item: complete equipment (`25.8kV 친환경개폐장치(MAIN) 2BAY 외 5종`). Purchase: purchase inferred from the item and count; no purchase word (`친환경개폐장치(MAIN) 2BAY 외 5종`). Voltage: equipment, medium (`25.8kV`). Quantity: `2BAY 외 5종` (MT: 2BAY (plus 5 other types)). Delivery place: `영신S/S` (MT: Yeongsin substation (S/S)).",
       "title": [
         {
           "field": "제목",
@@ -419,13 +415,8 @@
       "requirements": [
         {
           "kind": "quantity",
-          "value_english_by_claude": "2BAY",
-          "quote": "2BAY"
-        },
-        {
-          "kind": "quantity",
-          "value_english_by_claude": "5 other types",
-          "quote": "외 5종"
+          "value_english_by_claude": "2BAY (plus 5 other types)",
+          "quote": "2BAY 외 5종"
         },
         {
           "kind": "delivery_place",
@@ -486,7 +477,7 @@
         "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"
       ],
       "reasons": [],
-      "reasoning": "Equipment: load switch (`에폭시절연고장구간차단기(가공)`). Item: complete equipment (`에폭시절연고장구간차단기(가공)_400A 5EA`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시절연고장구간차단기(가공)_400A 5EA`). Voltage: not in source. Model or type code: `400A` (MT: 400A). Quantity: `5EA` (MT: 5EA). Delivery place: `남서울본부 외` (MT: Nam-Seoul Regional Headquarters and others).",
+      "reasoning": "Equipment: load switch (`에폭시절연고장구간차단기(가공)`). Item: complete equipment (`에폭시절연고장구간차단기(가공)_400A 5EA`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시절연고장구간차단기(가공)_400A 5EA`). Voltage: not in source. Model or type code: `400A` (MT: 400A rating). Quantity: `5EA` (MT: 5EA). Delivery place: `남서울본부 외` (MT: Nam Seoul Regional Headquarters and others).",
       "title": [
         {
           "field": "제목",
@@ -494,7 +485,7 @@
           "value": "[G012606630]에폭시절연고장구간차단기(가공)_400A 5EA-남서울본부 외"
         }
       ],
-      "title_english_machine_translation": "[G012606630] Epoxy-insulated fault section circuit breaker (overhead)_400A 5EA - Nam-Seoul Regional Headquarters and others",
+      "title_english_machine_translation": "[G012606630] Epoxy-insulated fault section circuit breaker (overhead)_400A 5EA - Nam Seoul Headquarters and others",
       "buyer": [
         {
           "field": "기관명",
@@ -508,7 +499,7 @@
       "requirements": [
         {
           "kind": "model_or_type_code",
-          "value_english_by_claude": "400A",
+          "value_english_by_claude": "400A rating",
           "quote": "400A"
         },
         {
@@ -518,7 +509,7 @@
         },
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Nam-Seoul Regional Headquarters and others",
+          "value_english_by_claude": "Nam Seoul Regional Headquarters and others",
           "quote": "남서울본부 외"
         }
       ],
@@ -858,7 +849,7 @@
           "value": "[G012606523](연간단가)에폭시몰드절연부하개폐기(44-D-A-125-P)-491대(일반)"
         }
       ],
-      "title_english_machine_translation": "[G012606523] (Annual unit price) Epoxy mold insulated load break switch (44-D-A-125-P) - 491 units (General)",
+      "title_english_machine_translation": "[G012606523] (Annual Unit Price) Epoxy Mold Insulated Load Break Switch (44-D-A-125-P) - 491 units (General)",
       "buyer": [
         {
           "field": "기관명",
@@ -943,7 +934,7 @@
         "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"
       ],
       "reasons": [],
-      "reasoning": "Equipment: load switch (`에폭시몰드절연부하개폐기`). Item: complete equipment (`에폭시몰드절연부하개폐기(33-D-A-125(DS))-72대`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연부하개폐기(33-D-A-125(DS))-72대`). Voltage: not in source. Contract type: `(연간단가)` (MT: annual unit price). Model or type code: `33-D-A-125(DS)` (MT: 33-D-A-125(DS)). Quantity: `72대` (MT: 72 units).",
+      "reasoning": "Equipment: load switch (`에폭시몰드절연부하개폐기`). Item: complete equipment (`에폭시몰드절연부하개폐기`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연부하개폐기(33-D-A-125(DS))-72대`). Voltage: not in source. Contract type: `(연간단가)` (MT: annual unit price). Model or type code: `33-D-A-125(DS)` (MT: 33-D-A-125(DS)). Quantity: `72대` (MT: 72 units).",
       "title": [
         {
           "field": "제목",
@@ -1222,7 +1213,7 @@
         "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"
       ],
       "reasons": [],
-      "reasoning": "Equipment: load switch (`에폭시몰드절연부하개폐기`). Item: complete equipment (`에폭시몰드절연부하개폐기`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연부하개폐기(33-D-A-125)-30대`). Voltage: not in source. Contract type: `연간단가` (MT: annual unit price). Model or type code: `33-D-A-125` (MT: 33-D-A-125). Quantity: `30대` (MT: 30 units).",
+      "reasoning": "Equipment: load switch (`에폭시몰드절연부하개폐기`). Item: complete equipment (`에폭시몰드절연부하개폐기(33-D-A-125)-30대`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연부하개폐기(33-D-A-125)-30대`). Voltage: not in source. Contract type: `(연간단가)` (MT: annual unit price). Model or type code: `33-D-A-125` (MT: 33-D-A-125). Quantity: `30대` (MT: 30 units).",
       "title": [
         {
           "field": "제목",
@@ -1245,7 +1236,7 @@
         {
           "kind": "contract_type",
           "value_english_by_claude": "annual unit price",
-          "quote": "연간단가"
+          "quote": "(연간단가)"
         },
         {
           "kind": "model_or_type_code",
@@ -1408,7 +1399,7 @@
         "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"
       ],
       "reasons": [],
-      "reasoning": "Equipment: load switch (`에폭시몰드절연부하개폐기`). Item: complete equipment (`에폭시몰드절연부하개폐기`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연부하개폐기(33-D-M-125(DS))-40대`). Voltage: not in source. Contract type: `(연간단가)` (MT: annual unit price). Model or type code: `33-D-M-125(DS)` (MT: 33-D-M-125(DS)). Quantity: `40대` (MT: 40 units).",
+      "reasoning": "Equipment: load switch (`에폭시몰드절연부하개폐기`). Item: complete equipment (`에폭시몰드절연부하개폐기(33-D-M-125(DS))-40대`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연부하개폐기(33-D-M-125(DS))-40대`). Voltage: not in source. Contract type: `(연간단가)` (MT: annual unit price). Model or type code: `33-D-M-125(DS)` (MT: 33-D-M-125(DS)). Quantity: `40대` (MT: 40 units).",
       "title": [
         {
           "field": "제목",
@@ -1602,7 +1593,7 @@
           "value": "[G012606531](연간단가)에폭시몰드절연부하개폐기(44-D-M-125-P(DS))-28대(일반)"
         }
       ],
-      "title_english_machine_translation": "[G012606531] (Annual Unit Price) Epoxy Mold Insulated Load Break Switch (44-D-M-125-P(DS)) - 28 units (General)",
+      "title_english_machine_translation": "[G012606531](Annual unit price) Epoxy mold insulated load break switch (44-D-M-125-P(DS)) - 28 units (General)",
       "buyer": [
         {
           "field": "기관명",
@@ -1695,7 +1686,7 @@
           "value": "[G012606532](연간단가)에폭시몰드절연부하개폐기(33-D-M-125P(DS))-24대(일반)"
         }
       ],
-      "title_english_machine_translation": "[G012606532] (Annual Unit Price) Epoxy Mold Insulated Load Break Switch (33-D-M-125P(DS)) - 24 units (General)",
+      "title_english_machine_translation": "[G012606532](Annual Unit Price) Epoxy Mold Insulated Load Break Switch (33-D-M-125P(DS)) - 24 units (General)",
       "buyer": [
         {
           "field": "기관명",
@@ -1873,7 +1864,7 @@
         "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"
       ],
       "reasons": [],
-      "reasoning": "Equipment: load switch (`에폭시몰드절연부하개폐기`). Item: complete equipment (`에폭시몰드절연부하개폐기(33-D-M-125)-21대`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연부하개폐기(33-D-M-125)-21대`). Voltage: not in source. Contract type: `(연간단가)` (MT: annual unit price). Model or type code: `33-D-M-125` (MT: 33-D-M-125). Quantity: `21대` (MT: 21 units).",
+      "reasoning": "Equipment: load switch (`에폭시몰드절연부하개폐기`). Item: complete equipment (`에폭시몰드절연부하개폐기`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연부하개폐기(33-D-M-125)-21대`). Voltage: not in source. Contract type: `(연간단가)` (MT: annual unit price). Model or type code: `33-D-M-125` (MT: 33-D-M-125). Quantity: `21대` (MT: 21 units).",
       "title": [
         {
           "field": "제목",
@@ -2059,7 +2050,7 @@
         "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"
       ],
       "reasons": [],
-      "reasoning": "Equipment: distribution board (`디지털 소내배전반`). Item: complete equipment (`디지털 소내배전반_AC PL-MA1_154KV 등 5면`). Purchase: purchase inferred from the item and count; no purchase word (`디지털 소내배전반_AC PL-MA1_154KV 등 5면`). Voltage: describes the site or system, not the equipment (`154KV`). Model or type code: `AC PL-MA1` (MT: AC PL-MA1). Quantity: `5면` (MT: 5 panels). Delivery place: `동포항SS` (MT: East Pohang SS (substation)).",
+      "reasoning": "Equipment: distribution board (`디지털 소내배전반`). Item: complete equipment (`디지털 소내배전반_AC PL-MA1_154KV 등 5면`). Purchase: purchase inferred from the item and count; no purchase word (`디지털 소내배전반_AC PL-MA1_154KV 등 5면`). Voltage: describes the site or system, not the equipment (`154KV`). Model or type code: `AC PL-MA1` (MT: AC PL-MA1). Quantity: `5면` (MT: 5 panels). Delivery place: `동포항SS` (MT: Dongpohang SS (substation)).",
       "title": [
         {
           "field": "제목",
@@ -2067,7 +2058,7 @@
           "value": "[G012606201]디지털 소내배전반_AC PL-MA1_154KV 등 5면 (동포항SS)"
         }
       ],
-      "title_english_machine_translation": "[G012606201] Digital In-house Distribution Board_AC PL-MA1_154KV etc., 5 panels (East Pohang SS)",
+      "title_english_machine_translation": "[G012606201] Digital Station Service Distribution Board_AC PL-MA1_154KV etc., 5 panels (Dongpohang SS)",
       "buyer": [
         {
           "field": "기관명",
@@ -2091,7 +2082,7 @@
         },
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "East Pohang SS (substation)",
+          "value_english_by_claude": "Dongpohang SS (substation)",
           "quote": "동포항SS"
         }
       ],
@@ -2148,7 +2139,7 @@
         "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"
       ],
       "reasons": [],
-      "reasoning": "Equipment: load switch (`ECO-부하개폐기`). Item: complete equipment (`ECO-부하개폐기(일반_자동) 39대`). Purchase: purchase inferred from the item and count; no purchase word (`ECO-부하개폐기(일반_자동) 39대`). Voltage: equipment, medium (`25.8KV`). Quantity: `39대` (MT: 39 units). Model or type code: `25.8KV 내염형 ECO-부하개폐기(일반_자동)` (MT: 25.8KV salt-resistant ECO load switch, general automatic type). Delivery place: `김해 외` (MT: Gimhae and others).",
+      "reasoning": "Equipment: load switch (`25.8KV 내염형 ECO-부하개폐기(일반_자동)`). Item: complete equipment (`25.8KV 내염형 ECO-부하개폐기(일반_자동) 39대`). Purchase: purchase inferred from the item and count; no purchase word (`25.8KV 내염형 ECO-부하개폐기(일반_자동) 39대`). Voltage: equipment, medium (`25.8KV`). Quantity: `39대` (MT: 39 units). Model or type code: `25.8KV 내염형 ECO-부하개폐기(일반_자동)` (MT: 25.8KV salt-resistant ECO load switch (general, automatic)). Delivery place: `김해 외` (MT: Gimhae and others).",
       "title": [
         {
           "field": "제목",
@@ -2156,7 +2147,7 @@
           "value": "[G012606670]25.8KV 내염형 ECO-부하개폐기(일반_자동) 39대 - 김해 외"
         }
       ],
-      "title_english_machine_translation": "[G012606670] 25.8KV Salt-resistant ECO Load Switch (General_Automatic) 39 units - Gimhae and others",
+      "title_english_machine_translation": "[G012606670] 25.8KV Salt-Resistant ECO Load Break Switch (General_Automatic) 39 units - Gimhae and others",
       "buyer": [
         {
           "field": "기관명",
@@ -2175,7 +2166,7 @@
         },
         {
           "kind": "model_or_type_code",
-          "value_english_by_claude": "25.8KV salt-resistant ECO load switch, general automatic type",
+          "value_english_by_claude": "25.8KV salt-resistant ECO load switch (general, automatic)",
           "quote": "25.8KV 내염형 ECO-부하개폐기(일반_자동)"
         },
         {
@@ -2328,10 +2319,9 @@
       "reasons": [
         "equipment would be supplied through a works contract (contractor)",
         "a voltage is written but it is not clear what it describes",
-        "the text states a restriction on who may bid: `(전문)` (MT: specialized (licensed specialty contractor) tender)",
         "closes on the run date; no closing time given"
       ],
-      "reasoning": "Equipment: switchgear (`GIS`). Item: complete equipment (`GIS 교체`). Purchase: works contract; supply not shown (`GIS 교체`). Voltage: not clear what it describes (`23kV`). Delivery place: `신촌S/S` (MT: Sinchon S/S (substation)). Bidder limit: `(전문)` (MT: specialized (licensed specialty contractor) tender).",
+      "reasoning": "Equipment: switchgear (`GIS`). Item: complete equipment (`GIS 교체`). Purchase: works contract; supply not shown (`GIS 교체`). Voltage: not clear what it describes (`23kV`). Delivery place: `신촌S/S` (MT: Sinchon S/S (substation)).",
       "title": [
         {
           "field": "제목",
@@ -2339,7 +2329,7 @@
           "value": "[E012608327]2026년 신촌S/S 23kV 장기사용 GIS 교체(전문)"
         }
       ],
-      "title_english_machine_translation": "[E012608327] 2026 Sinchon S/S 23kV Long-term-use GIS Replacement (Specialized)",
+      "title_english_machine_translation": "[E012608327] 2026 Sinchon S/S 23kV Long-term Used GIS Replacement (Specialized)",
       "buyer": [
         {
           "field": "기관명",
@@ -2355,11 +2345,6 @@
           "kind": "delivery_place",
           "value_english_by_claude": "Sinchon S/S (substation)",
           "quote": "신촌S/S"
-        },
-        {
-          "kind": "bidder_limit",
-          "value_english_by_claude": "specialized (licensed specialty contractor) tender",
-          "quote": "(전문)"
         }
       ],
       "not_verified": [],
@@ -2416,7 +2401,7 @@
         "equipment would be supplied through a works contract (contractor)",
         "Korea designates this product as SME-only until 2027-12-31 unless the notice states an exception; check the notice (`폐쇄형배전반`)"
       ],
-      "reasoning": "Equipment: switchgear (`폐쇄형배전반`). Item: complete equipment (`폐쇄형배전반 제작 및 설치`). Purchase: works contract that states supply (`폐쇄형배전반 제작 및 설치`). Voltage: not in source. Delivery place: `충남도청(내포) 신도시 RH-12BL 아파트` (MT: Chungnam Provincial Government (Naepo) New Town, RH-12BL apartment).",
+      "reasoning": "Equipment: switchgear (`폐쇄형배전반`). Item: complete equipment (`폐쇄형배전반 제작 및 설치`). Purchase: works contract that states supply (`폐쇄형배전반 제작 및 설치`). Voltage: not in source. Delivery place: `충남도청(내포) 신도시 RH-12BL 아파트` (MT: Chungnam Provincial Government (Naepo) New Town RH-12BL apartment complex).",
       "title": [
         {
           "field": "제목",
@@ -2438,7 +2423,7 @@
       "requirements": [
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Chungnam Provincial Government (Naepo) New Town, RH-12BL apartment",
+          "value_english_by_claude": "Chungnam Provincial Government (Naepo) New Town RH-12BL apartment complex",
           "quote": "충남도청(내포) 신도시 RH-12BL 아파트"
         }
       ],
@@ -2479,7 +2464,7 @@
       "reasons": [
         "equipment would be supplied through a works contract (contractor)"
       ],
-      "reasoning": "Equipment: switchgear (`수배전반`). Item: complete equipment (`수배전반`). Purchase: works contract; supply not shown (`수배전반 교체공사`). Voltage: not in source. Delivery place: `한빛본부 사옥 통합하수처리시설` (MT: Hanbit Headquarters office building integrated sewage treatment facility). Contract type: `교체공사` (MT: replacement works).",
+      "reasoning": "Equipment: switchgear (`수배전반`). Item: complete equipment (`수배전반`). Purchase: works contract; supply not shown (`수배전반 교체공사`). Voltage: not in source. Delivery place: `한빛본부 사옥 통합하수처리시설` (MT: Hanbit Headquarters office building integrated sewage treatment facility).",
       "title": [
         {
           "field": "제목",
@@ -2503,11 +2488,6 @@
           "kind": "delivery_place",
           "value_english_by_claude": "Hanbit Headquarters office building integrated sewage treatment facility",
           "quote": "한빛본부 사옥 통합하수처리시설"
-        },
-        {
-          "kind": "contract_type",
-          "value_english_by_claude": "replacement works",
-          "quote": "교체공사"
         }
       ],
       "not_verified": [],
@@ -2564,7 +2544,7 @@
         "equipment would be supplied through a works contract (contractor)",
         "Korea designates this product as SME-only until 2027-12-31 unless the notice states an exception; check the notice (`분전반`)"
       ],
-      "reasoning": "Equipment: distribution board (`분전반`). Item: complete equipment (`분전반`). Purchase: works contract; supply not shown (`전기공사 15공구-분전반`). Voltage: not in source. Delivery place: `평택고덕국제화계획지구 Aa-38BL 아파트` (MT: Pyeongtaek Godeok International Business District Aa-38BL apartment).",
+      "reasoning": "Equipment: distribution board (`분전반`). Item: complete equipment (`분전반`). Purchase: works contract; supply not shown (`전기공사 15공구-분전반`). Voltage: not in source. Delivery place: `평택고덕국제화계획지구 Aa-38BL 아파트` (MT: Pyeongtaek Godeok International Business District Aa-38BL apartment). Contract type: `전기공사 15공구` (MT: Electrical works, section 15).",
       "title": [
         {
           "field": "제목",
@@ -2572,7 +2552,7 @@
           "value": "평택고덕국제화계획지구 Aa-38BL 아파트 전기공사 15공구-분전반"
         }
       ],
-      "title_english_machine_translation": "Pyeongtaek Godeok International Planning District Aa-38BL Apartment Electrical Work Section 15 - Distribution Boards",
+      "title_english_machine_translation": "Pyeongtaek Godeok International Planning District Aa-38BL Apartment Electrical Works Section 15 - Distribution Boards",
       "buyer": [
         {
           "field": "기관명",
@@ -2588,6 +2568,11 @@
           "kind": "delivery_place",
           "value_english_by_claude": "Pyeongtaek Godeok International Business District Aa-38BL apartment",
           "quote": "평택고덕국제화계획지구 Aa-38BL 아파트"
+        },
+        {
+          "kind": "contract_type",
+          "value_english_by_claude": "Electrical works, section 15",
+          "quote": "전기공사 15공구"
         }
       ],
       "not_verified": [],
@@ -2627,7 +2612,7 @@
       "reasons": [
         "equipment would be supplied through a works contract (contractor)"
       ],
-      "reasoning": "Equipment: distribution board (`분전함`). Item: complete equipment (`분전함 개량`). Purchase: works contract; supply not shown (`분전함 개량 및 기타공사`). Voltage: not in source. Quantity: `19개소` (MT: 19 locations). Delivery place: `경부선 영동역 등` (MT: Yeongdong Station etc. on the Gyeongbu Line).",
+      "reasoning": "Equipment: distribution board (`분전함`). Item: complete equipment (`분전함 개량`). Purchase: works contract; supply not shown (`분전함 개량 및 기타공사`). Voltage: not in source. Quantity: `19개소` (MT: 19 sites). Delivery place: `경부선 영동역 등` (MT: Yeongdong Station etc. on the Gyeongbu Line).",
       "title": [
         {
           "field": "제목",
@@ -2649,7 +2634,7 @@
       "requirements": [
         {
           "kind": "quantity",
-          "value_english_by_claude": "19 locations",
+          "value_english_by_claude": "19 sites",
           "quote": "19개소"
         },
         {
@@ -2715,7 +2700,7 @@
       "reasons": [
         "Korea designates this product as SME-only until 2027-12-31 unless the notice states an exception; check the notice (`분전반`)"
       ],
-      "reasoning": "Equipment: distribution board (`주택용분전반`). Item: complete equipment (`주택용분전반 제작 및 납품`). Purchase: purchase stated (`제작 및 납품`). Voltage: not in source. Delivery place: `여수국동 아파트 전기공사 1공구` (MT: Yeosu Gukdong apartment, electrical works lot 1).",
+      "reasoning": "Equipment: distribution board (`주택용분전반`). Item: complete equipment (`주택용분전반 제작 및 납품`). Purchase: purchase stated (`제작 및 납품`). Voltage: not in source. Delivery place: `여수국동 아파트 전기공사 1공구` (MT: Yeosu Gukdong apartment, electrical work section 1).",
       "title": [
         {
           "field": "제목",
@@ -2723,7 +2708,7 @@
           "value": "여수국동 아파트 전기공사 1공구 주택용분전반 제작 및 납품"
         }
       ],
-      "title_english_machine_translation": "Yeosu Gukdong Apartment Electrical Work Lot 1 - Manufacture and Delivery of Residential Distribution Boards",
+      "title_english_machine_translation": "Yeosu Gukdong Apartment Electrical Work Section 1: Manufacture and Delivery of Residential Distribution Boards",
       "buyer": [
         {
           "field": "기관명",
@@ -2737,7 +2722,7 @@
       "requirements": [
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Yeosu Gukdong apartment, electrical works lot 1",
+          "value_english_by_claude": "Yeosu Gukdong apartment, electrical work section 1",
           "quote": "여수국동 아파트 전기공사 1공구"
         }
       ],
@@ -2779,9 +2764,9 @@
       ],
       "reasons": [
         "equipment would be supplied through a works contract (contractor)",
-        "the text states a restriction on who may bid: `(전문)` (MT: specialty (specialized construction business) contract)"
+        "the text states a restriction on who may bid: `(전문)` (MT: specialized construction (specialty contractor))"
       ],
-      "reasoning": "Equipment: switchgear (`23kV 개폐장치`). Item: complete equipment (`23kV 개폐장치 설치공사`). Purchase: works contract; supply not shown (`설치공사`). Voltage: equipment, medium (`23kV`). Delivery place: `154kV 소룡S/S ESS` (MT: 154kV Soryong substation ESS). Bidder limit: `(전문)` (MT: specialty (specialized construction business) contract).",
+      "reasoning": "Equipment: switchgear (`23kV 개폐장치`). Item: complete equipment (`23kV 개폐장치`). Purchase: works contract; supply not shown (`설치공사`). Voltage: equipment, medium (`23kV`). Delivery place: `154kV 소룡S/S ESS` (MT: 154kV Soryong S/S ESS). Bidder limit: `(전문)` (MT: specialized construction (specialty contractor)).",
       "title": [
         {
           "field": "제목",
@@ -2789,7 +2774,7 @@
           "value": "[E012608368]154kV 소룡S/S ESS 23kV 개폐장치 설치공사(전문)"
         }
       ],
-      "title_english_machine_translation": "[E012608368] 154kV Soryong S/S ESS 23kV Switchgear Installation Work (Specialty)",
+      "title_english_machine_translation": "[E012608368] 154kV Soryong S/S ESS 23kV Switchgear Installation Work (Specialized)",
       "buyer": [
         {
           "field": "기관명",
@@ -2803,12 +2788,12 @@
       "requirements": [
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "154kV Soryong substation ESS",
+          "value_english_by_claude": "154kV Soryong S/S ESS",
           "quote": "154kV 소룡S/S ESS"
         },
         {
           "kind": "bidder_limit",
-          "value_english_by_claude": "specialty (specialized construction business) contract",
+          "value_english_by_claude": "specialized construction (specialty contractor)",
           "quote": "(전문)"
         }
       ],
@@ -2865,9 +2850,9 @@
         "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"
       ],
       "reasons": [
-        "Claude's reading would make it NO-GO (equipment voltage above 52 kV), but the text has the product search term `배전반`; check it"
+        "a voltage is written but it is not clear what it describes"
       ],
-      "reasoning": "Equipment: distribution board (`소내배전반`); other equipment (`AC PT 단자함1`). Item: complete equipment (`소내배전반_AC PT 단자함1_345KV_변전소용 등 3면`). Purchase: purchase inferred from the item and count; no purchase word (`소내배전반_AC PT 단자함1_345KV_변전소용 등 3면`). Voltage: equipment, above the limit (`345KV`). Quantity: `3면` (MT: 3 panels). Delivery place: `서대구SS` (MT: Seodaegu SS substation). Excluded: equipment voltage above 52 kV.",
+      "reasoning": "Equipment: distribution board (`소내배전반`); other equipment (`AC PT 단자함`). Item: complete equipment (`소내배전반_AC PT 단자함1_345KV_변전소용 등 3면`). Purchase: purchase inferred from the item and count; no purchase word (`소내배전반_AC PT 단자함1_345KV_변전소용 등 3면`). Voltage: not clear what it describes (`345KV`). Quantity: `3면` (MT: 3 panels). Delivery place: `서대구SS` (MT: Seodaegu SS (substation)).",
       "title": [
         {
           "field": "제목",
@@ -2875,7 +2860,7 @@
           "value": "[G012606383]소내배전반_AC PT 단자함1_345KV_변전소용 등 3면 (서대구SS)"
         }
       ],
-      "title_english_machine_translation": "[G012606383] Station service distribution board_AC PT terminal box 1_345KV_for substation, etc., 3 panels (Seodaegu SS)",
+      "title_english_machine_translation": "[G012606383] In-station distribution board_AC PT terminal box 1_345KV_for substation, etc., 3 panels (Seodaegu SS)",
       "buyer": [
         {
           "field": "기관명",
@@ -2894,7 +2879,7 @@
         },
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Seodaegu SS substation",
+          "value_english_by_claude": "Seodaegu SS (substation)",
           "quote": "서대구SS"
         }
       ],
@@ -2952,7 +2937,7 @@
         "the text states a restriction on who may bid: `사회적협동조합` (MT: limited to social cooperatives)",
         "Korea designates this product as SME-only until 2027-12-31 unless the notice states an exception; check the notice (`분전반`)"
       ],
-      "reasoning": "Equipment: distribution board (`분전반`). Item: complete equipment (`분전반) 제작 및 납품`). Purchase: purchase stated (`제작 및 납품`). Voltage: not in source. Bidder limit: `사회적협동조합` (MT: limited to social cooperatives). Delivery place: `울산다운2 공공주택지구 공원등 전기공사 3공구` (MT: Ulsan Dawn 2 public housing district park lighting electrical work, section 3).",
+      "reasoning": "Equipment: distribution board (`분전반`). Item: complete equipment (`분전반) 제작 및 납품`). Purchase: purchase stated (`제작 및 납품`). Voltage: not in source. Bidder limit: `사회적협동조합` (MT: limited to social cooperatives). Delivery place: `울산다운2 공공주택지구 공원등 전기공사 3공구` (MT: Ulsan Daun 2 public housing district park lighting electrical work, section 3).",
       "title": [
         {
           "field": "제목",
@@ -2960,7 +2945,7 @@
           "value": "(재공고_ 사회적협동조합)울산다운2 공공주택지구 공원등 전기공사 3공구 지급자재(분전반) 제작 및 납품"
         }
       ],
-      "title_english_machine_translation": "(Re-announcement_Social Cooperative) Ulsan Daun 2 Public Housing District Park Lighting Electrical Work Section 3 Owner-Furnished Material (Distribution Board) Manufacture and Delivery",
+      "title_english_machine_translation": "(Re-announcement_ Social Cooperative) Ulsan Daun 2 Public Housing District Park Lighting Electrical Work Section 3 Owner-Supplied Material (Distribution Board) Manufacture and Delivery",
       "buyer": [
         {
           "field": "기관명",
@@ -2979,7 +2964,7 @@
         },
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Ulsan Dawn 2 public housing district park lighting electrical work, section 3",
+          "value_english_by_claude": "Ulsan Daun 2 public housing district park lighting electrical work, section 3",
           "quote": "울산다운2 공공주택지구 공원등 전기공사 3공구"
         }
       ],
@@ -3023,7 +3008,7 @@
         "equipment would be supplied through a works contract (contractor)",
         "a voltage is written but it is not clear what it describes"
       ],
-      "reasoning": "Equipment: switchgear (`개폐장치`). Item: complete equipment (`개폐장치 설치공사`). Purchase: works contract; supply not shown (`개폐장치 설치공사`). Voltage: not clear what it describes (`154/23kV`). Delivery place: `345kV 신송도S/S` (MT: 345kV Sinsongdo substation).",
+      "reasoning": "Equipment: switchgear (`개폐장치`). Item: complete equipment (`개폐장치 설치공사`). Purchase: works contract; supply not shown (`개폐장치 설치공사`). Voltage: not clear what it describes (`154/23kV`). Delivery place: `345kV 신송도S/S` (MT: 345kV Shin-Songdo substation).",
       "title": [
         {
           "field": "제목",
@@ -3031,7 +3016,7 @@
           "value": "[E012608280]345kV 신송도S/S 154/23kV 개폐장치 설치공사"
         }
       ],
-      "title_english_machine_translation": "[E012608280] 345kV Sinsongdo S/S 154/23kV Switchgear Installation Work",
+      "title_english_machine_translation": "[E012608280] 345kV Shin-Songdo S/S 154/23kV Switchgear Installation Work",
       "buyer": [
         {
           "field": "기관명",
@@ -3045,7 +3030,7 @@
       "requirements": [
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "345kV Sinsongdo substation",
+          "value_english_by_claude": "345kV Shin-Songdo substation",
           "quote": "345kV 신송도S/S"
         }
       ],
@@ -3104,7 +3089,7 @@
       "reasons": [
         "not enough information to identify in-scope equipment"
       ],
-      "reasoning": "Equipment: circuit breaker (`에폭시몰드절연다회로차단기`). Item: complete equipment (`에폭시몰드절연다회로차단기`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연다회로차단기_33-1B-A-125-P 외1종`). Voltage: not in source. Model or type code: `33-1B-A-125-P 외1종` (MT: model 33-1B-A-125-P plus 1 other type). Delivery place: `대전세종충남본부` (MT: Daejeon Sejong Chungnam regional headquarters).",
+      "reasoning": "Equipment: circuit breaker (`에폭시몰드절연다회로차단기`). Item: complete equipment (`에폭시몰드절연다회로차단기_33-1B-A-125-P 외1종`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연다회로차단기_33-1B-A-125-P 외1종`). Voltage: not in source. Model or type code: `33-1B-A-125-P` (MT: model 33-1B-A-125-P). Quantity: `외1종` (MT: 1 other type besides the one named). Delivery place: `대전세종충남본부` (MT: Daejeon Sejong Chungnam regional headquarters).",
       "title": [
         {
           "field": "제목",
@@ -3112,7 +3097,7 @@
           "value": "[G012606644]에폭시몰드절연다회로차단기_33-1B-A-125-P 외1종-대전세종충남본부"
         }
       ],
-      "title_english_machine_translation": "[G012606644] Epoxy Mold Insulated Multi-Circuit Breaker_33-1B-A-125-P and 1 other type - Daejeon Sejong Chungnam Headquarters",
+      "title_english_machine_translation": "[G012606644] Epoxy Mold Insulated Multi-Circuit Breaker_33-1B-A-125-P and 1 other type - Daejeon Sejong Chungnam Regional Headquarters",
       "buyer": [
         {
           "field": "기관명",
@@ -3126,8 +3111,13 @@
       "requirements": [
         {
           "kind": "model_or_type_code",
-          "value_english_by_claude": "model 33-1B-A-125-P plus 1 other type",
-          "quote": "33-1B-A-125-P 외1종"
+          "value_english_by_claude": "model 33-1B-A-125-P",
+          "quote": "33-1B-A-125-P"
+        },
+        {
+          "kind": "quantity",
+          "value_english_by_claude": "1 other type besides the one named",
+          "quote": "외1종"
         },
         {
           "kind": "delivery_place",
@@ -3274,7 +3264,7 @@
     {
       "id": "kr-alio-d4674e7254",
       "label": "carried over",
-      "lot_group": null,
+      "lot_group": "kr-alio-d4674e7254",
       "result": "REVIEW",
       "review_group": "Other doubts",
       "fit": 2,
@@ -3284,9 +3274,9 @@
         "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"
       ],
       "reasons": [
-        "the text states a restriction on who may bid: `(지역)` (MT: regional restriction)"
+        "the text states a restriction on who may bid: `(지역)` (MT: regional (local) restriction)"
       ],
-      "reasoning": "Equipment: load switch (`에폭시몰드절연부하개폐기`). Item: complete equipment (`에폭시몰드절연부하개폐기`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연부하개폐기(44-D-A-125-P)-218대`). Voltage: not in source. Contract type: `(연간단가)` (MT: annual unit price). Model or type code: `44-D-A-125-P` (MT: 44-D-A-125-P). Quantity: `218대` (MT: 218 units). Bidder limit: `(지역)` (MT: regional restriction).",
+      "reasoning": "Equipment: load switch (`에폭시몰드절연부하개폐기`). Item: complete equipment (`에폭시몰드절연부하개폐기`). Purchase: purchase inferred from the item and count; no purchase word (`218대`). Voltage: not in source. Contract type: `(연간단가)` (MT: annual unit price). Model or type code: `44-D-A-125-P` (MT: 44-D-A-125-P). Quantity: `218대` (MT: 218 units). Bidder limit: `(지역)` (MT: regional (local) restriction).",
       "title": [
         {
           "field": "제목",
@@ -3323,7 +3313,7 @@
         },
         {
           "kind": "bidder_limit",
-          "value_english_by_claude": "regional restriction",
+          "value_english_by_claude": "regional (local) restriction",
           "quote": "(지역)"
         }
       ],
@@ -3474,7 +3464,7 @@
     {
       "id": "kr-alio-120381842a",
       "label": "carried over",
-      "lot_group": "kr-alio-c843830cb3",
+      "lot_group": "kr-alio-120381842a",
       "result": "REVIEW",
       "review_group": "Other doubts",
       "fit": 2,
@@ -3484,9 +3474,9 @@
         "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"
       ],
       "reasons": [
-        "the text states a restriction on who may bid: `(지역)` (MT: regional (local) tender)"
+        "the text states a restriction on who may bid: `(지역)` (MT: regional (local) procurement)"
       ],
-      "reasoning": "Equipment: load switch (`에폭시몰드절연부하개폐기`). Item: complete equipment (`에폭시몰드절연부하개폐기`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연부하개폐기(44-D-A-125-P(DS))-178대`). Voltage: not in source. Contract type: `(연간단가)` (MT: annual unit price). Model or type code: `44-D-A-125-P(DS)` (MT: 44-D-A-125-P(DS)). Quantity: `178대` (MT: 178 units). Bidder limit: `(지역)` (MT: regional (local) tender).",
+      "reasoning": "Equipment: load switch (`에폭시몰드절연부하개폐기`). Item: complete equipment (`에폭시몰드절연부하개폐기`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연부하개폐기(44-D-A-125-P(DS))-178대`). Voltage: not in source. Contract type: `(연간단가)` (MT: annual unit price). Model or type code: `44-D-A-125-P(DS)` (MT: 44-D-A-125-P(DS)). Quantity: `178대` (MT: 178 units). Bidder limit: `(지역)` (MT: regional (local) procurement).",
       "title": [
         {
           "field": "제목",
@@ -3494,7 +3484,7 @@
           "value": "[G012606539](연간단가)에폭시몰드절연부하개폐기(44-D-A-125-P(DS))-178대(지역)"
         }
       ],
-      "title_english_machine_translation": "[G012606539] (Annual Unit Price) Epoxy Mold Insulated Load Break Switch (44-D-A-125-P(DS)) - 178 units (Regional)",
+      "title_english_machine_translation": "[G012606539] (Annual unit price) Epoxy mold insulated load break switch (44-D-A-125-P(DS)) - 178 units (regional)",
       "buyer": [
         {
           "field": "기관명",
@@ -3523,7 +3513,7 @@
         },
         {
           "kind": "bidder_limit",
-          "value_english_by_claude": "regional (local) tender",
+          "value_english_by_claude": "regional (local) procurement",
           "quote": "(지역)"
         }
       ],
@@ -3574,7 +3564,7 @@
     {
       "id": "kr-alio-877bdab553",
       "label": "carried over",
-      "lot_group": "kr-alio-c843830cb3",
+      "lot_group": "kr-alio-877bdab553",
       "result": "REVIEW",
       "review_group": "Other doubts",
       "fit": 2,
@@ -3584,9 +3574,9 @@
         "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"
       ],
       "reasons": [
-        "the text states a restriction on who may bid: `(지역)` (MT: regional (local) tender)"
+        "the text states a restriction on who may bid: `(지역)` (MT: regional (local) competition)"
       ],
-      "reasoning": "Equipment: load switch (`에폭시몰드절연부하개폐기`). Item: complete equipment (`에폭시몰드절연부하개폐기(33-D-A-125(DS))-18대`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연부하개폐기(33-D-A-125(DS))-18대`). Voltage: not in source. Contract type: `(연간단가)` (MT: annual unit price). Model or type code: `33-D-A-125(DS)` (MT: 33-D-A-125(DS)). Quantity: `18대` (MT: 18 units). Bidder limit: `(지역)` (MT: regional (local) tender).",
+      "reasoning": "Equipment: load switch (`에폭시몰드절연부하개폐기`). Item: complete equipment (`에폭시몰드절연부하개폐기`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연부하개폐기(33-D-A-125(DS))-18대`). Voltage: not in source. Contract type: `(연간단가)` (MT: annual unit price). Model or type code: `33-D-A-125(DS)` (MT: 33-D-A-125(DS)). Quantity: `18대` (MT: 18 units). Bidder limit: `(지역)` (MT: regional (local) competition).",
       "title": [
         {
           "field": "제목",
@@ -3594,7 +3584,7 @@
           "value": "[G012606540](연간단가)에폭시몰드절연부하개폐기(33-D-A-125(DS))-18대(지역)"
         }
       ],
-      "title_english_machine_translation": "[G012606540] (Annual Unit Price) Epoxy Mold Insulated Load Break Switch (33-D-A-125(DS)) - 18 units (Regional)",
+      "title_english_machine_translation": "[G012606540] (Annual Unit Price) Epoxy Mold Insulated Load Break Switch (33-D-A-125(DS)) - 18 units (Region)",
       "buyer": [
         {
           "field": "기관명",
@@ -3623,7 +3613,7 @@
         },
         {
           "kind": "bidder_limit",
-          "value_english_by_claude": "regional (local) tender",
+          "value_english_by_claude": "regional (local) competition",
           "quote": "(지역)"
         }
       ],
@@ -3674,7 +3664,7 @@
     {
       "id": "kr-alio-24dd223b3c",
       "label": "carried over",
-      "lot_group": null,
+      "lot_group": "kr-alio-877bdab553",
       "result": "REVIEW",
       "review_group": "Other doubts",
       "fit": 2,
@@ -3774,7 +3764,7 @@
     {
       "id": "kr-alio-c02547b24d",
       "label": "carried over",
-      "lot_group": "kr-alio-c02547b24d",
+      "lot_group": "kr-alio-d4674e7254",
       "result": "REVIEW",
       "review_group": "Other doubts",
       "fit": 2,
@@ -3784,9 +3774,9 @@
         "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"
       ],
       "reasons": [
-        "the text states a restriction on who may bid: `(지역)` (MT: regional (local) bidders)"
+        "the text states a restriction on who may bid: `(지역)` (MT: regional (local) restriction)"
       ],
-      "reasoning": "Equipment: load switch (`에폭시몰드절연부하개폐기`). Item: complete equipment (`에폭시몰드절연부하개폐기`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연부하개폐기(44-D-M-125)-11대`). Voltage: not in source. Contract type: `(연간단가)` (MT: annual unit price). Model or type code: `44-D-M-125` (MT: 44-D-M-125). Quantity: `11대` (MT: 11 units). Bidder limit: `(지역)` (MT: regional (local) bidders).",
+      "reasoning": "Equipment: load switch (`에폭시몰드절연부하개폐기`). Item: complete equipment (`에폭시몰드절연부하개폐기`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연부하개폐기(44-D-M-125)-11대`). Voltage: not in source. Contract type: `(연간단가)` (MT: annual unit price). Model or type code: `44-D-M-125` (MT: 44-D-M-125). Quantity: `11대` (MT: 11 units). Bidder limit: `(지역)` (MT: regional (local) restriction).",
       "title": [
         {
           "field": "제목",
@@ -3823,7 +3813,7 @@
         },
         {
           "kind": "bidder_limit",
-          "value_english_by_claude": "regional (local) bidders",
+          "value_english_by_claude": "regional (local) restriction",
           "quote": "(지역)"
         }
       ],
@@ -3894,7 +3884,7 @@
           "value": "[G012606543](연간단가)에폭시몰드절연부하개폐기(33-D-A-125P(DS))-8대(지역)"
         }
       ],
-      "title_english_machine_translation": "[G012606543] (Annual Unit Price) Epoxy Mold Insulated Load Break Switch (33-D-A-125P(DS)) - 8 units (Regional)",
+      "title_english_machine_translation": "[G012606543] (Annual unit price) Epoxy mold insulated load break switch (33-D-A-125P(DS)) - 8 units (regional)",
       "buyer": [
         {
           "field": "기관명",
@@ -4074,7 +4064,7 @@
     {
       "id": "kr-alio-6311697b85",
       "label": "carried over",
-      "lot_group": "kr-alio-6311697b85",
+      "lot_group": "kr-alio-c843830cb3",
       "result": "REVIEW",
       "review_group": "Other doubts",
       "fit": 2,
@@ -4084,9 +4074,9 @@
         "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"
       ],
       "reasons": [
-        "the text states a restriction on who may bid: `(지역)` (MT: regional (local) procurement)"
+        "the text states a restriction on who may bid: `(지역)` (MT: regional (local) tender)"
       ],
-      "reasoning": "Equipment: load switch (`에폭시몰드절연부하개폐기`). Item: complete equipment (`에폭시몰드절연부하개폐기`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연부하개폐기(44-D-M-125(DS))-9대`). Voltage: not in source. Contract type: `(연간단가)` (MT: annual unit price). Model or type code: `44-D-M-125(DS)` (MT: 44-D-M-125(DS)). Quantity: `9대` (MT: 9 units). Bidder limit: `(지역)` (MT: regional (local) procurement).",
+      "reasoning": "Equipment: load switch (`에폭시몰드절연부하개폐기`). Item: complete equipment (`에폭시몰드절연부하개폐기`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연부하개폐기(44-D-M-125(DS))-9대`). Voltage: not in source. Contract type: `(연간단가)` (MT: annual unit price). Model or type code: `44-D-M-125(DS)` (MT: 44-D-M-125(DS)). Quantity: `9대` (MT: 9 units). Bidder limit: `(지역)` (MT: regional (local) tender).",
       "title": [
         {
           "field": "제목",
@@ -4123,7 +4113,7 @@
         },
         {
           "kind": "bidder_limit",
-          "value_english_by_claude": "regional (local) procurement",
+          "value_english_by_claude": "regional (local) tender",
           "quote": "(지역)"
         }
       ],
@@ -4174,7 +4164,7 @@
     {
       "id": "kr-alio-0590a53742",
       "label": "carried over",
-      "lot_group": null,
+      "lot_group": "kr-alio-d4674e7254",
       "result": "REVIEW",
       "review_group": "Other doubts",
       "fit": 2,
@@ -4274,7 +4264,7 @@
     {
       "id": "kr-alio-569f7ee8e9",
       "label": "carried over",
-      "lot_group": "kr-alio-6311697b85",
+      "lot_group": "kr-alio-120381842a",
       "result": "REVIEW",
       "review_group": "Other doubts",
       "fit": 2,
@@ -4374,7 +4364,7 @@
     {
       "id": "kr-alio-714c3c4a24",
       "label": "carried over",
-      "lot_group": null,
+      "lot_group": "kr-alio-c843830cb3",
       "result": "REVIEW",
       "review_group": "Other doubts",
       "fit": 2,
@@ -4384,9 +4374,9 @@
         "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"
       ],
       "reasons": [
-        "the text states a restriction on who may bid: `(지역)` (MT: regional (local) limit)"
+        "the text states a restriction on who may bid: `(지역)` (MT: regional (local) tender)"
       ],
-      "reasoning": "Equipment: load switch (`에폭시몰드절연부하개폐기`). Item: complete equipment (`에폭시몰드절연부하개폐기`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연부하개폐기(33-D-A-125-P)-5대`). Voltage: not in source. Contract type: `(연간단가)` (MT: annual unit price). Model or type code: `33-D-A-125-P` (MT: 33-D-A-125-P). Quantity: `5대` (MT: 5 units). Bidder limit: `(지역)` (MT: regional (local) limit).",
+      "reasoning": "Equipment: load switch (`에폭시몰드절연부하개폐기`). Item: complete equipment (`에폭시몰드절연부하개폐기`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연부하개폐기(33-D-A-125-P)-5대`). Voltage: not in source. Contract type: `(연간단가)` (MT: annual unit price). Model or type code: `33-D-A-125-P` (MT: 33-D-A-125-P). Quantity: `5대` (MT: 5 units). Bidder limit: `(지역)` (MT: regional (local) tender).",
       "title": [
         {
           "field": "제목",
@@ -4394,7 +4384,7 @@
           "value": "[G012606548](연간단가)에폭시몰드절연부하개폐기(33-D-A-125-P)-5대(지역)"
         }
       ],
-      "title_english_machine_translation": "[G012606548] (Annual Unit Price) Epoxy Mold Insulated Load Break Switch (33-D-A-125-P) - 5 units (Regional)",
+      "title_english_machine_translation": "[G012606548] (Annual Unit Price) Epoxy Mold Insulated Load Break Switch (33-D-A-125-P) - 5 units (Region)",
       "buyer": [
         {
           "field": "기관명",
@@ -4423,7 +4413,7 @@
         },
         {
           "kind": "bidder_limit",
-          "value_english_by_claude": "regional (local) limit",
+          "value_english_by_claude": "regional (local) tender",
           "quote": "(지역)"
         }
       ],
@@ -4474,7 +4464,7 @@
     {
       "id": "kr-alio-9771b77f8d",
       "label": "carried over",
-      "lot_group": "kr-alio-c843830cb3",
+      "lot_group": null,
       "result": "REVIEW",
       "review_group": "Other doubts",
       "fit": 2,
@@ -4484,9 +4474,9 @@
         "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"
       ],
       "reasons": [
-        "the text states a restriction on who may bid: `(지역)` (MT: regional (local) tender)"
+        "the text states a restriction on who may bid: `지역` (MT: regional (local) bidders)"
       ],
-      "reasoning": "Equipment: load switch (`에폭시몰드절연부하개폐기`). Item: complete equipment (`에폭시몰드절연부하개폐기(33-D-M-125)-6대`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연부하개폐기(33-D-M-125)-6대`). Voltage: not in source. Contract type: `(연간단가)` (MT: annual unit price). Model or type code: `33-D-M-125` (MT: 33-D-M-125). Quantity: `6대` (MT: 6 units). Bidder limit: `(지역)` (MT: regional (local) tender).",
+      "reasoning": "Equipment: load switch (`에폭시몰드절연부하개폐기`). Item: complete equipment (`에폭시몰드절연부하개폐기(33-D-M-125)-6대`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연부하개폐기(33-D-M-125)-6대`). Voltage: not in source. Contract type: `연간단가` (MT: annual unit price). Model or type code: `33-D-M-125` (MT: 33-D-M-125). Quantity: `6대` (MT: 6 units). Bidder limit: `지역` (MT: regional (local) bidders).",
       "title": [
         {
           "field": "제목",
@@ -4509,7 +4499,7 @@
         {
           "kind": "contract_type",
           "value_english_by_claude": "annual unit price",
-          "quote": "(연간단가)"
+          "quote": "연간단가"
         },
         {
           "kind": "model_or_type_code",
@@ -4523,8 +4513,8 @@
         },
         {
           "kind": "bidder_limit",
-          "value_english_by_claude": "regional (local) tender",
-          "quote": "(지역)"
+          "value_english_by_claude": "regional (local) bidders",
+          "quote": "지역"
         }
       ],
       "not_verified": [],
@@ -4574,7 +4564,7 @@
     {
       "id": "kr-alio-05956e4c62",
       "label": "carried over",
-      "lot_group": "kr-alio-c02547b24d",
+      "lot_group": "kr-alio-877bdab553",
       "result": "REVIEW",
       "review_group": "Other doubts",
       "fit": 2,
@@ -4584,9 +4574,9 @@
         "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"
       ],
       "reasons": [
-        "the text states a restriction on who may bid: `(지역)` (MT: regional (local) bidders)"
+        "the text states a restriction on who may bid: `(지역)` (MT: regional (local) competition)"
       ],
-      "reasoning": "Equipment: load switch (`에폭시몰드절연부하개폐기`). Item: complete equipment (`에폭시몰드절연부하개폐기`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연부하개폐기_33-D-M-125-P-6대`). Voltage: not in source. Contract type: `(연간단가)` (MT: annual unit price). Model or type code: `33-D-M-125-P` (MT: 33-D-M-125-P). Quantity: `6대` (MT: 6 units). Bidder limit: `(지역)` (MT: regional (local) bidders).",
+      "reasoning": "Equipment: load switch (`에폭시몰드절연부하개폐기`). Item: complete equipment (`에폭시몰드절연부하개폐기`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연부하개폐기_33-D-M-125-P-6대`). Voltage: not in source. Contract type: `(연간단가)` (MT: annual unit price). Model or type code: `33-D-M-125-P` (MT: 33-D-M-125-P). Quantity: `6대` (MT: 6 units). Bidder limit: `(지역)` (MT: regional (local) competition).",
       "title": [
         {
           "field": "제목",
@@ -4623,7 +4613,7 @@
         },
         {
           "kind": "bidder_limit",
-          "value_english_by_claude": "regional (local) bidders",
+          "value_english_by_claude": "regional (local) competition",
           "quote": "(지역)"
         }
       ],
@@ -4674,7 +4664,7 @@
     {
       "id": "kr-alio-beab6fac71",
       "label": "carried over",
-      "lot_group": "kr-alio-6311697b85",
+      "lot_group": "kr-alio-120381842a",
       "result": "REVIEW",
       "review_group": "Other doubts",
       "fit": 2,
@@ -4694,7 +4684,7 @@
           "value": "[G012606551](연간단가)에폭시몰드절연부하개폐기(33-D-M-125P(DS))-6대(지역)"
         }
       ],
-      "title_english_machine_translation": "[G012606551] (Annual unit price) Epoxy mold insulated load break switch (33-D-M-125P(DS)) - 6 units (regional)",
+      "title_english_machine_translation": "[G012606551] (Annual Unit Price) Epoxy Mold Insulated Load Break Switch (33-D-M-125P(DS)) - 6 units (Regional)",
       "buyer": [
         {
           "field": "기관명",
@@ -4794,7 +4784,7 @@
           "value": "6.25전쟁 아카이브센터 보존자료실 조성 전기공사"
         }
       ],
-      "title_english_machine_translation": "Electrical work for construction of the preservation materials room at the 6.25 War Archive Center",
+      "title_english_machine_translation": "Electrical work for construction of the Preservation Materials Room at the Korean War (6.25) Archive Center",
       "buyer": [
         {
           "field": "기관명",
@@ -4875,7 +4865,7 @@
           "value": "대합면 대동지구 농촌공간정비사업 전기공사"
         }
       ],
-      "title_english_machine_translation": "Daehap-myeon Daedong District Rural Space Improvement Project Electrical Work",
+      "title_english_machine_translation": "Daehap-myeon Daedong District Rural Space Improvement Project Electrical Works",
       "buyer": [
         {
           "field": "기관명",
@@ -5025,7 +5015,7 @@
         "equipment would be supplied through a works contract (contractor)",
         "not shown to be complete equipment"
       ],
-      "reasoning": "Equipment: electrical system unspecified (`전기공사`). Item: unclear. Purchase: works contract; supply not shown (`전기공사`). Voltage: not in source. Delivery place: `이방지구 양수장` (MT: Ibang district pumping station).",
+      "reasoning": "Equipment: electrical system unspecified (`전기공사`). Item: unclear. Purchase: works contract; supply not shown (`전기공사`). Voltage: not in source. Delivery place: `이방지구 양수장시설개선사업` (MT: Ibang district pumping station facility improvement project).",
       "title": [
         {
           "field": "제목",
@@ -5033,7 +5023,7 @@
           "value": "이방지구 양수장시설개선사업 전기공사"
         }
       ],
-      "title_english_machine_translation": "Ibang District Pumping Station Facility Improvement Project Electrical Work",
+      "title_english_machine_translation": "Electrical Work for Ibang District Pumping Station Facility Improvement Project",
       "buyer": [
         {
           "field": "기관명",
@@ -5047,8 +5037,8 @@
       "requirements": [
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Ibang district pumping station",
-          "quote": "이방지구 양수장"
+          "value_english_by_claude": "Ibang district pumping station facility improvement project",
+          "quote": "이방지구 양수장시설개선사업"
         }
       ],
       "not_verified": [],
@@ -5173,7 +5163,7 @@
       "reasons": [
         "Korea designates this product as SME-only until 2027-12-31 unless the notice states an exception; check the notice (`분전반`)"
       ],
-      "reasoning": "Equipment: distribution board (`분전반`). Item: complete equipment (`분전반`). Purchase: purchase stated (`납픔`). Voltage: not in source. Delivery place: `강원인제 아파트` (MT: Gangwon Inje apartment electrical works site).",
+      "reasoning": "Equipment: distribution board (`분전반`). Item: complete equipment (`분전반`). Purchase: purchase stated (`납픔`). Voltage: not in source. Delivery place: `강원인제 아파트` (MT: Gangwon Inje apartment electrical work site).",
       "title": [
         {
           "field": "제목",
@@ -5195,7 +5185,7 @@
       "requirements": [
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Gangwon Inje apartment electrical works site",
+          "value_english_by_claude": "Gangwon Inje apartment electrical work site",
           "quote": "강원인제 아파트"
         }
       ],
@@ -5238,7 +5228,7 @@
       "reasons": [
         "equipment would be supplied through a works contract (contractor)"
       ],
-      "reasoning": "Equipment: switchgear (`GIS`). Item: complete equipment (`GIS 설치공사`). Purchase: works contract; supply not shown (`GIS 설치공사`). Voltage: describes the site or system, not the equipment (`154kV`). Delivery place: `읍동S/Y 154kV 그린테크T/L` (MT: Eupdong switchyard (S/Y) and Greentech T/L).",
+      "reasoning": "Equipment: switchgear (`GIS`). Item: complete equipment (`GIS 설치공사`). Purchase: works contract; supply not shown (`GIS 설치공사`). Voltage: describes the site or system, not the equipment (`154kV`). Delivery place: `읍동S/Y 154kV 그린테크T/L` (MT: Eupdong switchyard (S/Y), Greentech T/L).",
       "title": [
         {
           "field": "제목",
@@ -5260,7 +5250,7 @@
       "requirements": [
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Eupdong switchyard (S/Y) and Greentech T/L",
+          "value_english_by_claude": "Eupdong switchyard (S/Y), Greentech T/L",
           "quote": "읍동S/Y 154kV 그린테크T/L"
         }
       ],
@@ -5319,7 +5309,7 @@
         "equipment would be supplied through a works contract (contractor)",
         "Korea designates this product as SME-only until 2027-12-31 unless the notice states an exception; check the notice (`전동기제어반`)"
       ],
-      "reasoning": "Equipment: motor or control panel (`전동기제어반`). Item: complete equipment (`전동기제어반 제작 및 설치`). Purchase: works contract that states supply (`제작 및 설치`). Voltage: not in source. Delivery place: `제천서부 아파트 전기공사 1공구` (MT: Jecheon Seobu apartment, electrical work section 1).",
+      "reasoning": "Equipment: motor or control panel (`전동기제어반`). Item: complete equipment (`전동기제어반 제작 및 설치`). Purchase: works contract that states supply (`제작 및 설치`). Voltage: not in source. Delivery place: `제천서부 아파트 전기공사 1공구` (MT: Jecheon Seobu apartment site, electrical works section 1).",
       "title": [
         {
           "field": "제목",
@@ -5327,7 +5317,7 @@
           "value": "제천서부 아파트 전기공사 1공구 전동기제어반 제작 및 설치"
         }
       ],
-      "title_english_machine_translation": "Jecheon Seobu Apartment Electrical Work Section 1 - Manufacture and Installation of Motor Control Panel",
+      "title_english_machine_translation": "Jecheon Seobu Apartment Electrical Work, Section 1 – Manufacture and Installation of Motor Control Panels",
       "buyer": [
         {
           "field": "기관명",
@@ -5341,7 +5331,7 @@
       "requirements": [
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Jecheon Seobu apartment, electrical work section 1",
+          "value_english_by_claude": "Jecheon Seobu apartment site, electrical works section 1",
           "quote": "제천서부 아파트 전기공사 1공구"
         }
       ],
@@ -5382,10 +5372,10 @@
       "reasons": [
         "not enough information to identify in-scope equipment",
         "equipment would be supplied through a works contract (contractor)",
-        "the text states a restriction on who may bid: `(장애인기업)` (MT: limited to enterprises owned by persons with disabilities)",
+        "the text states a restriction on who may bid: `(장애인기업)` (MT: limited to enterprises of persons with disabilities)",
         "Korea designates this product as SME-only until 2027-12-31 unless the notice states an exception; check the notice (`전동기제어반`)"
       ],
-      "reasoning": "Equipment: motor or control panel (`전동기제어반`). Item: complete equipment (`전동기제어반 제작 및 설치`). Purchase: works contract that states supply (`제작 및 설치`). Voltage: not in source. Bidder limit: `(장애인기업)` (MT: limited to enterprises owned by persons with disabilities). Delivery place: `강원인제 아파트 전기공사 1공구` (MT: Gangwon Inje apartment electrical work, section 1).",
+      "reasoning": "Equipment: motor or control panel (`전동기제어반`). Item: complete equipment (`전동기제어반 제작 및 설치`). Purchase: works contract that states supply (`제작 및 설치`). Voltage: not in source. Bidder limit: `(장애인기업)` (MT: limited to enterprises of persons with disabilities). Delivery place: `강원인제 아파트 전기공사 1공구` (MT: Gangwon Inje apartment, electrical work section 1).",
       "title": [
         {
           "field": "제목",
@@ -5393,7 +5383,7 @@
           "value": "(장애인기업)강원인제 아파트 전기공사 1공구 전동기제어반 제작 및 설치"
         }
       ],
-      "title_english_machine_translation": "(Disabled-Person Enterprise) Gangwon Inje Apartment Electrical Work Section 1 - Manufacture and Installation of Motor Control Panels",
+      "title_english_machine_translation": "(Disabled-person enterprise) Gangwon Inje Apartment Electrical Work Section 1 - Manufacture and Installation of Motor Control Panels",
       "buyer": [
         {
           "field": "기관명",
@@ -5407,12 +5397,12 @@
       "requirements": [
         {
           "kind": "bidder_limit",
-          "value_english_by_claude": "limited to enterprises owned by persons with disabilities",
+          "value_english_by_claude": "limited to enterprises of persons with disabilities",
           "quote": "(장애인기업)"
         },
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Gangwon Inje apartment electrical work, section 1",
+          "value_english_by_claude": "Gangwon Inje apartment, electrical work section 1",
           "quote": "강원인제 아파트 전기공사 1공구"
         }
       ],
@@ -5455,7 +5445,7 @@
       "reasons": [
         "not enough information to identify in-scope equipment"
       ],
-      "reasoning": "Equipment: circuit breaker (`에폭시몰드절연다회로차단기`). Item: complete equipment (`에폭시몰드절연다회로차단기_33-1B-A-125 (1EA)`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연다회로차단기_33-1B-A-125 (1EA)`). Voltage: not in source. Model or type code: `33-1B-A-125` (MT: 33-1B-A-125). Quantity: `1EA` (MT: 1EA).",
+      "reasoning": "Equipment: circuit breaker (`에폭시몰드절연다회로차단기`). Item: complete equipment (`에폭시몰드절연다회로차단기`). Purchase: purchase inferred from the item and count; no purchase word (`에폭시몰드절연다회로차단기_33-1B-A-125 (1EA)`). Voltage: not in source. Model or type code: `33-1B-A-125` (MT: model 33-1B-A-125). Quantity: `1EA` (MT: 1 EA).",
       "title": [
         {
           "field": "제목",
@@ -5477,12 +5467,12 @@
       "requirements": [
         {
           "kind": "model_or_type_code",
-          "value_english_by_claude": "33-1B-A-125",
+          "value_english_by_claude": "model 33-1B-A-125",
           "quote": "33-1B-A-125"
         },
         {
           "kind": "quantity",
-          "value_english_by_claude": "1EA",
+          "value_english_by_claude": "1 EA",
           "quote": "1EA"
         }
       ],
@@ -5531,7 +5521,7 @@
       "reasons": [
         "not enough information to identify in-scope equipment"
       ],
-      "reasoning": "Equipment: circuit breaker (`차단기`). Item: complete equipment (`차단기 구매`). Purchase: purchase stated (`구매`). Voltage: not in source. Delivery place: `제2소수력` (MT: Small Hydropower Plant No. 2 (제2소수력)).",
+      "reasoning": "Equipment: circuit breaker (`차단기`). Item: complete equipment (`차단기 구매`). Purchase: purchase stated (`구매`). Voltage: not in source. Delivery place: `제2소수력` (MT: Second small hydropower plant (제2소수력)).",
       "title": [
         {
           "field": "제목",
@@ -5539,7 +5529,7 @@
           "value": "[G052600603]제2소수력 차단기 구매"
         }
       ],
-      "title_english_machine_translation": "[G052600603] Purchase of circuit breaker for Small Hydropower Plant No. 2",
+      "title_english_machine_translation": "[G052600603] Purchase of circuit breaker for No. 2 small hydropower plant",
       "buyer": [
         {
           "field": "기관명",
@@ -5553,7 +5543,7 @@
       "requirements": [
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Small Hydropower Plant No. 2 (제2소수력)",
+          "value_english_by_claude": "Second small hydropower plant (제2소수력)",
           "quote": "제2소수력"
         }
       ],
@@ -5909,7 +5899,7 @@
           "value": "[G062600639]삼천포발전본부 제6호기 계획예방정비용 회로설비 정비자재 구매_2전기"
         }
       ],
-      "title_english_machine_translation": "[G062600639] Purchase of maintenance materials for circuit equipment for planned preventive maintenance of Samcheonpo Power Division Unit 6_2 Electrical",
+      "title_english_machine_translation": "[G062600639] Purchase of maintenance materials for circuit equipment for scheduled preventive maintenance of Samcheonpo Power Division Unit 6 _2 Electrical",
       "buyer": [
         {
           "field": "기관명",
@@ -6064,7 +6054,7 @@
         "equipment would be supplied through a works contract (contractor)",
         "not shown to be complete equipment"
       ],
-      "reasoning": "Equipment: electrical system unspecified (`전기공사`). Item: unclear. Purchase: works contract; supply not shown (`수장고 리모델링 전기공사`). Voltage: not in source. Delivery place: `독립기념관 수장고` (MT: Independence Hall of Korea storage facility (collections storage room)).",
+      "reasoning": "Equipment: electrical system unspecified (`전기공사`). Item: unclear. Purchase: works contract; supply not shown (`수장고 리모델링 전기공사`). Voltage: not in source. Delivery place: `독립기념관 수장고` (MT: Independence Hall of Korea storage facility).",
       "title": [
         {
           "field": "제목",
@@ -6072,7 +6062,7 @@
           "value": "독립기념관 수장고 리모델링 전기공사"
         }
       ],
-      "title_english_machine_translation": "Independence Hall of Korea Collections Storage Room Remodeling Electrical Work",
+      "title_english_machine_translation": "Independence Hall of Korea Storage Room Remodeling Electrical Work",
       "buyer": [
         {
           "field": "기관명",
@@ -6086,7 +6076,7 @@
       "requirements": [
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Independence Hall of Korea storage facility (collections storage room)",
+          "value_english_by_claude": "Independence Hall of Korea storage facility",
           "quote": "독립기념관 수장고"
         }
       ],
@@ -6226,9 +6216,10 @@
         "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"
       ],
       "reasons": [
-        "equipment would be supplied through a works contract (contractor)"
+        "equipment would be supplied through a works contract (contractor)",
+        "a voltage is written but it is not clear what it describes"
       ],
-      "reasoning": "Equipment: switchgear (`개폐장치`). Item: complete equipment (`개폐장치 설치공사`). Purchase: works contract; supply not shown (`개폐장치 설치공사`). Voltage: describes the site or system, not the equipment (`345kV`). Delivery place: `345kV 신송도S/S` (MT: 345kV Sinsongdo substation (S/S)). Contract type: `설치공사` (MT: installation work contract).",
+      "reasoning": "Equipment: switchgear (`개폐장치`). Item: complete equipment (`개폐장치`). Purchase: works contract; supply not shown (`개폐장치 설치공사`). Voltage: not clear what it describes (`154/23kV`). Delivery place: `345kV 신송도S/S` (MT: 345kV Sinsongdo substation).",
       "title": [
         {
           "field": "제목",
@@ -6250,13 +6241,8 @@
       "requirements": [
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "345kV Sinsongdo substation (S/S)",
+          "value_english_by_claude": "345kV Sinsongdo substation",
           "quote": "345kV 신송도S/S"
-        },
-        {
-          "kind": "contract_type",
-          "value_english_by_claude": "installation work contract",
-          "quote": "설치공사"
         }
       ],
       "not_verified": [],
@@ -6314,7 +6300,7 @@
       "reasons": [
         "Korea designates this product as SME-only until 2027-12-31 unless the notice states an exception; check the notice (`분전반`)"
       ],
-      "reasoning": "Equipment: distribution board (`전등분전반`). Item: complete equipment (`전등분전반_L-B_변전소 제어용_옥내_노출형 등 48면`). Purchase: purchase inferred from the item and count; no purchase word (`전등분전반_L-B_변전소 제어용_옥내_노출형 등 48면`). Voltage: not in source. Model or type code: `L-B` (MT: L-B). Quantity: `48면` (MT: 48 panels). Delivery place: `남양주SS` (MT: Namyangju SS (substation)).",
+      "reasoning": "Equipment: distribution board (`전등분전반`). Item: complete equipment (`전등분전반_L-B_변전소 제어용_옥내_노출형 등 48면`). Purchase: purchase inferred from the item and count; no purchase word (`전등분전반_L-B_변전소 제어용_옥내_노출형 등 48면`). Voltage: not in source. Model or type code: `L-B` (MT: type L-B). Quantity: `48면` (MT: 48 panels). Delivery place: `남양주SS` (MT: Namyangju substation (SS)).",
       "title": [
         {
           "field": "제목",
@@ -6322,7 +6308,7 @@
           "value": "[G012606215]전등분전반_L-B_변전소 제어용_옥내_노출형 등 48면 (남양주SS)"
         }
       ],
-      "title_english_machine_translation": "[G012606215] Lighting distribution board_L-B_for substation control_indoor_exposed type, etc., 48 panels (Namyangju SS)",
+      "title_english_machine_translation": "[G012606215] Lighting distribution board_L-B_for substation control_indoor_exposed type, etc. 48 panels (Namyangju SS)",
       "buyer": [
         {
           "field": "기관명",
@@ -6336,7 +6322,7 @@
       "requirements": [
         {
           "kind": "model_or_type_code",
-          "value_english_by_claude": "L-B",
+          "value_english_by_claude": "type L-B",
           "quote": "L-B"
         },
         {
@@ -6346,7 +6332,7 @@
         },
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Namyangju SS (substation)",
+          "value_english_by_claude": "Namyangju substation (SS)",
           "quote": "남양주SS"
         }
       ],
@@ -6404,7 +6390,7 @@
         "equipment would be supplied through a works contract (contractor)",
         "Korea designates this product as SME-only until 2027-12-31 unless the notice states an exception; check the notice (`폐쇄형배전반`)"
       ],
-      "reasoning": "Equipment: switchgear (`폐쇄형배전반`). Item: complete equipment (`폐쇄형배전반 제작 및 설치`). Purchase: works contract that states supply (`제작 및 설치`). Voltage: not in source. Delivery place: `행정중심복합도시 5-2L3BL 아파트` (MT: Administrative City 5-2L3BL apartment site).",
+      "reasoning": "Equipment: switchgear (`폐쇄형배전반`). Item: complete equipment (`폐쇄형배전반 제작 및 설치`). Purchase: works contract that states supply (`제작 및 설치`). Voltage: not in source. Delivery place: `행정중심복합도시 5-2L3BL 아파트` (MT: Administrative Capital Multifunctional City 5-2L3BL apartment complex).",
       "title": [
         {
           "field": "제목",
@@ -6426,7 +6412,7 @@
       "requirements": [
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Administrative City 5-2L3BL apartment site",
+          "value_english_by_claude": "Administrative Capital Multifunctional City 5-2L3BL apartment complex",
           "quote": "행정중심복합도시 5-2L3BL 아파트"
         }
       ],
@@ -6481,7 +6467,7 @@
       "reasons": [
         "Korea designates this product as SME-only until 2027-12-31 unless the notice states an exception; check the notice (`분전반`)"
       ],
-      "reasoning": "Equipment: distribution board (`전등분전반`). Item: complete equipment (`전등분전반_L-B_변전소 제어용_옥내_노출형 등 11면`). Purchase: purchase inferred from the item and count; no purchase word (`전등분전반_L-B_변전소 제어용_옥내_노출형 등 11면`). Voltage: not in source. Quantity: `11면` (MT: 11 panels). Model or type code: `L-B` (MT: L-B). Delivery place: `논공SS` (MT: Nongong substation (SS)).",
+      "reasoning": "Equipment: distribution board (`전등분전반`). Item: complete equipment (`전등분전반_L-B_변전소 제어용_옥내_노출형 등 11면`). Purchase: purchase inferred from the item and count; no purchase word (`전등분전반_L-B_변전소 제어용_옥내_노출형 등 11면`). Voltage: not in source. Quantity: `11면` (MT: 11 panels). Model or type code: `L-B` (MT: L-B). Delivery place: `논공SS` (MT: Nonggong substation (SS)).",
       "title": [
         {
           "field": "제목",
@@ -6489,7 +6475,7 @@
           "value": "[G012606563]전등분전반_L-B_변전소 제어용_옥내_노출형 등 11면 (논공SS)"
         }
       ],
-      "title_english_machine_translation": "[G012606563] Lighting distribution board L-B for substation control, indoor, exposed type, etc., 11 panels (Nongong SS)",
+      "title_english_machine_translation": "[G012606563] Lighting distribution board L-B for substation control, indoor, exposed type, etc., 11 panels (Nonggong SS)",
       "buyer": [
         {
           "field": "기관명",
@@ -6513,7 +6499,7 @@
         },
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Nongong substation (SS)",
+          "value_english_by_claude": "Nonggong substation (SS)",
           "quote": "논공SS"
         }
       ],
@@ -6628,7 +6614,7 @@
       "reasons": [
         "equipment would be supplied through a works contract (contractor)"
       ],
-      "reasoning": "Equipment: distribution board (`수배전반`); other equipment (`활선 음성경보기`); other equipment (`미믹`). Item: complete equipment (`수배전반 활선 음성경보기 및 미믹 설치공사`). Purchase: works contract; supply not shown (`설치공사`). Voltage: not in source. Delivery place: `낙동강유역 광역(상)` (MT: Nakdong River basin regional waterworks (upper)). Contract type: `설치공사` (MT: installation works contract).",
+      "reasoning": "Equipment: distribution board (`수배전반`); other equipment (`활선 음성경보기`); other equipment (`미믹`). Item: complete equipment (`수배전반 활선 음성경보기 및 미믹 설치공사`). Purchase: works contract; supply not shown (`설치공사`). Voltage: not in source. Delivery place: `낙동강유역 광역(상)` (MT: Nakdong River basin regional water supply (upper)).",
       "title": [
         {
           "field": "제목",
@@ -6636,7 +6622,7 @@
           "value": "[B3202604227]낙동강유역 광역(상) 수배전반 활선 음성경보기 및 미믹 설치공사"
         }
       ],
-      "title_english_machine_translation": "[B3202604227] Nakdong River Basin Regional (Upper) Switchgear Live-Line Voice Alarm and Mimic Installation Work",
+      "title_english_machine_translation": "[B3202604227] Nakdong River Basin Regional (Upper) Switchgear Live-line Voice Alarm and Mimic Installation Work",
       "buyer": [
         {
           "field": "기관명",
@@ -6650,13 +6636,8 @@
       "requirements": [
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Nakdong River basin regional waterworks (upper)",
+          "value_english_by_claude": "Nakdong River basin regional water supply (upper)",
           "quote": "낙동강유역 광역(상)"
-        },
-        {
-          "kind": "contract_type",
-          "value_english_by_claude": "installation works contract",
-          "quote": "설치공사"
         }
       ],
       "not_verified": [],
@@ -6697,9 +6678,10 @@
       ],
       "reasons": [
         "equipment would be supplied through a works contract (contractor)",
-        "the text states a restriction on who may bid: `(전문)` (MT: specialized construction business (전문) category)"
+        "a voltage is written but it is not clear what it describes",
+        "the text states a restriction on who may bid: `(전문)` (MT: specialty (specialized) construction category)"
       ],
-      "reasoning": "Equipment: switchgear (`GIS`). Item: complete equipment (`GIS 교체공사`). Purchase: works contract; supply not shown (`GIS 교체공사`). Voltage: describes the site or system, not the equipment (`154kV`). Delivery place: `충장S/S` (MT: Chungjang substation (S/S)). Bidder limit: `(전문)` (MT: specialized construction business (전문) category).",
+      "reasoning": "Equipment: switchgear (`GIS`). Item: complete equipment (`GIS 교체공사`). Purchase: works contract; supply not shown (`GIS 교체공사`). Voltage: not clear what it describes (`154kV`). Delivery place: `충장S/S` (MT: Chungjang substation (S/S)). Bidder limit: `(전문)` (MT: specialty (specialized) construction category).",
       "title": [
         {
           "field": "제목",
@@ -6707,7 +6689,7 @@
           "value": "[E012608456]충장S/S 154kV 이하 장기사용 GIS 교체공사(전문)"
         }
       ],
-      "title_english_machine_translation": "[E012608456] Chungjang S/S 154kV and below long-term-use GIS replacement work (specialized)",
+      "title_english_machine_translation": "[E012608456] Chungjang S/S 154kV and below long-term-use GIS replacement work (specialty)",
       "buyer": [
         {
           "field": "기관명",
@@ -6726,7 +6708,7 @@
         },
         {
           "kind": "bidder_limit",
-          "value_english_by_claude": "specialized construction business (전문) category",
+          "value_english_by_claude": "specialty (specialized) construction category",
           "quote": "(전문)"
         }
       ],
@@ -6794,7 +6776,7 @@
           "value": "[G012606653]전등분전반_L-B_변전소 제어용_옥내_노출형 등 18면 (서비응SS) - 지역제한"
         }
       ],
-      "title_english_machine_translation": "[G012606653] Lighting distribution board_L-B_for substation control_indoor_exposed type, etc. 18 panels (Seobieung SS) - Regional restriction",
+      "title_english_machine_translation": "[G012606653] Lighting distribution board_L-B_for substation control_indoor_exposed type etc., 18 panels (Seobieung SS) - Regional restriction",
       "buyer": [
         {
           "field": "기관명",
@@ -6876,16 +6858,16 @@
       "label": "carried over",
       "lot_group": null,
       "result": "REVIEW",
-      "review_group": "Spare parts and kits",
+      "review_group": "Other doubts",
       "fit": 2,
       "fit_label": "possible: may fit; see why not GO",
       "days_left": 27,
       "eligibility": [],
       "reasons": [
         "not enough information to identify in-scope equipment",
-        "spare part or kit, not complete equipment"
+        "the text states a restriction on who may bid: `외자` (MT: foreign-procured (imported) goods)"
       ],
-      "reasoning": "Equipment: circuit breaker (`주회로 차단기 조립체`). Item: part or kit (`조립체`). Purchase: purchase inferred from the item and count; no purchase word (`1품목(단가)`). Voltage: not in source. Quantity: `1품목` (MT: 1 item). Contract type: `(단가)` (MT: unit price). Contract type: `외자` (MT: foreign-sourced (imported) procurement).",
+      "reasoning": "Equipment: circuit breaker (`주회로 차단기 조립체`). Item: complete equipment (`주회로 차단기 조립체`). Purchase: purchase inferred from the item and count; no purchase word (`주회로 차단기 조립체 1품목(단가)`). Voltage: not in source. Quantity: `1품목` (MT: 1 item). Contract type: `(단가)` (MT: unit price). Bidder limit: `외자` (MT: foreign-procured (imported) goods).",
       "title": [
         {
           "field": "제목",
@@ -6893,7 +6875,7 @@
           "value": "외자 ITX-마음 주회로 차단기 조립체 1품목(단가)"
         }
       ],
-      "title_english_machine_translation": "Foreign-sourced ITX-Maum main circuit breaker assembly, 1 item (unit price)",
+      "title_english_machine_translation": "Foreign-procured ITX-Maeum main circuit breaker assembly, 1 item (unit price)",
       "buyer": [
         {
           "field": "기관명",
@@ -6916,8 +6898,8 @@
           "quote": "(단가)"
         },
         {
-          "kind": "contract_type",
-          "value_english_by_claude": "foreign-sourced (imported) procurement",
+          "kind": "bidder_limit",
+          "value_english_by_claude": "foreign-procured (imported) goods",
           "quote": "외자"
         }
       ],
@@ -6968,7 +6950,7 @@
           "value": "[G012606652]전등분전반_L-B_변전소 제어용_옥내_노출형 등 18면 (광석SS)"
         }
       ],
-      "title_english_machine_translation": "[G012606652] Lighting distribution board_L-B_for substation control_indoor_exposed type, etc. 18 panels (Gwangseok SS)",
+      "title_english_machine_translation": "[G012606652] Lighting distribution board_L-B_for substation control_indoor_exposed type, etc., 18 panels (Gwangseok SS)",
       "buyer": [
         {
           "field": "기관명",
@@ -7056,7 +7038,7 @@
         "a voltage is written but it is not clear what it describes",
         "the text states a restriction on who may bid: `지역제한` (MT: regional restriction)"
       ],
-      "reasoning": "Equipment: distribution board (`디지털 소내배전반`). Item: complete equipment (`디지털 소내배전반_AC PL-MA1_154KV 등 6면`). Purchase: purchase inferred from the item and count; no purchase word (`디지털 소내배전반_AC PL-MA1_154KV 등 6면`). Voltage: not clear what it describes (`154KV`). Model or type code: `AC PL-MA1_154KV` (MT: AC PL-MA1_154KV). Quantity: `6면` (MT: 6 panels). Delivery place: `서영광SS` (MT: Seo Yeonggwang SS (substation)). Bidder limit: `지역제한` (MT: regional restriction).",
+      "reasoning": "Equipment: distribution board (`디지털 소내배전반`). Item: complete equipment (`디지털 소내배전반_AC PL-MA1_154KV 등 6면`). Purchase: purchase inferred from the item and count; no purchase word (`디지털 소내배전반_AC PL-MA1_154KV 등 6면`). Voltage: not clear what it describes (`154KV`). Model or type code: `AC PL-MA1_154KV` (MT: AC PL-MA1_154KV). Quantity: `6면` (MT: 6 panels). Delivery place: `서영광SS` (MT: Seo-Yeonggwang SS (substation)). Bidder limit: `지역제한` (MT: regional restriction).",
       "title": [
         {
           "field": "제목",
@@ -7064,7 +7046,7 @@
           "value": "[G012606643]디지털 소내배전반_AC PL-MA1_154KV 등 6면 (서영광SS) - 지역제한"
         }
       ],
-      "title_english_machine_translation": "[G012606643] Digital Station Service Distribution Board_AC PL-MA1_154KV etc., 6 panels (Seo-Yeonggwang SS) - Regional Restriction",
+      "title_english_machine_translation": "[G012606643] Digital in-station distribution board_AC PL-MA1_154KV, etc., 6 panels (Seo-Yeonggwang SS) - Regional restriction",
       "buyer": [
         {
           "field": "기관명",
@@ -7088,7 +7070,7 @@
         },
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Seo Yeonggwang SS (substation)",
+          "value_english_by_claude": "Seo-Yeonggwang SS (substation)",
           "quote": "서영광SS"
         },
         {
@@ -7155,7 +7137,7 @@
         "not enough information to identify in-scope equipment",
         "equipment would be supplied through a works contract (contractor)"
       ],
-      "reasoning": "Equipment: electrical system unspecified (`29kV 이동형 급전설비`). Item: complete equipment (`29kV 이동형 급전설비`). Purchase: works contract that states supply (`제조설치`). Voltage: equipment, medium (`29kV`). Delivery place: `경부고속철도 상촌SP` (MT: Sangchon SP on the Gyeongbu high-speed railway).",
+      "reasoning": "Equipment: electrical system unspecified (`29kV 이동형 급전설비`). Item: complete equipment (`29kV 이동형 급전설비`). Purchase: works contract that states supply (`제조설치`). Voltage: equipment, medium (`29kV`). Delivery place: `경부고속철도 상촌SP` (MT: Sangchon SP (switching post) on the Gyeongbu High-Speed Railway).",
       "title": [
         {
           "field": "제목",
@@ -7177,7 +7159,7 @@
       "requirements": [
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Sangchon SP on the Gyeongbu high-speed railway",
+          "value_english_by_claude": "Sangchon SP (switching post) on the Gyeongbu High-Speed Railway",
           "quote": "경부고속철도 상촌SP"
         }
       ],
@@ -7201,44 +7183,41 @@
       "trace": "kr-alio record 1236 in `kr-alio/bid-list.csv` (SHA-256 f4fa3b80b0d4244d…)"
     },
     {
-      "id": "kr-alio-3188ed7b7f",
-      "label": "new",
+      "id": "kr-alio-de458cff8f",
+      "label": "carried over",
       "lot_group": null,
       "result": "REVIEW",
-      "review_group": "No in-scope equipment named",
-      "fit": 1,
-      "fit_label": "weak: no in-scope equipment named",
-      "days_left": 6,
-      "eligibility": [],
-      "reasons": [
-        "not enough information to identify in-scope equipment",
-        "equipment would be supplied through a works contract (contractor)",
-        "not shown to be complete equipment"
+      "review_group": "Other doubts",
+      "fit": 2,
+      "fit_label": "possible: may fit; see why not GO",
+      "days_left": null,
+      "eligibility": [
+        "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"
       ],
-      "reasoning": "Equipment: other equipment (`LED보안등기구`). Item: unclear. Purchase: works contract; supply not shown (`전기공사`). Voltage: not in source. Delivery place: `파주운정3지구 00부대 이전사업` (MT: Paju Unjeong District 3, unit 00 relocation project).",
+      "reasons": [
+        "no closing date given"
+      ],
+      "reasoning": "Equipment: switchgear (`GIS`). Item: complete equipment (`휴대용 GIS 부분방전 진단장비 2EA`). Purchase: purchase inferred from the item and count; no purchase word (`휴대용 GIS 부분방전 진단장비 2EA`). Voltage: not in source. Quantity: `2EA` (MT: 2EA).",
       "title": [
         {
           "field": "제목",
           "language": "ko",
-          "value": "파주운정3지구 00부대 이전사업 전기공사 - LED보안등기구"
+          "value": "(수정) [G012606183]휴대용 GIS 부분방전 진단장비 2EA"
         }
       ],
-      "title_english_machine_translation": "Paju Unjeong District 3 Unit 00 Relocation Project Electrical Work - LED Security Light Fixtures",
+      "title_english_machine_translation": "(Revised) [G012606183] Portable GIS partial discharge diagnostic equipment 2EA",
       "buyer": [
         {
           "field": "기관명",
-          "value": "한국토지주택공사"
+          "value": "한국전력공사"
         }
       ],
-      "closes": {
-        "field": "입찰종료일",
-        "value": "2026.12.10"
-      },
+      "closes": null,
       "requirements": [
         {
-          "kind": "delivery_place",
-          "value_english_by_claude": "Paju Unjeong District 3, unit 00 relocation project",
-          "quote": "파주운정3지구 00부대 이전사업"
+          "kind": "quantity",
+          "value_english_by_claude": "2EA",
+          "quote": "2EA"
         }
       ],
       "not_verified": [],
@@ -7250,20 +7229,15 @@
       },
       "documents": {
         "access": "titles only",
-        "why": "buyer portal not cleared",
-        "detail": "ebid.lh.or.kr: terms not found",
-        "portal": "ebid.lh.or.kr",
-        "notice_url": "ebid.lh.or.kr/ebid.et.tp.cmd.BidctrctgdsDetailListCmd.dev?bidNum=2604368&bidDegree=00",
-        "source_page": "https://www.alio.go.kr/occasional/bidDtl.do?seq=3604926",
-        "listed": [
-          {
-            "name": "붙임1. 전자입찰공고문(파주운정3지구 00부대 이전사업 전기공사 - LED보안등기구).hwp",
-            "url": "https://ebid.lh.or.kr/ebid.framework.downloadGet.dev?download.filespec=bidinfo&download.savedname=20261202084044029.hwp&download.filename=2604368-00-20261202084044029.hwp"
-          }
-        ]
+        "why": "document lookup failed",
+        "detail": "ALIO's detail record does not match the tender",
+        "portal": null,
+        "notice_url": null,
+        "source_page": null,
+        "listed": []
       },
       "source_list_link": "https://www.alio.go.kr/occasional/bidList.do",
-      "trace": "kr-alio record 3006 in `kr-alio/bid-list.csv` (SHA-256 f4fa3b80b0d4244d…)"
+      "trace": "kr-alio record 676 in `kr-alio/bid-list.csv` (SHA-256 f4fa3b80b0d4244d…)"
     },
     {
       "id": "kr-alio-b480b49f77",
@@ -7278,7 +7252,7 @@
       "reasons": [
         "no equipment is bought (`책임감리용역`)"
       ],
-      "reasoning": "Equipment: switchgear (`고체절연배전반`). Item: service (`책임감리용역`). Purchase: service only (`책임감리용역`). Voltage: not in source. Bidder limit: `[기술자 제한]` (MT: Limited to qualified engineers (engineer restriction)). Delivery place: `경의선 효창공원DS 외 3개소` (MT: Gyeongui Line Hyochang Park DS and 3 other locations). Excluded: no equipment is bought (`책임감리용역`).",
+      "reasoning": "Equipment: switchgear (`고체절연배전반`). Item: service (`책임감리용역`). Purchase: service only (`책임감리용역`). Voltage: not in source. Bidder limit: `[기술자 제한]` (MT: engineer (technician) restriction). Quantity: `효창공원DS 외 3개소` (MT: Hyochang Park DS and 3 other sites). Delivery place: `경의선 효창공원DS 외 3개소` (MT: Gyeongui Line Hyochang Park DS and 3 other sites). Excluded: no equipment is bought (`책임감리용역`).",
       "title": [
         {
           "field": "제목",
@@ -7286,7 +7260,7 @@
           "value": "[기술자 제한]경의선 효창공원DS 외 3개소 고체절연배전반 개량 공사 책임감리용역"
         }
       ],
-      "title_english_machine_translation": "[Engineer Restriction] Responsible Supervision Service for Solid-Insulated Switchgear Improvement Work at Gyeongui Line Hyochang Park DS and 3 Other Sites",
+      "title_english_machine_translation": "[Engineer Restriction] Gyeongui Line Hyochang Park DS and 3 other sites solid-insulated switchgear improvement work, chief supervision service",
       "buyer": [
         {
           "field": "기관명",
@@ -7300,12 +7274,17 @@
       "requirements": [
         {
           "kind": "bidder_limit",
-          "value_english_by_claude": "Limited to qualified engineers (engineer restriction)",
+          "value_english_by_claude": "engineer (technician) restriction",
           "quote": "[기술자 제한]"
         },
         {
+          "kind": "quantity",
+          "value_english_by_claude": "Hyochang Park DS and 3 other sites",
+          "quote": "효창공원DS 외 3개소"
+        },
+        {
           "kind": "delivery_place",
-          "value_english_by_claude": "Gyeongui Line Hyochang Park DS and 3 other locations",
+          "value_english_by_claude": "Gyeongui Line Hyochang Park DS and 3 other sites",
           "quote": "경의선 효창공원DS 외 3개소"
         }
       ],
@@ -7330,7 +7309,7 @@
       "reasons": [
         "equipment voltage above 52 kV"
       ],
-      "reasoning": "Equipment: switchgear (`GIS(170KV_2000A_50KA)`). Item: complete equipment (`GIS(170KV_2000A_50KA) 1식`). Purchase: purchase inferred from the item and count; no purchase word (`GIS(170KV_2000A_50KA) 1식`). Voltage: equipment, above the limit (`170KV`). Quantity: `1식` (MT: 1 set). Model or type code: `GIS(170KV_2000A_50KA)` (MT: GIS rated 170KV, 2000A, 50KA). Delivery place: `장안S/S(종단BAY)` (MT: Jangan substation (terminal bay)). Excluded: equipment voltage above 52 kV.",
+      "reasoning": "Equipment: switchgear (`GIS(170KV_2000A_50KA)`). Item: complete equipment (`GIS(170KV_2000A_50KA) 1식`). Purchase: purchase inferred from the item and count; no purchase word (`GIS(170KV_2000A_50KA) 1식`). Voltage: equipment, above the limit (`170KV`). Model or type code: `GIS(170KV_2000A_50KA)` (MT: GIS rated 170KV_2000A_50KA). Quantity: `1식` (MT: 1 set). Delivery place: `장안S/S(종단BAY)` (MT: Jangan S/S (end bay)). Excluded: equipment voltage above 52 kV.",
       "title": [
         {
           "field": "제목",
@@ -7338,7 +7317,7 @@
           "value": "[G012606656]GIS(170KV_2000A_50KA) 1식 - 장안S/S(종단BAY)"
         }
       ],
-      "title_english_machine_translation": "[G012606656] GIS (170KV_2000A_50KA) 1 set - Jangan S/S (terminal BAY)",
+      "title_english_machine_translation": "[G012606656] GIS (170KV_2000A_50KA) 1 set - Jangan S/S (end bay)",
       "buyer": [
         {
           "field": "기관명",
@@ -7351,18 +7330,18 @@
       },
       "requirements": [
         {
+          "kind": "model_or_type_code",
+          "value_english_by_claude": "GIS rated 170KV_2000A_50KA",
+          "quote": "GIS(170KV_2000A_50KA)"
+        },
+        {
           "kind": "quantity",
           "value_english_by_claude": "1 set",
           "quote": "1식"
         },
         {
-          "kind": "model_or_type_code",
-          "value_english_by_claude": "GIS rated 170KV, 2000A, 50KA",
-          "quote": "GIS(170KV_2000A_50KA)"
-        },
-        {
           "kind": "delivery_place",
-          "value_english_by_claude": "Jangan substation (terminal bay)",
+          "value_english_by_claude": "Jangan S/S (end bay)",
           "quote": "장안S/S(종단BAY)"
         }
       ],
@@ -7387,7 +7366,7 @@
       "reasons": [
         "equipment voltage above 52 kV"
       ],
-      "reasoning": "Equipment: switchgear (`GIS`). Item: complete equipment (`GIS(170KV_1250A/2000A/3150A) 6식`). Purchase: purchase inferred from the item and count; no purchase word (`GIS(170KV_1250A/2000A/3150A) 6식`). Voltage: equipment, above the limit (`170KV`). Quantity: `6식` (MT: 6 sets). Model or type code: `GIS(170KV_1250A/2000A/3150A)` (MT: GIS 170KV, 1250A/2000A/3150A). Delivery place: `금오S/S (종단BAY)` (MT: Geumo substation (S/S), end bay). Excluded: equipment voltage above 52 kV.",
+      "reasoning": "Equipment: switchgear (`GIS`). Item: complete equipment (`GIS(170KV_1250A/2000A/3150A) 6식`). Purchase: purchase inferred from the item and count; no purchase word (`GIS(170KV_1250A/2000A/3150A) 6식 외`). Voltage: equipment, above the limit (`170KV`). Model or type code: `GIS(170KV_1250A/2000A/3150A)` (MT: 170KV, 1250A/2000A/3150A). Quantity: `6식` (MT: 6 sets). Delivery place: `금오S/S (종단BAY)` (MT: Geumo substation (terminal bay)). Excluded: equipment voltage above 52 kV.",
       "title": [
         {
           "field": "제목",
@@ -7395,7 +7374,7 @@
           "value": "[G012606658]GIS(170KV_1250A/2000A/3150A) 6식 외 - 금오S/S (종단BAY)"
         }
       ],
-      "title_english_machine_translation": "[G012606658] GIS (170KV_1250A/2000A/3150A) 6 sets and others - Geumo S/S (end bay)",
+      "title_english_machine_translation": "[G012606658] GIS (170KV_1250A/2000A/3150A) 6 sets and others - Geumo S/S (terminal BAY)",
       "buyer": [
         {
           "field": "기관명",
@@ -7408,18 +7387,18 @@
       },
       "requirements": [
         {
+          "kind": "model_or_type_code",
+          "value_english_by_claude": "170KV, 1250A/2000A/3150A",
+          "quote": "GIS(170KV_1250A/2000A/3150A)"
+        },
+        {
           "kind": "quantity",
           "value_english_by_claude": "6 sets",
           "quote": "6식"
         },
         {
-          "kind": "model_or_type_code",
-          "value_english_by_claude": "GIS 170KV, 1250A/2000A/3150A",
-          "quote": "GIS(170KV_1250A/2000A/3150A)"
-        },
-        {
           "kind": "delivery_place",
-          "value_english_by_claude": "Geumo substation (S/S), end bay",
+          "value_english_by_claude": "Geumo substation (terminal bay)",
           "quote": "금오S/S (종단BAY)"
         }
       ],
@@ -7444,7 +7423,7 @@
       "reasons": [
         "equipment voltage above 52 kV"
       ],
-      "reasoning": "Equipment: switchgear (`GIS`). Item: complete equipment (`GIS(362KV_6300A/4000A) 6식`). Purchase: purchase inferred from the item and count; no purchase word (`GIS(362KV_6300A/4000A) 6식`). Voltage: equipment, above the limit (`362KV`). Quantity: `6식` (MT: 6 sets). Model or type code: `362KV_6300A/4000A` (MT: 362KV, 6300A/4000A rating). Delivery place: `당진T/P (종단BAY)` (MT: Dangjin thermal power plant (terminal bay)). Excluded: equipment voltage above 52 kV.",
+      "reasoning": "Equipment: switchgear (`GIS`). Item: complete equipment (`GIS(362KV_6300A/4000A) 6식`). Purchase: purchase inferred from the item and count; no purchase word (`GIS(362KV_6300A/4000A) 6식`). Voltage: equipment, above the limit (`362KV`). Quantity: `6식` (MT: 6 sets). Model or type code: `362KV_6300A/4000A` (MT: 362KV, 6300A/4000A rating). Delivery place: `당진T/P (종단BAY)` (MT: Dangjin T/P (terminal bay)). Excluded: equipment voltage above 52 kV.",
       "title": [
         {
           "field": "제목",
@@ -7476,7 +7455,7 @@
         },
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Dangjin thermal power plant (terminal bay)",
+          "value_english_by_claude": "Dangjin T/P (terminal bay)",
           "quote": "당진T/P (종단BAY)"
         }
       ],
@@ -7501,7 +7480,7 @@
       "reasons": [
         "equipment voltage above 52 kV"
       ],
-      "reasoning": "Equipment: switchgear (`GIS`). Item: complete equipment (`GIS(170KV_2000A_50KA) 1식`). Purchase: purchase inferred from the item and count; no purchase word (`GIS(170KV_2000A_50KA) 1식`). Voltage: equipment, above the limit (`170KV`). Model or type code: `170KV_2000A_50KA` (MT: 170KV_2000A_50KA). Quantity: `1식` (MT: 1 set). Delivery place: `갈산S/S (종단BAY)` (MT: Galsan S/S (terminal bay)). Excluded: equipment voltage above 52 kV.",
+      "reasoning": "Equipment: switchgear (`GIS`). Item: complete equipment (`GIS(170KV_2000A_50KA) 1식`). Purchase: purchase inferred from the item and count; no purchase word (`GIS(170KV_2000A_50KA) 1식`). Voltage: equipment, above the limit (`170KV`). Model or type code: `170KV_2000A_50KA` (MT: 170KV_2000A_50KA rating). Quantity: `1식` (MT: 1 set). Delivery place: `갈산S/S (종단BAY)` (MT: Galsan S/S (terminal bay)). Excluded: equipment voltage above 52 kV.",
       "title": [
         {
           "field": "제목",
@@ -7509,7 +7488,7 @@
           "value": "[G012606651]GIS(170KV_2000A_50KA) 1식 - 갈산S/S (종단BAY)"
         }
       ],
-      "title_english_machine_translation": "[G012606651] GIS (170KV_2000A_50KA) 1 set - Galsan S/S (terminal BAY)",
+      "title_english_machine_translation": "[G012606651] GIS (170KV_2000A_50KA) 1 set - Galsan S/S (terminal bay)",
       "buyer": [
         {
           "field": "기관명",
@@ -7523,7 +7502,7 @@
       "requirements": [
         {
           "kind": "model_or_type_code",
-          "value_english_by_claude": "170KV_2000A_50KA",
+          "value_english_by_claude": "170KV_2000A_50KA rating",
           "quote": "170KV_2000A_50KA"
         },
         {
@@ -7556,7 +7535,7 @@
       "reasons": [
         "no equipment is bought (`GIS-DB 구축 용역`)"
       ],
-      "reasoning": "Equipment: none named. Item: service (`GIS-DB 구축 용역`). Purchase: service only (`GIS-DB 구축 용역`). Voltage: not in source. Delivery place: `광양항 북측배후단지` (MT: Gwangyang Port northern backup area). Excluded: no equipment is bought (`GIS-DB 구축 용역`).",
+      "reasoning": "Equipment: none named. Item: service (`GIS-DB 구축 용역`). Purchase: service only (`GIS-DB 구축 용역`). Voltage: not in source. Delivery place: `광양항 북측배후단지` (MT: Gwangyang Port northern hinterland complex). Excluded: no equipment is bought (`GIS-DB 구축 용역`).",
       "title": [
         {
           "field": "제목",
@@ -7564,7 +7543,7 @@
           "value": "광양항 북측배후단지 조성공사 GIS-DB 구축 용역"
         }
       ],
-      "title_english_machine_translation": "Gwangyang Port Northern Backup Complex Development Project GIS-DB Construction Service",
+      "title_english_machine_translation": "Gwangyang Port Northern Hinterland Complex Development Project GIS-DB Construction Service",
       "buyer": [
         {
           "field": "기관명",
@@ -7578,7 +7557,7 @@
       "requirements": [
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Gwangyang Port northern backup area",
+          "value_english_by_claude": "Gwangyang Port northern hinterland complex",
           "quote": "광양항 북측배후단지"
         }
       ],
@@ -7603,7 +7582,7 @@
       "reasons": [
         "equipment voltage above 52 kV"
       ],
-      "reasoning": "Equipment: switchgear (`GIS(170KV_2000A_50KA)`). Item: complete equipment (`GIS(170KV_2000A_50KA) 1식`). Purchase: purchase inferred from the item and count; no purchase word (`GIS(170KV_2000A_50KA) 1식`). Voltage: equipment, above the limit (`170KV`). Model or type code: `170KV_2000A_50KA` (MT: 170KV_2000A_50KA). Quantity: `1식` (MT: 1 set). Delivery place: `신청주S/S` (MT: Sincheongju substation (S/S)). Excluded: equipment voltage above 52 kV.",
+      "reasoning": "Equipment: switchgear (`GIS(170KV_2000A_50KA)`). Item: complete equipment (`GIS(170KV_2000A_50KA) 1식`). Purchase: purchase inferred from the item and count; no purchase word (`GIS(170KV_2000A_50KA) 1식`). Voltage: equipment, above the limit (`170KV`). Model or type code: `170KV_2000A_50KA` (MT: 170KV_2000A_50KA). Quantity: `1식` (MT: 1 set). Delivery place: `신청주S/S` (MT: Sinchungju S/S). Excluded: equipment voltage above 52 kV.",
       "title": [
         {
           "field": "제목",
@@ -7611,7 +7590,7 @@
           "value": "[G012606569]GIS(170KV_2000A_50KA) 1식 - 신청주S/S (GIB)"
         }
       ],
-      "title_english_machine_translation": "[G012606569] GIS (170KV_2000A_50KA) 1 set - Sincheongju S/S (GIB)",
+      "title_english_machine_translation": "[G012606569] GIS (170KV_2000A_50KA) 1 set - Sinchungju S/S (GIB)",
       "buyer": [
         {
           "field": "기관명",
@@ -7635,7 +7614,7 @@
         },
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Sincheongju substation (S/S)",
+          "value_english_by_claude": "Sinchungju S/S",
           "quote": "신청주S/S"
         }
       ],
@@ -7660,7 +7639,7 @@
       "reasons": [
         "equipment voltage above 52 kV"
       ],
-      "reasoning": "Equipment: switchgear (`GIS(170KV_2000A/3150A)`). Item: complete equipment (`GIS(170KV_2000A/3150A) 10식`). Purchase: purchase inferred from the item and count; no purchase word (`GIS(170KV_2000A/3150A) 10식`). Voltage: equipment, above the limit (`170KV`). Model or type code: `170KV_2000A/3150A` (MT: 170KV_2000A/3150A). Quantity: `10식` (MT: 10 sets). Delivery place: `반야월S/S (종단BAY)` (MT: Banyawol S/S (terminal bay)). Excluded: equipment voltage above 52 kV.",
+      "reasoning": "Equipment: switchgear (`GIS(170KV_2000A/3150A)`). Item: complete equipment (`GIS(170KV_2000A/3150A) 10식`). Purchase: purchase inferred from the item and count; no purchase word (`GIS(170KV_2000A/3150A) 10식`). Voltage: equipment, above the limit (`170KV`). Model or type code: `GIS(170KV_2000A/3150A)` (MT: 170KV, 2000A/3150A). Quantity: `10식` (MT: 10 sets). Delivery place: `반야월S/S (종단BAY)` (MT: Banyawol S/S (terminal bay)). Excluded: equipment voltage above 52 kV.",
       "title": [
         {
           "field": "제목",
@@ -7668,7 +7647,7 @@
           "value": "[G012606586]GIS(170KV_2000A/3150A) 10식 - 반야월S/S (종단BAY)"
         }
       ],
-      "title_english_machine_translation": "[G012606586] GIS (170KV_2000A/3150A) 10 sets - Banyawol S/S (terminal BAY)",
+      "title_english_machine_translation": "[G012606586] GIS (170KV_2000A/3150A) 10 sets - Banyawol S/S (terminal bay)",
       "buyer": [
         {
           "field": "기관명",
@@ -7682,8 +7661,8 @@
       "requirements": [
         {
           "kind": "model_or_type_code",
-          "value_english_by_claude": "170KV_2000A/3150A",
-          "quote": "170KV_2000A/3150A"
+          "value_english_by_claude": "170KV, 2000A/3150A",
+          "quote": "GIS(170KV_2000A/3150A)"
         },
         {
           "kind": "quantity",
@@ -7717,7 +7696,7 @@
       "reasons": [
         "equipment voltage above 52 kV"
       ],
-      "reasoning": "Equipment: switchgear (`GIS(170KV_2000A_50KA)`). Item: complete equipment (`GIS(170KV_2000A_50KA) 2식`). Purchase: purchase inferred from the item and count; no purchase word (`GIS(170KV_2000A_50KA) 2식`). Voltage: equipment, above the limit (`170KV`). Model or type code: `170KV_2000A_50KA` (MT: 170KV_2000A_50KA). Quantity: `2식` (MT: 2 sets). Delivery place: `영도S/S (종단BAY)` (MT: Yeongdo S/S (terminal bay)). Excluded: equipment voltage above 52 kV.",
+      "reasoning": "Equipment: switchgear (`GIS`). Item: complete equipment (`GIS(170KV_2000A_50KA) 2식`). Purchase: purchase inferred from the item and count; no purchase word (`GIS(170KV_2000A_50KA) 2식`). Voltage: equipment, above the limit (`170KV`). Model or type code: `170KV_2000A_50KA` (MT: 170KV_2000A_50KA rating). Quantity: `2식` (MT: 2 sets). Delivery place: `영도S/S (종단BAY)` (MT: Yeongdo S/S (terminal bay)). Excluded: equipment voltage above 52 kV.",
       "title": [
         {
           "field": "제목",
@@ -7725,7 +7704,7 @@
           "value": "[G012606588]GIS(170KV_2000A_50KA) 2식 - 영도S/S (종단BAY)"
         }
       ],
-      "title_english_machine_translation": "[G012606588] GIS (170KV_2000A_50KA) 2 sets - Yeongdo S/S (terminal BAY)",
+      "title_english_machine_translation": "[G012606588]GIS(170KV_2000A_50KA) 2 sets - Yeongdo S/S (terminal BAY)",
       "buyer": [
         {
           "field": "기관명",
@@ -7739,7 +7718,7 @@
       "requirements": [
         {
           "kind": "model_or_type_code",
-          "value_english_by_claude": "170KV_2000A_50KA",
+          "value_english_by_claude": "170KV_2000A_50KA rating",
           "quote": "170KV_2000A_50KA"
         },
         {
@@ -7898,7 +7877,7 @@
         "all named equipment is outside the product scope",
         "no equipment is bought (`도통시험`)"
       ],
-      "reasoning": "Equipment: cable or line (`배전간선`). Item: service (`도통시험`). Purchase: service only (`도통시험`). Voltage: not in source. Delivery place: `계양산단` (MT: Gyeyang industrial complex (Gyeyang SanDan)). Excluded: all named equipment is outside the product scope; no equipment is bought (`도통시험`).",
+      "reasoning": "Equipment: cable or line (`배전간선`). Item: service (`도통시험`). Purchase: service only (`도통시험`). Voltage: not in source. Delivery place: `계양산단` (MT: Gyeyang industrial complex (Gyeyang Sandan)). Excluded: all named equipment is outside the product scope; no equipment is bought (`도통시험`).",
       "title": [
         {
           "field": "제목",
@@ -7920,7 +7899,7 @@
       "requirements": [
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Gyeyang industrial complex (Gyeyang SanDan)",
+          "value_english_by_claude": "Gyeyang industrial complex (Gyeyang Sandan)",
           "quote": "계양산단"
         }
       ],
@@ -7945,7 +7924,7 @@
       "reasons": [
         "all named equipment is outside the product scope"
       ],
-      "reasoning": "Equipment: other equipment (`휴대용 GIS 부분방전 진단장비`). Item: complete equipment (`휴대용 GIS 부분방전 진단장비`). Purchase: purchase inferred from the item and count; no purchase word (`휴대용 GIS 부분방전 진단장비`). Voltage: not in source. Delivery place: `군포전력지사` (MT: Gunpo Power Branch). Excluded: all named equipment is outside the product scope.",
+      "reasoning": "Equipment: other equipment (`휴대용 GIS 부분방전 진단장비`). Item: complete equipment (`휴대용 GIS 부분방전 진단장비`). Purchase: purchase inferred from the item and count; no purchase word (`휴대용 GIS 부분방전 진단장비`). Voltage: not in source. Delivery place: `군포전력지사` (MT: Gunpo Power Branch Office). Excluded: all named equipment is outside the product scope.",
       "title": [
         {
           "field": "제목",
@@ -7953,7 +7932,7 @@
           "value": "[G012606681]휴대용 GIS 부분방전 진단장비-군포전력지사"
         }
       ],
-      "title_english_machine_translation": "[G012606681] Portable GIS partial discharge diagnostic equipment - Gunpo Power Branch",
+      "title_english_machine_translation": "[G012606681] Portable GIS partial discharge diagnostic equipment - Gunpo Power Branch Office",
       "buyer": [
         {
           "field": "기관명",
@@ -7967,7 +7946,7 @@
       "requirements": [
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Gunpo Power Branch",
+          "value_english_by_claude": "Gunpo Power Branch Office",
           "quote": "군포전력지사"
         }
       ],
@@ -7988,9 +7967,9 @@
       "days_left": 6,
       "eligibility": [],
       "reasons": [
-        "no equipment is bought (`인력지원`)"
+        "no equipment is bought (`송변전 운영 및 GIS DB 관리 인력지원`)"
       ],
-      "reasoning": "Equipment: none named. Item: service (`송변전 운영 및 GIS DB 관리 인력지원`). Purchase: service only (`인력지원`). Voltage: not in source. Excluded: no equipment is bought (`인력지원`).",
+      "reasoning": "Equipment: none named. Item: service (`송변전 운영 및 GIS DB 관리 인력지원`). Purchase: service only (`송변전 운영 및 GIS DB 관리 인력지원`). Voltage: not in source. Excluded: no equipment is bought (`송변전 운영 및 GIS DB 관리 인력지원`).",
       "title": [
         {
           "field": "제목",
@@ -7998,7 +7977,7 @@
           "value": "[경쟁입찰]송변전 운영 및 GIS DB 관리 인력지원"
         }
       ],
-      "title_english_machine_translation": "[Competitive Bidding] Manpower Support for Power Transmission and Substation Operation and GIS DB Management",
+      "title_english_machine_translation": "[Competitive Bid] Manpower Support for Power Transmission and Substation Operation and GIS DB Management",
       "buyer": [
         {
           "field": "기관명",
@@ -8029,7 +8008,7 @@
       "reasons": [
         "all named equipment is outside the product scope"
       ],
-      "reasoning": "Equipment: generation or storage (`디젤발전기`). Item: complete equipment (`디젤발전기`). Purchase: purchase inferred from the item and count; no purchase word (`디젤발전기`). Voltage: not in source. Delivery place: `남양주진접2 A-3BL 아파트 전기공사 3공구` (MT: Namyangju Jinjeop 2 A-3BL apartment electrical work, section 3). Excluded: all named equipment is outside the product scope.",
+      "reasoning": "Equipment: generation or storage (`디젤발전기`). Item: complete equipment (`디젤발전기`). Purchase: works contract; supply not shown (`아파트 전기공사 3공구`). Voltage: not in source. Delivery place: `남양주진접2 A-3BL 아파트` (MT: Namyangju Jinjeop 2 A-3BL apartment site). Excluded: all named equipment is outside the product scope.",
       "title": [
         {
           "field": "제목",
@@ -8037,7 +8016,7 @@
           "value": "(성능인증) 남양주진접2 A-3BL 아파트 전기공사 3공구 - 디젤발전기"
         }
       ],
-      "title_english_machine_translation": "(Performance Certification) Namyangju Jinjeop 2 A-3BL Apartment Electrical Work Section 3 - Diesel Generator",
+      "title_english_machine_translation": "(Performance Certification) Namyangju Jinjeop 2 A-3BL Apartment Electrical Work, Section 3 - Diesel Generator",
       "buyer": [
         {
           "field": "기관명",
@@ -8051,8 +8030,8 @@
       "requirements": [
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Namyangju Jinjeop 2 A-3BL apartment electrical work, section 3",
-          "quote": "남양주진접2 A-3BL 아파트 전기공사 3공구"
+          "value_english_by_claude": "Namyangju Jinjeop 2 A-3BL apartment site",
+          "quote": "남양주진접2 A-3BL 아파트"
         }
       ],
       "not_verified": [],
@@ -8060,51 +8039,6 @@
       "documents": null,
       "source_list_link": "https://www.alio.go.kr/occasional/bidList.do",
       "trace": "kr-alio record 1409 in `kr-alio/bid-list.csv` (SHA-256 f4fa3b80b0d4244d…)"
-    },
-    {
-      "id": "kr-alio-67d5bfaf93",
-      "label": "new",
-      "lot_group": null,
-      "result": "NO-GO",
-      "review_group": null,
-      "fit": 0,
-      "fit_label": "none: NO-GO",
-      "days_left": 6,
-      "eligibility": [],
-      "reasons": [
-        "all named equipment is outside the product scope"
-      ],
-      "reasoning": "Equipment: other equipment (`LED실내조명기구`). Item: unclear. Purchase: works contract; supply not shown (`전기공사`). Voltage: not in source. Delivery place: `파주운정3지구 00부대 이전사업` (MT: Paju Unjeong District 3, unit relocation project). Excluded: all named equipment is outside the product scope.",
-      "title": [
-        {
-          "field": "제목",
-          "language": "ko",
-          "value": "파주운정3지구 00부대 이전사업 전기공사 - LED실내조명기구"
-        }
-      ],
-      "title_english_machine_translation": "Paju Unjeong District 3 Unit 00 Relocation Project Electrical Work - LED Indoor Lighting Fixtures",
-      "buyer": [
-        {
-          "field": "기관명",
-          "value": "한국토지주택공사"
-        }
-      ],
-      "closes": {
-        "field": "입찰종료일",
-        "value": "2026.12.10"
-      },
-      "requirements": [
-        {
-          "kind": "delivery_place",
-          "value_english_by_claude": "Paju Unjeong District 3, unit relocation project",
-          "quote": "파주운정3지구 00부대 이전사업"
-        }
-      ],
-      "not_verified": [],
-      "text_requirements": null,
-      "documents": null,
-      "source_list_link": "https://www.alio.go.kr/occasional/bidList.do",
-      "trace": "kr-alio record 3005 in `kr-alio/bid-list.csv` (SHA-256 f4fa3b80b0d4244d…)"
     },
     {
       "id": "kr-alio-48fa14a04e",
@@ -8119,7 +8053,7 @@
       "reasons": [
         "all named equipment is outside the product scope"
       ],
-      "reasoning": "Equipment: other equipment (`LED투광등기구`). Item: complete equipment (`LED투광등기구`). Purchase: works contract; supply not shown (`전기공사`). Voltage: not in source. Delivery place: `파주운정3지구 00부대 이전사업` (MT: Paju Unjeong 3 District, unit relocation project site). Excluded: all named equipment is outside the product scope.",
+      "reasoning": "Equipment: other equipment (`LED투광등기구`). Item: complete equipment (`LED투광등기구`). Purchase: works contract; supply not shown (`전기공사`). Voltage: not in source. Delivery place: `파주운정3지구 00부대 이전사업` (MT: Paju Unjeong 3 District, Unit 00 relocation project). Excluded: all named equipment is outside the product scope.",
       "title": [
         {
           "field": "제목",
@@ -8141,7 +8075,7 @@
       "requirements": [
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Paju Unjeong 3 District, unit relocation project site",
+          "value_english_by_claude": "Paju Unjeong 3 District, Unit 00 relocation project",
           "quote": "파주운정3지구 00부대 이전사업"
         }
       ],
@@ -8166,7 +8100,7 @@
       "reasons": [
         "equipment voltage above 52 kV"
       ],
-      "reasoning": "Equipment: switchgear (`GIS(362KV_6300A_63KA)`). Item: complete equipment (`GIS(362KV_6300A_63KA) 2식`). Purchase: purchase inferred from the item and count; no purchase word (`GIS(362KV_6300A_63KA) 2식`). Voltage: equipment, above the limit (`362KV`). Quantity: `2식` (MT: 2 sets). Model or type code: `GIS(362KV_6300A_63KA)` (MT: GIS rated 362KV, 6300A, 63KA). Delivery place: `신청주S/S (종단BAY)` (MT: SinCheongju S/S (terminal bay)). Excluded: equipment voltage above 52 kV.",
+      "reasoning": "Equipment: switchgear (`GIS(362KV_6300A_63KA)`). Item: complete equipment (`GIS(362KV_6300A_63KA) 2식`). Purchase: purchase inferred from the item and count; no purchase word (`GIS(362KV_6300A_63KA) 2식`). Voltage: equipment, above the limit (`362KV`). Quantity: `2식` (MT: 2 sets). Model or type code: `GIS(362KV_6300A_63KA)` (MT: GIS rated 362KV, 6300A, 63KA). Delivery place: `신청주S/S (종단BAY)` (MT: Sincheongju substation (terminal bay)). Excluded: equipment voltage above 52 kV.",
       "title": [
         {
           "field": "제목",
@@ -8198,7 +8132,7 @@
         },
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "SinCheongju S/S (terminal bay)",
+          "value_english_by_claude": "Sincheongju substation (terminal bay)",
           "quote": "신청주S/S (종단BAY)"
         }
       ],
@@ -8299,7 +8233,7 @@
       "reasons": [
         "all named equipment is outside the product scope"
       ],
-      "reasoning": "Equipment: other equipment (`승강기`). Item: complete equipment (`승강기 제작 및 설치`). Purchase: works contract that states supply (`제작 및 설치`). Voltage: not in source. Bidder limit: `(우수조달물품)` (MT: Excellent procurement product (priority/designated quality product) status). Delivery place: `강원인제 아파트` (MT: Gangwon Inje apartment complex). Excluded: all named equipment is outside the product scope.",
+      "reasoning": "Equipment: other equipment (`승강기`). Item: complete equipment (`승강기 제작 및 설치`). Purchase: works contract that states supply (`제작 및 설치`). Voltage: not in source. Delivery place: `강원인제 아파트` (MT: Gangwon Inje apartment). Bidder limit: `(우수조달물품)` (MT: Excellent procurement product (designated excellent product) tag). Excluded: all named equipment is outside the product scope.",
       "title": [
         {
           "field": "제목",
@@ -8307,7 +8241,7 @@
           "value": "(우수조달물품)강원인제 아파트 전기공사 승강기 제작 및 설치"
         }
       ],
-      "title_english_machine_translation": "(Excellent Procurement Product) Gangwon Inje Apartment Electrical Work: Manufacture and Installation of Elevators",
+      "title_english_machine_translation": "(Excellent Procurement Product) Gangwon Inje Apartment Electrical Work - Elevator Manufacture and Installation",
       "buyer": [
         {
           "field": "기관명",
@@ -8320,14 +8254,14 @@
       },
       "requirements": [
         {
-          "kind": "bidder_limit",
-          "value_english_by_claude": "Excellent procurement product (priority/designated quality product) status",
-          "quote": "(우수조달물품)"
+          "kind": "delivery_place",
+          "value_english_by_claude": "Gangwon Inje apartment",
+          "quote": "강원인제 아파트"
         },
         {
-          "kind": "delivery_place",
-          "value_english_by_claude": "Gangwon Inje apartment complex",
-          "quote": "강원인제 아파트"
+          "kind": "bidder_limit",
+          "value_english_by_claude": "Excellent procurement product (designated excellent product) tag",
+          "quote": "(우수조달물품)"
         }
       ],
       "not_verified": [],
@@ -8347,9 +8281,9 @@
       "days_left": 7,
       "eligibility": [],
       "reasons": [
-        "no equipment is bought (`연간 유지보수공사`)"
+        "no equipment is bought (`유지보수공사`)"
       ],
-      "reasoning": "Equipment: electrical system unspecified (`전기시설물`). Item: service (`연간 유지보수공사`). Purchase: service only (`연간 유지보수공사`). Voltage: not in source. Contract type: `2027~2028년 부안지사 관내 전기시설물 연간 유지보수공사` (MT: annual maintenance work, 2027-2028). Delivery place: `부안지사 관내` (MT: within Buan branch jurisdiction). Excluded: no equipment is bought (`연간 유지보수공사`).",
+      "reasoning": "Equipment: electrical system unspecified (`전기시설물`). Item: service (`연간 유지보수공사`). Purchase: service only (`연간 유지보수공사`). Voltage: not in source. Contract type: `연간 유지보수공사` (MT: annual maintenance contract). Delivery place: `부안지사 관내` (MT: Buan branch jurisdiction). Excluded: no equipment is bought (`유지보수공사`).",
       "title": [
         {
           "field": "제목",
@@ -8357,7 +8291,7 @@
           "value": "2027~2028년 부안지사 관내 전기시설물 연간 유지보수공사"
         }
       ],
-      "title_english_machine_translation": "2027~2028 Annual Maintenance Work for Electrical Facilities within the Jurisdiction of Buan Branch",
+      "title_english_machine_translation": "Annual maintenance work for electrical facilities within the jurisdiction of Buan Branch, 2027~2028",
       "buyer": [
         {
           "field": "기관명",
@@ -8371,12 +8305,12 @@
       "requirements": [
         {
           "kind": "contract_type",
-          "value_english_by_claude": "annual maintenance work, 2027-2028",
-          "quote": "2027~2028년 부안지사 관내 전기시설물 연간 유지보수공사"
+          "value_english_by_claude": "annual maintenance contract",
+          "quote": "연간 유지보수공사"
         },
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "within Buan branch jurisdiction",
+          "value_english_by_claude": "Buan branch jurisdiction",
           "quote": "부안지사 관내"
         }
       ],
@@ -8399,7 +8333,7 @@
       "reasons": [
         "no equipment is bought (`연간 유지보수공사`)"
       ],
-      "reasoning": "Equipment: electrical system unspecified (`전기시설물`). Item: service (`연간 유지보수공사`). Purchase: service only (`연간 유지보수공사`). Voltage: not in source. Contract type: `연간 유지보수공사` (MT: annual maintenance work). Delivery place: `전주지사 관내` (MT: Jeonju branch jurisdiction). Excluded: no equipment is bought (`연간 유지보수공사`).",
+      "reasoning": "Equipment: electrical system unspecified (`전기시설물`). Item: service (`연간 유지보수공사`). Purchase: service only (`연간 유지보수공사`). Voltage: not in source. Contract type: `2027~2028년 전주지사 관내 전기시설물 연간 유지보수공사` (MT: annual maintenance work contract, 2027-2028). Delivery place: `전주지사 관내` (MT: within the jurisdiction of Jeonju Branch). Excluded: no equipment is bought (`연간 유지보수공사`).",
       "title": [
         {
           "field": "제목",
@@ -8421,12 +8355,12 @@
       "requirements": [
         {
           "kind": "contract_type",
-          "value_english_by_claude": "annual maintenance work",
-          "quote": "연간 유지보수공사"
+          "value_english_by_claude": "annual maintenance work contract, 2027-2028",
+          "quote": "2027~2028년 전주지사 관내 전기시설물 연간 유지보수공사"
         },
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Jeonju branch jurisdiction",
+          "value_english_by_claude": "within the jurisdiction of Jeonju Branch",
           "quote": "전주지사 관내"
         }
       ],
@@ -8449,9 +8383,9 @@
         "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"
       ],
       "reasons": [
-        "all named equipment is outside the product scope"
+        "no equipment is bought (`위치탐사 및 도통시험 동시공법`)"
       ],
-      "reasoning": "Equipment: cable or line (`간선설치공사`). Item: service (`위치탐사 및 도통시험 동시공법`). Purchase: service only (`위치탐사 및 도통시험 동시공법`). Voltage: not in source. Delivery place: `태백 웰니스 특화단지` (MT: Taebaek Wellness Specialized Complex). Excluded: all named equipment is outside the product scope.",
+      "reasoning": "Equipment: none named. Item: service (`위치탐사 및 도통시험 동시공법`). Purchase: service only (`위치탐사 및 도통시험 동시공법`). Voltage: not in source. Delivery place: `태백 웰니스 특화단지` (MT: Taebaek Wellness Specialized Complex). Excluded: no equipment is bought (`위치탐사 및 도통시험 동시공법`).",
       "title": [
         {
           "field": "제목",
@@ -8459,7 +8393,7 @@
           "value": "[E012608474]태백 웰니스 특화단지 간선설치공사 위치탐사 및 도통시험 동시공법"
         }
       ],
-      "title_english_machine_translation": "[E012608474] Taebaek Wellness Specialized Complex Main Line Installation Work - Location Survey and Continuity Test Simultaneous Construction Method",
+      "title_english_machine_translation": "[E012608474] Taebaek Wellness Specialized Complex Trunk Line Installation Work – Location Survey and Continuity Test Concurrent Method",
       "buyer": [
         {
           "field": "기관명",
@@ -8507,7 +8441,7 @@
           "value": "[E012608495]남양주 왕숙1지구 4공구 배전간선 설치공사 실시설계용역"
         }
       ],
-      "title_english_machine_translation": "[E012608495] Namyangju Wangsuk District 1, Section 4 Distribution Trunk Line Installation Work Detailed Design Service",
+      "title_english_machine_translation": "[E012608495] Namyangju Wangsuk District 1, Section 4 Distribution Trunk Line Installation Work – Detailed Design Service",
       "buyer": [
         {
           "field": "기관명",
@@ -8532,6 +8466,58 @@
       "trace": "kr-alio record 9481 in `kr-alio/bid-list.csv` (SHA-256 f4fa3b80b0d4244d…)"
     },
     {
+      "id": "kr-alio-fbb974c825",
+      "label": "new",
+      "lot_group": null,
+      "result": "NO-GO",
+      "review_group": null,
+      "fit": 0,
+      "fit_label": "none: NO-GO",
+      "days_left": 7,
+      "eligibility": [
+        "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"
+      ],
+      "reasons": [
+        "all named equipment is outside the product scope"
+      ],
+      "reasoning": "Equipment: other equipment (`중공접지강봉(신기술99호)`). Item: unclear. Purchase: works contract; supply not shown (`접지보강공사`). Voltage: not in source. Model or type code: `신기술99호` (MT: New Technology No. 99). Delivery place: `나주지사` (MT: Naju branch). Excluded: all named equipment is outside the product scope.",
+      "title": [
+        {
+          "field": "제목",
+          "language": "ko",
+          "value": "[E012608503]2026년 나주지사 중공접지강봉(신기술99호) 접지보강공사"
+        }
+      ],
+      "title_english_machine_translation": "[E012608503] 2026 Naju Branch Hollow Grounding Steel Rod (New Technology No. 99) Grounding Reinforcement Work",
+      "buyer": [
+        {
+          "field": "기관명",
+          "value": "한국전력공사"
+        }
+      ],
+      "closes": {
+        "field": "입찰종료일",
+        "value": "2026.12.11"
+      },
+      "requirements": [
+        {
+          "kind": "model_or_type_code",
+          "value_english_by_claude": "New Technology No. 99",
+          "quote": "신기술99호"
+        },
+        {
+          "kind": "delivery_place",
+          "value_english_by_claude": "Naju branch",
+          "quote": "나주지사"
+        }
+      ],
+      "not_verified": [],
+      "text_requirements": null,
+      "documents": null,
+      "source_list_link": "https://www.alio.go.kr/occasional/bidList.do",
+      "trace": "kr-alio record 5802 in `kr-alio/bid-list.csv` (SHA-256 f4fa3b80b0d4244d…)"
+    },
+    {
       "id": "kr-alio-38437fb01e",
       "label": "new",
       "lot_group": null,
@@ -8544,7 +8530,7 @@
       "reasons": [
         "all named equipment is outside the product scope"
       ],
-      "reasoning": "Equipment: generation or storage (`UPS배터리실`). Item: unclear. Purchase: works contract; supply not shown (`설비개선공사`). Voltage: not in source. Contract type: `설비개선공사` (MT: facility improvement works). Delivery place: `ICT재해복구센터 UPS배터리실` (MT: ICT disaster recovery center UPS battery room). Excluded: all named equipment is outside the product scope.",
+      "reasoning": "Equipment: generation or storage (`UPS배터리실`). Item: unclear. Purchase: works contract; supply not shown (`설비개선공사`). Voltage: not in source. Delivery place: `ICT재해복구센터 UPS배터리실` (MT: ICT disaster recovery center UPS battery room). Excluded: all named equipment is outside the product scope.",
       "title": [
         {
           "field": "제목",
@@ -8565,11 +8551,6 @@
       },
       "requirements": [
         {
-          "kind": "contract_type",
-          "value_english_by_claude": "facility improvement works",
-          "quote": "설비개선공사"
-        },
-        {
           "kind": "delivery_place",
           "value_english_by_claude": "ICT disaster recovery center UPS battery room",
           "quote": "ICT재해복구센터 UPS배터리실"
@@ -8580,61 +8561,6 @@
       "documents": null,
       "source_list_link": "https://www.alio.go.kr/occasional/bidList.do",
       "trace": "kr-alio record 8102 in `kr-alio/bid-list.csv` (SHA-256 f4fa3b80b0d4244d…)"
-    },
-    {
-      "id": "kr-alio-75048afec6",
-      "label": "new",
-      "lot_group": null,
-      "result": "NO-GO",
-      "review_group": null,
-      "fit": 0,
-      "fit_label": "none: NO-GO",
-      "days_left": 7,
-      "eligibility": [],
-      "reasons": [
-        "all named equipment is outside the product scope"
-      ],
-      "reasoning": "Equipment: other equipment (`무정전전원공급장치(UPS)`). Item: complete equipment (`무정전전원공급장치(UPS) 등 3품목 구매`). Purchase: purchase stated (`구매`). Voltage: not in source. Quantity: `3품목` (MT: 3 items). Delivery place: `한빛원자력본부 SF건식저장시설` (MT: Hanbit Nuclear Power Plant, SF dry storage facility). Contract type: `A등급/제작/동등품` (MT: Manufacturing, A grade, equivalent items). Excluded: all named equipment is outside the product scope.",
-      "title": [
-        {
-          "field": "제목",
-          "language": "ko",
-          "value": "[Y260909010]한빛원자력본부 SF건식저장시설 무정전전원공급장치(UPS) 등 3품목 구매(A등급/제작/동등품)"
-        }
-      ],
-      "title_english_machine_translation": "[Y260909010] Hanbit Nuclear Power Headquarters SF Dry Storage Facility Purchase of 3 Items including Uninterruptible Power Supply (UPS) (Grade A/Manufacture/Equivalent)",
-      "buyer": [
-        {
-          "field": "기관명",
-          "value": "한국수력원자력(주)"
-        }
-      ],
-      "closes": {
-        "field": "입찰종료일",
-        "value": "2026.12.11"
-      },
-      "requirements": [
-        {
-          "kind": "quantity",
-          "value_english_by_claude": "3 items",
-          "quote": "3품목"
-        },
-        {
-          "kind": "delivery_place",
-          "value_english_by_claude": "Hanbit Nuclear Power Plant, SF dry storage facility",
-          "quote": "한빛원자력본부 SF건식저장시설"
-        },
-        {
-          "kind": "contract_type",
-          "value_english_by_claude": "Manufacturing, A grade, equivalent items",
-          "quote": "A등급/제작/동등품"
-        }
-      ],
-      "not_verified": [],
-      "text_requirements": null,
-      "documents": null,
-      "source_list_link": "https://www.alio.go.kr/occasional/bidList.do",
-      "trace": "kr-alio record 8067 in `kr-alio/bid-list.csv` (SHA-256 f4fa3b80b0d4244d…)"
     },
     {
       "id": "kr-alio-76f893dd84",
@@ -8690,7 +8616,7 @@
       "reasons": [
         "equipment voltage above 52 kV"
       ],
-      "reasoning": "Equipment: switchgear (`GIS`). Item: complete equipment (`GIS(170kV_ Bushing Type Cable Plugin_연결UNIT)`). Purchase: purchase inferred from the item and count; no purchase word (`GIS(170kV_ Bushing Type Cable Plugin_연결UNIT)-신장수S/S`). Voltage: equipment, above the limit (`170kV`). Model or type code: `170kV_ Bushing Type Cable Plugin_연결UNIT` (MT: 170kV bushing type cable plug-in connection unit). Delivery place: `신장수S/S` (MT: Sinjangsu substation (S/S)). Excluded: equipment voltage above 52 kV.",
+      "reasoning": "Equipment: switchgear (`GIS`). Item: unclear. Purchase: purchase inferred from the item and count; no purchase word (`GIS(170kV_ Bushing Type Cable Plugin_연결UNIT)-신장수S/S`). Voltage: equipment, above the limit (`170kV`). Model or type code: `170kV_ Bushing Type Cable Plugin_연결UNIT` (MT: 170kV bushing type cable plug-in connection unit). Delivery place: `신장수S/S` (MT: Sinjangsu substation). Excluded: equipment voltage above 52 kV.",
       "title": [
         {
           "field": "제목",
@@ -8698,7 +8624,7 @@
           "value": "[G012606684]GIS(170kV_ Bushing Type Cable Plugin_연결UNIT)-신장수S/S"
         }
       ],
-      "title_english_machine_translation": "[G012606684]GIS (170kV_ Bushing Type Cable Plugin_Connection UNIT) - Sinjangsu S/S",
+      "title_english_machine_translation": "[G012606684] GIS (170kV_ Bushing Type Cable Plugin_Connection UNIT) - Sinjangsu S/S",
       "buyer": [
         {
           "field": "기관명",
@@ -8717,7 +8643,7 @@
         },
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Sinjangsu substation (S/S)",
+          "value_english_by_claude": "Sinjangsu substation",
           "quote": "신장수S/S"
         }
       ],
@@ -8742,7 +8668,7 @@
       "reasons": [
         "equipment voltage above 52 kV"
       ],
-      "reasoning": "Equipment: switchgear (`GIS(170KV_1250A_50KA)`). Item: part or kit (`(부품)`). Purchase: purchase inferred from the item and count; no purchase word (`GIS(170KV_1250A_50KA) 2식`). Voltage: equipment, above the limit (`170KV`). Quantity: `2식` (MT: 2 sets). Model or type code: `GIS(170KV_1250A_50KA)` (MT: GIS 170KV_1250A_50KA). Delivery place: `신마산S/S` (MT: Shin-Masan substation). Excluded: equipment voltage above 52 kV.",
+      "reasoning": "Equipment: switchgear (`GIS`). Item: part or kit (`(부품)`). Purchase: purchase inferred from the item and count; no purchase word (`GIS(170KV_1250A_50KA) 2식`). Voltage: equipment, above the limit (`170KV`). Model or type code: `170KV_1250A_50KA` (MT: 170KV_1250A_50KA). Quantity: `2식` (MT: 2 sets). Delivery place: `신마산S/S` (MT: Shin-Masan S/S). Excluded: equipment voltage above 52 kV.",
       "title": [
         {
           "field": "제목",
@@ -8763,18 +8689,18 @@
       },
       "requirements": [
         {
+          "kind": "model_or_type_code",
+          "value_english_by_claude": "170KV_1250A_50KA",
+          "quote": "170KV_1250A_50KA"
+        },
+        {
           "kind": "quantity",
           "value_english_by_claude": "2 sets",
           "quote": "2식"
         },
         {
-          "kind": "model_or_type_code",
-          "value_english_by_claude": "GIS 170KV_1250A_50KA",
-          "quote": "GIS(170KV_1250A_50KA)"
-        },
-        {
           "kind": "delivery_place",
-          "value_english_by_claude": "Shin-Masan substation",
+          "value_english_by_claude": "Shin-Masan S/S",
           "quote": "신마산S/S"
         }
       ],
@@ -8799,7 +8725,7 @@
       "reasons": [
         "all named equipment is outside the product scope"
       ],
-      "reasoning": "Equipment: other equipment (`600V 절연 BUS DUCT`). Item: complete equipment (`600V 절연 BUS DUCT 1식`). Purchase: purchase inferred from the item and count; no purchase word (`600V 절연 BUS DUCT 1식`). Voltage: equipment, low (`600V`). Quantity: `1식` (MT: 1 set). Model or type code: `600V 절연 BUS DUCT` (MT: 600V insulated bus duct). Delivery place: `345kV 동서울SS 옥내화` (MT: 345kV Dongseoul substation (indoor conversion)). Excluded: all named equipment is outside the product scope.",
+      "reasoning": "Equipment: cable or line (`600V 절연 BUS DUCT`). Item: complete equipment (`600V 절연 BUS DUCT 1식`). Purchase: purchase inferred from the item and count; no purchase word (`600V 절연 BUS DUCT 1식`). Voltage: equipment, low (`600V`). Quantity: `1식` (MT: 1 set). Model or type code: `600V 절연 BUS DUCT` (MT: 600V insulated bus duct). Delivery place: `345kV 동서울SS 옥내화` (MT: 345kV Dongseoul substation (indoor conversion)). Excluded: all named equipment is outside the product scope.",
       "title": [
         {
           "field": "제목",
@@ -8807,7 +8733,7 @@
           "value": "[G012606782]600V 절연 BUS DUCT 1식(345kV 동서울SS 옥내화)"
         }
       ],
-      "title_english_machine_translation": "[G012606782] 600V Insulated BUS DUCT 1 set (345kV Dong-Seoul SS Indoorization)",
+      "title_english_machine_translation": "[G012606782] 600V Insulated BUS DUCT 1 set (345kV Dong-Seoul SS indoor conversion)",
       "buyer": [
         {
           "field": "기관명",
@@ -8856,7 +8782,7 @@
       "reasons": [
         "no equipment is bought (`광학진단용역`)"
       ],
-      "reasoning": "Equipment: other equipment (`배전설비`). Item: service (`광학진단용역`). Purchase: service only (`광학진단용역`). Voltage: not in source. Delivery place: `청도지사` (MT: Cheongdo branch). Excluded: no equipment is bought (`광학진단용역`).",
+      "reasoning": "Equipment: electrical system unspecified (`배전설비`). Item: service (`광학진단용역`). Purchase: service only (`광학진단용역`). Voltage: not in source. Delivery place: `청도지사` (MT: Cheongdo branch). Excluded: no equipment is bought (`광학진단용역`).",
       "title": [
         {
           "field": "제목",
@@ -8864,7 +8790,7 @@
           "value": "[E012608517]2026∼2027년 청도지사 산불예방 배전설비 광학진단용역"
         }
       ],
-      "title_english_machine_translation": "[E012608517] 2026~2027 Cheongdo Branch Wildfire Prevention Distribution Facilities Optical Diagnosis Service",
+      "title_english_machine_translation": "[E012608517] 2026–2027 Cheongdo Branch Wildfire Prevention Distribution Facilities Optical Diagnosis Service",
       "buyer": [
         {
           "field": "기관명",
@@ -8903,7 +8829,7 @@
       "reasons": [
         "equipment voltage above 52 kV"
       ],
-      "reasoning": "Equipment: switchgear (`GIS`). Item: complete equipment (`GIS(362KV_6300A/4000A) 23식`). Purchase: purchase inferred from the item and count; no purchase word (`GIS(362KV_6300A/4000A) 23식`). Voltage: equipment, above the limit (`362KV`). Model or type code: `362KV_6300A/4000A` (MT: 362KV_6300A/4000A). Quantity: `23식` (MT: 23 sets). Delivery place: `서화성S/S (신설)` (MT: Seo-Hwaseong S/S (new)). Excluded: equipment voltage above 52 kV.",
+      "reasoning": "Equipment: switchgear (`GIS`). Item: complete equipment (`GIS(362KV_6300A/4000A) 23식`). Purchase: purchase inferred from the item and count; no purchase word (`GIS(362KV_6300A/4000A) 23식`). Voltage: equipment, above the limit (`362KV`). Model or type code: `362KV_6300A/4000A` (MT: 362KV_6300A/4000A). Quantity: `23식` (MT: 23 sets). Delivery place: `서화성S/S (신설)` (MT: Seohwaseong S/S (new)). Excluded: equipment voltage above 52 kV.",
       "title": [
         {
           "field": "제목",
@@ -8911,7 +8837,7 @@
           "value": "[G012606182]GIS(362KV_6300A/4000A) 23식 - 서화성S/S (신설)"
         }
       ],
-      "title_english_machine_translation": "[G012606182] GIS (362KV_6300A/4000A) 23 sets - Seo-Hwaseong S/S (new)",
+      "title_english_machine_translation": "[G012606182] GIS (362KV_6300A/4000A) 23 sets - Seohwaseong S/S (new)",
       "buyer": [
         {
           "field": "기관명",
@@ -8935,7 +8861,7 @@
         },
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Seo-Hwaseong S/S (new)",
+          "value_english_by_claude": "Seohwaseong S/S (new)",
           "quote": "서화성S/S (신설)"
         }
       ],
@@ -8958,7 +8884,7 @@
       "reasons": [
         "no equipment is bought (`유지보수공사`)"
       ],
-      "reasoning": "Equipment: electrical system unspecified (`전기시설물`). Item: service (`연간 유지보수공사`). Purchase: service only (`연간 유지보수공사`). Voltage: not in source. Contract type: `2027~2028년 진안지사 관내 전기시설물 연간 유지보수공사` (MT: annual maintenance work contract for 2027~2028). Delivery place: `진안지사 관내` (MT: Jinan branch jurisdiction). Excluded: no equipment is bought (`유지보수공사`).",
+      "reasoning": "Equipment: electrical system unspecified (`전기시설물`). Item: service (`연간 유지보수공사`). Purchase: service only (`연간 유지보수공사`). Voltage: not in source. Contract type: `2027~2028년 진안지사 관내 전기시설물 연간 유지보수공사` (MT: annual maintenance work contract, 2027-2028). Delivery place: `진안지사 관내` (MT: within the jurisdiction of Jinan Branch). Excluded: no equipment is bought (`유지보수공사`).",
       "title": [
         {
           "field": "제목",
@@ -8966,7 +8892,7 @@
           "value": "2027~2028년 진안지사 관내 전기시설물 연간 유지보수공사"
         }
       ],
-      "title_english_machine_translation": "2027~2028 Annual Maintenance Work for Electrical Facilities within the Jinan Branch Jurisdiction",
+      "title_english_machine_translation": "2027~2028 Annual Maintenance Work for Electrical Facilities within Jinan Branch Jurisdiction",
       "buyer": [
         {
           "field": "기관명",
@@ -8980,12 +8906,12 @@
       "requirements": [
         {
           "kind": "contract_type",
-          "value_english_by_claude": "annual maintenance work contract for 2027~2028",
+          "value_english_by_claude": "annual maintenance work contract, 2027-2028",
           "quote": "2027~2028년 진안지사 관내 전기시설물 연간 유지보수공사"
         },
         {
           "kind": "delivery_place",
-          "value_english_by_claude": "Jinan branch jurisdiction",
+          "value_english_by_claude": "within the jurisdiction of Jinan Branch",
           "quote": "진안지사 관내"
         }
       ],
@@ -9018,7 +8944,7 @@
           "value": "[G012606738]변전소 종합 예방진단 시스템(설치포함_ 남비응SS)"
         }
       ],
-      "title_english_machine_translation": "[G012606738] Substation Comprehensive Preventive Diagnostic System (including installation, Nambieung SS)",
+      "title_english_machine_translation": "[G012606738] Substation Comprehensive Preventive Diagnosis System (including installation, Nambieung SS)",
       "buyer": [
         {
           "field": "기관명",
@@ -9057,7 +8983,7 @@
       "reasons": [
         "all named equipment is outside the product scope"
       ],
-      "reasoning": "Equipment: other equipment (`휴대용 GIS 부분방전 진단장비`). Item: complete equipment (`휴대용 GIS 부분방전 진단장비 1EA`). Purchase: purchase inferred from the item and count; no purchase word (`휴대용 GIS 부분방전 진단장비 1EA`). Voltage: not in source. Quantity: `1EA` (MT: 1 EA). Excluded: all named equipment is outside the product scope.",
+      "reasoning": "Equipment: other equipment (`휴대용 GIS 부분방전 진단장비`). Item: complete equipment (`휴대용 GIS 부분방전 진단장비 1EA`). Purchase: purchase inferred from the item and count; no purchase word (`휴대용 GIS 부분방전 진단장비 1EA`). Voltage: not in source. Quantity: `1EA` (MT: 1EA). Excluded: all named equipment is outside the product scope.",
       "title": [
         {
           "field": "제목",
@@ -9065,7 +8991,7 @@
           "value": "(수정) [G012606320]휴대용 GIS 부분방전 진단장비 1EA"
         }
       ],
-      "title_english_machine_translation": "(Amended) [G012606320] Portable GIS partial discharge diagnostic equipment, 1 EA",
+      "title_english_machine_translation": "(Revised) [G012606320] Portable GIS partial discharge diagnostic equipment, 1 EA",
       "buyer": [
         {
           "field": "기관명",
@@ -9076,7 +9002,7 @@
       "requirements": [
         {
           "kind": "quantity",
-          "value_english_by_claude": "1 EA",
+          "value_english_by_claude": "1EA",
           "quote": "1EA"
         }
       ],
@@ -9085,50 +9011,6 @@
       "documents": null,
       "source_list_link": "https://www.alio.go.kr/occasional/bidList.do",
       "trace": "kr-alio record 3313 in `kr-alio/bid-list.csv` (SHA-256 f4fa3b80b0d4244d…)"
-    },
-    {
-      "id": "kr-alio-de458cff8f",
-      "label": "carried over",
-      "lot_group": null,
-      "result": "NO-GO",
-      "review_group": null,
-      "fit": 0,
-      "fit_label": "none: NO-GO",
-      "days_left": null,
-      "eligibility": [
-        "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"
-      ],
-      "reasons": [
-        "all named equipment is outside the product scope"
-      ],
-      "reasoning": "Equipment: other equipment (`휴대용 GIS 부분방전 진단장비`). Item: complete equipment (`휴대용 GIS 부분방전 진단장비 2EA`). Purchase: purchase inferred from the item and count; no purchase word (`휴대용 GIS 부분방전 진단장비 2EA`). Voltage: not in source. Quantity: `2EA` (MT: 2EA). Excluded: all named equipment is outside the product scope.",
-      "title": [
-        {
-          "field": "제목",
-          "language": "ko",
-          "value": "(수정) [G012606183]휴대용 GIS 부분방전 진단장비 2EA"
-        }
-      ],
-      "title_english_machine_translation": "(Revised) [G012606183] Portable GIS partial discharge diagnostic equipment 2EA",
-      "buyer": [
-        {
-          "field": "기관명",
-          "value": "한국전력공사"
-        }
-      ],
-      "closes": null,
-      "requirements": [
-        {
-          "kind": "quantity",
-          "value_english_by_claude": "2EA",
-          "quote": "2EA"
-        }
-      ],
-      "not_verified": [],
-      "text_requirements": null,
-      "documents": null,
-      "source_list_link": "https://www.alio.go.kr/occasional/bidList.do",
-      "trace": "kr-alio record 676 in `kr-alio/bid-list.csv` (SHA-256 f4fa3b80b0d4244d…)"
     }
   ],
   "not_screened": []

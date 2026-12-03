@@ -284,7 +284,8 @@ def test_each_card_shows_the_days_left(tmp_path: Path) -> None:
     (tender,) = load(run_dir / "report.json")["tenders"]
     assert isinstance(tender["days_left"], int) and tender["days_left"] > 3
     assert tender["eligibility"] == []
-    assert "- Days left: " in (run_dir / "report.md").read_text(encoding="utf-8")
+    md = (run_dir / "report.md").read_text(encoding="utf-8")
+    assert f"{tender['days_left']} days left (source: " in md
 
 
 def test_the_cost_says_when_its_prices_were_checked(tmp_path: Path) -> None:

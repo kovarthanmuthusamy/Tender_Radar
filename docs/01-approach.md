@@ -3,7 +3,7 @@
 **The idea:** the model reads, code decides. Claude answers narrow questions about each tender, and every answer must quote the source exactly. Plain code checks the quotes, then decides, classifies the fit and writes the brief. A person approves before any contact.
 
 ## Where the obvious approach fails
-| Obvious approach | What we saw on real tenders | What we do instead |
+| Obvious approach | What I saw on real tenders | What I do instead |
 |---|---|---|
 | Let an LLM read each tender and decide | It fills gaps with plausible ratings. Its verdicts drift: 13 of 179 changed between two identical runs | Claude only describes; code decides from checked quotes. A missing value is shown as "not in source" |
 | Keyword search | It misses wording: 분전함 and 配電設備 were missed, and on Taiwan data keywords found 1 of 3 clear fits. It also hits noise: "GIS" in "DGIST", and GIS mapping software | Keywords **plus** a cheap model screen of the day's new titles. No word lists for false hits: the assessment decides them |
@@ -27,7 +27,7 @@
 
 ## What the agent decides alone
 - **NO-GO,** but only with a checked reason that nothing in scope is bought: a service only, excluded equipment, or equipment above 52 kV. It is listed in one table, so a person can overrule it.
-  - **Limit:** "excluded equipment" rests on Claude's category for each item, and a quote proves the words, not the category. On 3 Dec, 8 of 38 NO-GOs rested on "other equipment" alone: three portable partial-discharge test kits, two LED light fittings, a lift, a UPS and a 600 V bus duct. On 2 Dec it was 13 of 32, and a contactor, a current indicator and a substation diagnosis system were among them. The NO-GO table is short so that it can be read.
+  - **Limit:** "excluded equipment" rests on Claude's category for each item, and a quote proves the words, not the category. On 3 Dec, 5 of 36 NO-GOs rested on "other equipment" alone: two portable partial-discharge test kits, LED floodlights, a lift and grounding rods. On 2 Dec it was 13 of 32, and a contactor, a current indicator and a substation diagnosis system were among them. The NO-GO table is short so that it can be read.
 - **Order, fit class, and what to look up.**
 - **What it never decides:**
   - GO is a recommendation. From a title only, it means "a strong fit by its title: open the documents", not "bid". Ratings, standards and who may bid are rarely in a title, and are marked "not in source".
@@ -38,6 +38,7 @@
 "Missing one costs more than reading ten" governs **selection**: wide, union-based, and nothing dropped silently. Doubt means REVIEW, never NO-GO.
 
 "Send me noise and I stop opening it" governs **presentation**:
+- The report opens with a summary: the counts, the tenders closing within 3 days, and a table with one row per GO and REVIEW tender (closing date, days left, buyer and why not GO). The cards follow in the same order.
 - GO comes first.
 - REVIEW is grouped: supplied through a contractor, spare parts and kits, other doubts, and last, "No in-scope equipment named".
 - Lots of one buy share one card, with a row and an ID per lot.
@@ -54,7 +55,7 @@ The account manager reads the top; the regional lead can audit everything.
 | Noise | Share of GO and REVIEW the account manager rejects (`approvals.jsonl`) | Not measured yet: no approvals so far |
 | Speed | Days from publication to the report | Daily run; new titles screened the same day |
 | Invented facts | Code checks every quote and number against the source; a person spot-checks the reading | Every fact shown has its quote, found in the source by code. The check proves the words are there, not that Claude read them right; that is why the quote is always shown |
-| Runs unattended | Exit code: 0 complete, 2 incomplete with the reason stated | 3 Dec, run locally: exit 0. 2,898 open tenders → 121 assessed → 25 GO, 58 REVIEW, 38 NO-GO; $0.48; 20 minutes. In Docker on 2 Dec: exit 0, 27 GO, 55 REVIEW, 32 NO-GO |
+| Runs unattended | Exit code: 0 complete, 2 incomplete with the reason stated | 3 Dec, run locally: exit 0. 2,898 open tenders → 119 assessed → 25 GO, 58 REVIEW, 36 NO-GO; $0.47; 19 minutes. The submitted Docker image on 3 Dec, first run in an empty folder, so every open title was screened: exit 0, 200 assessed → 26 GO, 103 REVIEW, 71 NO-GO; $0.80; 36 minutes |
 | Spec coverage | Tenders with full documents vs titles only | 0 full, 83 titles only. ALIO lists the attachments, but in the check of 1 Dec, 325 of 331 were on buyers' portals, none cleared. Extraction from full text is tested separately (`docs/04-requirements-test.md`). So today a GO is a reason to open the documents, not to bid. This follows from public sources only and respecting buyer portals' terms, as the brief requires |
 
 ## Stack
