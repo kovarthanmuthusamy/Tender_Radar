@@ -1,0 +1,14 @@
+{
+  "url": "https://pcms2.gld.gov.hk/iportal/TenderNotice.xml",
+  "method": "GET",
+  "sent": null,
+  "fetched_at": "2026-12-03T16:25:52.129608+00:00",
+  "sha256": "b76e14475990afb7f86d204dc6680a473a71df0e83769727f88648b1ac05e0af",
+  "bytes": 79518,
+  "access_checks": [
+    "robots.txt: HTTP 404, no rules file",
+    "tdmrep.json: HTTP 404, no reservation file",
+    "response headers: no opt-out signal recognised"
+  ],
+  "reused_from": null
+}

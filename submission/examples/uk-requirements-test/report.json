@@ -1,0 +1,2380 @@
+{
+  "approval_required": true,
+  "run": {
+    "run_at": "2026-06-14 00:00:00+00:00",
+    "selection": "keywords plus Claude screening (claude-haiku-5-5; all 47 open titles without a search term (no earlier complete screened run in this output folder))",
+    "sources": [
+      {
+        "id": "uk-equip",
+        "country": "United Kingdom (TEST DATASET, not a live source)",
+        "utc_offset": "+00:00",
+        "run_day": "2026-06-14",
+        "new_since": "2026-06-12",
+        "data_url": "file:///home/kova/project/runs/dataset-check-20261202/uk-equip/uk-equip.json",
+        "listing_url": "https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages",
+        "terms_url": "http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+        "attribution": "TEST DATASET, not a live source. Find a Tender, Cabinet Office, OCDS release package API; Open Government Licence v3.0. Contact details removed.",
+        "access_evidence": "runs/dataset-check-20261202/uk-equip (source pages, requests.tsv, code/build.py) and runs/dataset-check-20261201/uk-fts; downloaded 2026-12-01 and 2026-12-02",
+        "saved_file": "uk-equip/dataset.json",
+        "fetched_at": "2026-06-14T00:00:00+00:00",
+        "sha256": "230ba3d3346d546692350483a7445cabbd0da65c9d0f12cef7b7043c0d39457e",
+        "file_generated_at": null,
+        "counts": {
+          "records": 50,
+          "invalid": 0,
+          "open": 49,
+          "selected": 2
+        },
+        "record_errors": []
+      }
+    ],
+    "failed_sources": [],
+    "model": "claude-sonnet-5-5",
+    "requests": 51,
+    "estimated_cost_usd": 0.5676,
+    "prices_checked": "claude-sonnet-5-5 2026-11-29; claude-haiku-5-5 2026-11-30",
+    "claude_stopped": null,
+    "instructions": {
+      "screening": "f4c9f6606170",
+      "assessment": "016410ca89f5",
+      "requirements": "45a2a9d22fe1"
+    },
+    "open_not_selected": 25
+  },
+  "counts": {
+    "go": 1,
+    "review": 14,
+    "no_go": 9,
+    "full_documents": 0,
+    "notice_text_only": 15,
+    "titles_only": 0,
+    "titles_only_by_reason": {
+      "no cleared route to this source's documents": 15
+    },
+    "not_screened": 0,
+    "not_assessed": 0
+  },
+  "tenders": [
+    {
+      "id": "uk-equip-477f19d2e6",
+      "label": "new",
+      "lot_group": null,
+      "result": "GO",
+      "review_group": null,
+      "fit": 3,
+      "fit_label": "strong: in-scope equipment bought directly; no doubt found in the text",
+      "days_left": 215,
+      "eligibility": [],
+      "reasons": [],
+      "reasoning": "Equipment: cable or line (`electrical cabling and accessories`); switchgear (`switchgear`); other equipment (`boilers`). Item: complete equipment (`The provision of supply of Electrical Consumables and Components, Cabling and Accessories for installation and repair in construction work.`). Purchase: purchase stated (`multi-lot framework agreement for the supply of a wide range of construction materials and managed services`). Voltage: not in source. Contract type: `multi-lot framework agreement` (English by Claude, not evidence: multi-lot framework agreement).",
+      "title": [
+        {
+          "field": "title",
+          "language": "en",
+          "value": "Construction Materials and Managed Services"
+        }
+      ],
+      "title_english_machine_translation": "Construction Materials and Managed Services",
+      "buyer": [
+        {
+          "field": "buyer",
+          "value": "Yorkshire Purchasing Organisation"
+        }
+      ],
+      "closes": {
+        "field": "closes",
+        "value": "2027-01-15 12:00"
+      },
+      "requirements": [
+        {
+          "kind": "contract_type",
+          "value_english_by_claude": "multi-lot framework agreement",
+          "quote": "multi-lot framework agreement"
+        }
+      ],
+      "not_verified": [],
+      "text_requirements": {
+        "status": "extracted",
+        "truncated": false,
+        "items": [
+          {
+            "field": "delivery_place",
+            "value_english_by_claude": "Products supplied directly to the OCA from the nearest geographical location",
+            "quote": "The product(s) to be directly supplied to the OCA from the nearest geographical location."
+          },
+          {
+            "field": "delivery_place",
+            "value_english_by_claude": "Kitchen and bathroom products supplied directly to the customer from the nearest geographical location",
+            "quote": "The product will be directly supplied to the customer from the nearest geographical location."
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Electrical lot covers consumables, cabling and accessories, including cabling, switchgear, lamps and luminaires and renewables, sourced from merchants",
+            "quote": "cabling, switchgear, lamps and luminaires and renewables"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Multi-lot framework agreement for construction materials and managed services for public sector organisations",
+            "quote": "This procurement establishes a multi-lot framework agreement for the supply of a wide range of construction materials and managed services"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Supply of windows, doors and ironmongery, including internal and external windows and doors, with ironmongery for doors, kitchen units and bathroom cabinets",
+            "quote": "The supply of windows, doors and ironmongery products, including internal and external windows and doors, together with associated ironmongery for doors, kitchen units and bathroom cabinets."
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Supply of construction tools for manual construction work or electrical installation",
+            "quote": "The supply of construction tools for manual construction work (Example: Hammers, Drills, Drill Bits, Hand Saws, wire stripping tools etc) or electrical installation."
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Large scale tooling equipment such as wacker plates, mixing equipment or large-scale drilling is excluded",
+            "quote": "This does not include large scale tooling equipment such as wacker plates, mixing equipment or large-scale drilling."
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "The tools lot will be a single supplier lot",
+            "quote": "This will be a single supplier Lot."
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Managed service option covering supply and or storage of all types of construction materials described within lots 1-6",
+            "quote": "for the supply and or storage of all types of Construction materials described within lots 1-6 through a managed service"
+          },
+          {
+            "field": "delivery_place",
+            "value_english_by_claude": "Service to be supplied directly to the customer from the nearest geographical location or as per the OCA's requirement",
+            "quote": "The service will be directly supplied to the customer from the nearest geographical location or as per the OCA's requirement."
+          }
+        ],
+        "not_verified": []
+      },
+      "documents": {
+        "access": "titles only",
+        "why": "no cleared route to this source's documents",
+        "detail": "no document route has been checked",
+        "portal": "www.find-tender.service.gov.uk",
+        "notice_url": "https://www.find-tender.service.gov.uk/Notice/112273-2026",
+        "source_page": "https://www.find-tender.service.gov.uk/Notice/112273-2026",
+        "listed": []
+      },
+      "source_list_link": "https://www.find-tender.service.gov.uk/Notice/112273-2026",
+      "trace": "uk-equip record 2 in `uk-equip/dataset.json` (SHA-256 230ba3d3346d5466…)"
+    },
+    {
+      "id": "uk-equip-4ae5896b3e",
+      "label": "new",
+      "lot_group": null,
+      "result": "REVIEW",
+      "review_group": "Spare parts and kits",
+      "fit": 2,
+      "fit_label": "possible: may fit; see why not GO",
+      "days_left": 11,
+      "eligibility": [],
+      "reasons": [
+        "not enough information to identify in-scope equipment",
+        "spare part or kit, not complete equipment"
+      ],
+      "reasoning": "Equipment: other equipment (`Plumbing, Heating & Gas Materials`); electrical system unspecified (`Electrical Materials`); other equipment (`Building Materials`). Item: part or kit (`The supply of materials under Lot 1`). Purchase: purchase stated (`The supply of materials under Lot 1`). Voltage: not in source. Contract type: `Mini competition held via the Procurement for Housing Material Supply & Associated Services Framework` (English by Claude, not evidence: Mini competition under a framework agreement).",
+      "title": [
+        {
+          "field": "title",
+          "language": "en",
+          "value": "Material Supply & Associated Services"
+        }
+      ],
+      "title_english_machine_translation": "Material Supply & Associated Services",
+      "buyer": [
+        {
+          "field": "buyer",
+          "value": "Connexus Homes Limited"
+        }
+      ],
+      "closes": {
+        "field": "closes",
+        "value": "2026-06-25 23:00"
+      },
+      "requirements": [
+        {
+          "kind": "contract_type",
+          "value_english_by_claude": "Mini competition under a framework agreement",
+          "quote": "Mini competition held via the Procurement for Housing Material Supply & Associated Services Framework"
+        }
+      ],
+      "not_verified": [],
+      "text_requirements": {
+        "status": "extracted",
+        "truncated": false,
+        "items": [
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Supply of plumbing, heating and gas materials, electrical materials and building materials under the PfH Material Supply and Associated Services Framework Agreement",
+            "quote": "Lot 1- Plumbing, Heating & Gas Materials - Lot 2- Electrical Materials Lot 3- Building Materials"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Offered solution must address the challenges of geography and align to the Connexus stock profile to ensure stock availability always",
+            "quote": "Bidders shall ensure that any solution offered addresses the challenges of geography and aligns to the stock profile of Connexus to ensure stock availability always."
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Mini competition held via the Procurement for Housing Material Supply & Associated Services Framework",
+            "quote": "Mini competition held via the Procurement for Housing Material Supply & Associated Services Framework"
+          }
+        ],
+        "not_verified": []
+      },
+      "documents": {
+        "access": "titles only",
+        "why": "no cleared route to this source's documents",
+        "detail": "no document route has been checked",
+        "portal": "www.find-tender.service.gov.uk",
+        "notice_url": "https://www.find-tender.service.gov.uk/Notice/059890-2026",
+        "source_page": "https://www.find-tender.service.gov.uk/Notice/059890-2026",
+        "listed": []
+      },
+      "source_list_link": "https://www.find-tender.service.gov.uk/Notice/059890-2026",
+      "trace": "uk-equip record 7 in `uk-equip/dataset.json` (SHA-256 230ba3d3346d5466…)"
+    },
+    {
+      "id": "uk-equip-a93e08ddc7",
+      "label": "new",
+      "lot_group": null,
+      "result": "REVIEW",
+      "review_group": "Supplied through a contractor",
+      "fit": 2,
+      "fit_label": "possible: may fit; see why not GO",
+      "days_left": 59,
+      "eligibility": [],
+      "reasons": [
+        "not enough information to identify in-scope equipment",
+        "equipment would be supplied through a works contract (contractor)",
+        "not shown to be complete equipment"
+      ],
+      "reasoning": "Equipment: electrical system unspecified (`electrical systems and equipment`). Item: unclear. Purchase: works contract; supply not shown (`installation, inspection, testing, maintenance, repair, and upgrading of electrical systems and equipment`). Voltage: not in source. Contract type: `Dynamic Purchasing System for Repairs and Maintenance 2026` (English by Claude, not evidence: Dynamic Purchasing System for repairs and maintenance).",
+      "title": [
+        {
+          "field": "title",
+          "language": "en",
+          "value": "Dynamic Purchasing System for Repairs and Maintenance 2026 - 31(36)"
+        }
+      ],
+      "title_english_machine_translation": "Dynamic Purchasing System for Repairs and Maintenance 2026 - 31(36)",
+      "buyer": [
+        {
+          "field": "buyer",
+          "value": "Bield Housing & Care"
+        }
+      ],
+      "closes": {
+        "field": "closes",
+        "value": "2026-08-12 16:00"
+      },
+      "requirements": [
+        {
+          "kind": "contract_type",
+          "value_english_by_claude": "Dynamic Purchasing System for repairs and maintenance",
+          "quote": "Dynamic Purchasing System for Repairs and Maintenance 2026"
+        }
+      ],
+      "not_verified": [],
+      "text_requirements": {
+        "status": "extracted",
+        "truncated": false,
+        "items": [
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Works and services fall under multiple Lots within the Dynamic Purchasing System",
+            "quote": "will fall under multiple Lots with the Dynamic Purchasing System"
+          },
+          {
+            "field": "standard",
+            "value_english_by_claude": "Heating work to be delivered in accordance with statutory regulations, industry standards and manufacturer specifications",
+            "quote": "delivered in accordance with statutory regulations, industry standards, and manufacturer specifications"
+          },
+          {
+            "field": "standard",
+            "value_english_by_claude": "Electrical work to comply fully with statutory requirements, Scottish technical standards and client specifications",
+            "quote": "in full compliance with statutory requirements, Scottish technical standards, and client specifications"
+          },
+          {
+            "field": "bidder_qualification",
+            "value_english_by_claude": "Electrical works delivered by competent, accredited electricians and engineers",
+            "quote": "Works are delivered by competent, accredited electricians and engineers"
+          },
+          {
+            "field": "certification",
+            "value_english_by_claude": "Electrical works require quality assurance and certification processes",
+            "quote": "robust quality assurance and certification processes"
+          },
+          {
+            "field": "standard",
+            "value_english_by_claude": "Windows and doors products and installations must meet statutory requirements and Scottish Building Standards",
+            "quote": "meet statutory requirements, Scottish Building Standards"
+          },
+          {
+            "field": "bidder_qualification",
+            "value_english_by_claude": "Works must be delivered by competent, accredited operatives",
+            "quote": "Works are delivered by competent, accredited operatives"
+          },
+          {
+            "field": "standard",
+            "value_english_by_claude": "Roofing, render and EWI works must be fully compliant with Scottish Building Standards",
+            "quote": "fully compliant with Scottish Building Standards"
+          },
+          {
+            "field": "standard",
+            "value_english_by_claude": "Plastering, painting and associated works must comply with Scottish Building Standards and client specifications",
+            "quote": "compliant with Scottish Building Standards and client specifications"
+          },
+          {
+            "field": "certification",
+            "value_english_by_claude": "Welding certification is required for blacksmith services",
+            "quote": "welding certification"
+          },
+          {
+            "field": "standard",
+            "value_english_by_claude": "Fire, flood and insurance related works must be undertaken in accordance with Scottish Building Standards",
+            "quote": "Activities are undertaken in accordance with Scottish Building Standards"
+          },
+          {
+            "field": "standard",
+            "value_english_by_claude": "Damp works must comply with Scottish building standards and statutory requirements",
+            "quote": "ensuring compliance with Scottish building standards, statutory requirements"
+          },
+          {
+            "field": "standard",
+            "value_english_by_claude": "Signage must comply with statutory requirements and align with client branding and operational needs",
+            "quote": "compliant with statutory requirements, and aligned with client branding and operational needs"
+          },
+          {
+            "field": "standard",
+            "value_english_by_claude": "Fencing must comply with Scottish Building Standards, relevant British Standards and client specifications",
+            "quote": "compliant with Scottish Building Standards, relevant British Standards, and client specifications"
+          },
+          {
+            "field": "standard",
+            "value_english_by_claude": "Cleaning services must comply with statutory requirements, industry standards and client specifications",
+            "quote": "compliant with statutory requirements, industry standards, and client specifications"
+          },
+          {
+            "field": "bidder_qualification",
+            "value_english_by_claude": "Cleaning works must be delivered by competent, trained operatives using approved materials, equipment and methods",
+            "quote": "Works are delivered by competent, trained operatives using approved materials, equipment, and methods"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Signage must be safe, durable and accessible",
+            "quote": "all signage is safe, durable, accessible"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Fencing installations must be safe, durable and fit for purpose",
+            "quote": "all fencing installations are safe, durable, fit for purpose"
+          }
+        ],
+        "not_verified": []
+      },
+      "documents": {
+        "access": "titles only",
+        "why": "no cleared route to this source's documents",
+        "detail": "no document route has been checked",
+        "portal": "www.find-tender.service.gov.uk",
+        "notice_url": "https://www.find-tender.service.gov.uk/Notice/065783-2026",
+        "source_page": "https://www.find-tender.service.gov.uk/Notice/065783-2026",
+        "listed": []
+      },
+      "source_list_link": "https://www.find-tender.service.gov.uk/Notice/065783-2026",
+      "trace": "uk-equip record 13 in `uk-equip/dataset.json` (SHA-256 230ba3d3346d5466…)"
+    },
+    {
+      "id": "uk-equip-7d5e48f78b",
+      "label": "new",
+      "lot_group": null,
+      "result": "REVIEW",
+      "review_group": "Other doubts",
+      "fit": 2,
+      "fit_label": "possible: may fit; see why not GO",
+      "days_left": 117,
+      "eligibility": [],
+      "reasons": [
+        "not enough information to identify in-scope equipment",
+        "not shown to be complete equipment"
+      ],
+      "reasoning": "Equipment: electrical system unspecified (`Supply of Electrical related materials for Scottish customers.`); other equipment (`Provision of Plumbing, Heating & Gas related materials.`); other equipment (`Provision of kitchen materials to support planned, responsive and reactive works.`). Item: unclear. Purchase: purchase stated (`PfH intends to procure a national, four-year framework agreement for the provision of building and construction materials.`). Voltage: not in source. Contract type: `a national, four-year framework agreement` (English by Claude, not evidence: national four-year framework agreement).",
+      "title": [
+        {
+          "field": "title",
+          "language": "en",
+          "value": "PfH Materials Supply Framework"
+        }
+      ],
+      "title_english_machine_translation": "PfH Materials Supply Framework",
+      "buyer": [
+        {
+          "field": "buyer",
+          "value": "Procurement for Housing Ltd (t/a PfH Scotland)"
+        }
+      ],
+      "closes": {
+        "field": "closes",
+        "value": "2026-10-09 11:00"
+      },
+      "requirements": [
+        {
+          "kind": "contract_type",
+          "value_english_by_claude": "national four-year framework agreement",
+          "quote": "a national, four-year framework agreement"
+        }
+      ],
+      "not_verified": [],
+      "text_requirements": {
+        "status": "extracted",
+        "truncated": false,
+        "items": [
+          {
+            "field": "contract_period",
+            "value_english_by_claude": "Four-year framework agreement",
+            "quote": "four-year framework agreement"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "National framework agreement for the provision of building and construction materials",
+            "quote": "PfH intends to procure a national, four-year framework agreement for the provision of building and construction materials."
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Framework covers a range of supply routes and is separated into distinct lots, with full details in the Tender Notice",
+            "quote": "The framework will encompass a range of supply routes and will be separated into distinct lots, with full details set out in the Tender Notice."
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Lots include electrical related materials supply for Scottish customers",
+            "quote": "Supply of Electrical related materials for Scottish customers."
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Lots include electrical related materials supply for Welsh customers",
+            "quote": "Supply of Electrical related materials for Welsh customers."
+          }
+        ],
+        "not_verified": []
+      },
+      "documents": {
+        "access": "titles only",
+        "why": "no cleared route to this source's documents",
+        "detail": "no document route has been checked",
+        "portal": "www.find-tender.service.gov.uk",
+        "notice_url": "https://www.find-tender.service.gov.uk/Notice/078360-2026",
+        "source_page": "https://www.find-tender.service.gov.uk/Notice/078360-2026",
+        "listed": []
+      },
+      "source_list_link": "https://www.find-tender.service.gov.uk/Notice/078360-2026",
+      "trace": "uk-equip record 4 in `uk-equip/dataset.json` (SHA-256 230ba3d3346d5466…)"
+    },
+    {
+      "id": "uk-equip-8cd534af94",
+      "label": "new",
+      "lot_group": null,
+      "result": "REVIEW",
+      "review_group": "Supplied through a contractor",
+      "fit": 2,
+      "fit_label": "possible: may fit; see why not GO",
+      "days_left": 180,
+      "eligibility": [],
+      "reasons": [
+        "not enough information to identify in-scope equipment",
+        "equipment would be supplied through a works contract (contractor)",
+        "the text states a restriction on who may bid: `Four places are reserved for eligible Micro and Small Enterprises` (English by Claude, not evidence: Some places in lots reserved for eligible Micro and Small Enterprises)",
+        "not shown to be complete equipment"
+      ],
+      "reasoning": "Equipment: electrical system unspecified (`electrical systems, fittings, controls and associated components`). Item: unclear. Purchase: works contract; supply not shown (`the repair, replacement, upgrade, testing and installation of electrical systems`). Voltage: not in source. Contract type: `Refurbishment and Modernisation (RM4S) - Scotland Framework Agreement` (English by Claude, not evidence: Framework agreement for use in Scotland). Bidder limit: `Four places are reserved for eligible Micro and Small Enterprises` (English by Claude, not evidence: Some places in lots reserved for eligible Micro and Small Enterprises). Quantity: `no more than 10 Appointed Companies for each Lot and regional area` (English by Claude, not evidence: maximum of 10 appointed companies per lot and region).",
+      "title": [
+        {
+          "field": "title",
+          "language": "en",
+          "value": "Refurbishment and Modernisation (RM4S) - Scotland Framework Agreement"
+        }
+      ],
+      "title_english_machine_translation": "Refurbishment and Modernisation (RM4S) - Scotland Framework Agreement",
+      "buyer": [
+        {
+          "field": "buyer",
+          "value": "LHC Procurement Group for the Scottish Procurement Alliance (SPA)"
+        }
+      ],
+      "closes": {
+        "field": "closes",
+        "value": "2026-12-11 12:00"
+      },
+      "requirements": [
+        {
+          "kind": "contract_type",
+          "value_english_by_claude": "Framework agreement for use in Scotland",
+          "quote": "Refurbishment and Modernisation (RM4S) - Scotland Framework Agreement"
+        },
+        {
+          "kind": "bidder_limit",
+          "value_english_by_claude": "Some places in lots reserved for eligible Micro and Small Enterprises",
+          "quote": "Four places are reserved for eligible Micro and Small Enterprises"
+        },
+        {
+          "kind": "quantity",
+          "value_english_by_claude": "maximum of 10 appointed companies per lot and region",
+          "quote": "no more than 10 Appointed Companies for each Lot and regional area"
+        }
+      ],
+      "not_verified": [],
+      "text_requirements": {
+        "status": "extracted",
+        "truncated": false,
+        "items": [
+          {
+            "field": "quantity",
+            "value_english_by_claude": "No more than 10 Appointed Companies per Lot and regional area",
+            "quote": "LHCPG will appoint no more than 10 Appointed Companies for each Lot and regional area"
+          },
+          {
+            "field": "delivery_place",
+            "value_english_by_claude": "Framework is for use solely in Scotland",
+            "quote": "The Framework is being procured solely for use in Scotland"
+          },
+          {
+            "field": "delivery_place",
+            "value_english_by_claude": "Each Lot is divided into five regional areas: North Eastern Scotland, Highlands and Islands, Eastern Scotland, West Central Scotland and Southern Scotland",
+            "quote": "Each Lot is divided into five regional areas covering North Eastern Scotland, Highlands and Islands, Eastern Scotland, West Central Scotland and Southern Scotland"
+          },
+          {
+            "field": "contract_value",
+            "value_english_by_claude": "Electrical Works lot value band from zero to 500k",
+            "quote": "Electrical Works, from zero to 500k"
+          },
+          {
+            "field": "contract_value",
+            "value_english_by_claude": "Electrical Works lot value band 500k and above",
+            "quote": "Electrical Works, 500k and above"
+          },
+          {
+            "field": "contract_value",
+            "value_english_by_claude": "Kitchens and Bathrooms lot value band from zero to 500k",
+            "quote": "Kitchens and Bathrooms, from zero to 500k"
+          },
+          {
+            "field": "contract_value",
+            "value_english_by_claude": "Kitchens and Bathrooms lot value band 500k to 2m",
+            "quote": "Kitchens and Bathrooms, 500k to 2m"
+          },
+          {
+            "field": "contract_value",
+            "value_english_by_claude": "Kitchens and Bathrooms lot value band 2m and above",
+            "quote": "Kitchens and Bathrooms, 2m and above"
+          },
+          {
+            "field": "contract_value",
+            "value_english_by_claude": "Multi-Disciplinary Works lot value band from zero to 750k",
+            "quote": "Multi-Disciplinary Works, from zero to 750k"
+          },
+          {
+            "field": "contract_value",
+            "value_english_by_claude": "Multi-Disciplinary Works lot value band 750k to 2.5m",
+            "quote": "Multi-Disciplinary Works, 750k to 2.5m"
+          },
+          {
+            "field": "contract_value",
+            "value_english_by_claude": "Multi-Disciplinary Works lot value band 2.5m and above",
+            "quote": "Multi-Disciplinary Works, 2.5m and above"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Bidders may apply for one or more Lots and regional areas in accordance with the Procurement Documents",
+            "quote": "Bidders may apply for one or more Lots and regional areas in accordance with the Procurement Documents"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Micro and Small Enterprise Reserved Allocation, where applicable, is part of the maximum of 10 appointments",
+            "quote": "Where a Micro and Small Enterprise Reserved Allocation applies, it forms part of, and is not additional to, the maximum of 10 appointments."
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "No reserve list; no additional or replacement Bidders may be appointed during the Framework Term",
+            "quote": "The Framework will not operate a reserve list and no additional or replacement Bidders may be appointed during the Framework Term."
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Procurement run under the Open Procedure in accordance with the Procurement Act 2023 and the Procurement Regulations 2024",
+            "quote": "The procurement is being conducted using the Open Procedure in accordance with the Procurement Act 2023 and the Procurement Regulations 2024"
+          },
+          {
+            "field": "quantity",
+            "value_english_by_claude": "Maximum of 10 Appointed Companies per Lot in each regional area, subject to sufficient Qualifying Bidders",
+            "quote": "LHCPG will appoint a maximum of 10 Appointed Companies for this Lot in each regional area, subject to sufficient Qualifying Bidders."
+          },
+          {
+            "field": "quantity",
+            "value_english_by_claude": "Four places reserved for eligible Micro and Small Enterprises, forming part of the maximum of 10",
+            "quote": "Four places are reserved for eligible Micro and Small Enterprises and form part of, not an addition to, the maximum of 10"
+          },
+          {
+            "field": "bidder_qualification",
+            "value_english_by_claude": "Four places reserved for eligible Micro and Small Enterprises, forming part of the maximum of 10",
+            "quote": "Four places are reserved for eligible Micro and Small Enterprises and form part of, not an addition to, the maximum of 10."
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Unfilled reserved places revert to the general ranking; no reserve list will operate",
+            "quote": "Unfilled reserved places will revert to the general ranking. No reserve list will operate."
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "All bidders are subject to the same published qualification, compliance, quality, evaluation and appointment requirements",
+            "quote": "All Bidders will remain subject to the same published qualification, compliance, quality, evaluation and appointment requirements."
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Scope includes inspections, surveys, diagnostic testing, mould treatment, ventilation, moisture control, fabric repairs and remedial work",
+            "quote": "inspections, surveys, diagnostic testing, mould treatment, ventilation-related works, moisture control measures, fabric repairs, making good and other remedial interventions"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Scope includes external works such as hard landscaping, surfacing, boundary treatments, drainage, access routes, fencing, paving and external fabric works",
+            "quote": "external works such as hard landscaping, surfacing, boundary treatments, drainage, access routes, fencing, paving and associated external fabric works"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Scope includes stonework inspection, cleaning, repair, conservation and maintenance services",
+            "quote": "stonework inspection, cleaning, repair, conservation and maintenance services"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Maximum of 10 Appointed Companies per lot in each regional area, subject to sufficient Qualifying Bidders",
+            "quote": "LHCPG will appoint a maximum of 10 Appointed Companies for this Lot in each regional area, subject to sufficient Qualifying Bidders."
+          },
+          {
+            "field": "bidder_qualification",
+            "value_english_by_claude": "Two places reserved for eligible Micro and Small Enterprises, forming part of the maximum of 10",
+            "quote": "Two places are reserved for eligible Micro and Small Enterprises and form part of, not an addition to, the maximum of 10."
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Kitchen lot appointments made in descending order of final weighted Most Advantageous Tender score",
+            "quote": "Appointments will be made in descending order of final weighted Most Advantageous Tender score."
+          },
+          {
+            "field": "bidder_qualification",
+            "value_english_by_claude": "No Micro and Small Enterprise Reserved Allocation applies to the kitchen lot",
+            "quote": "No Micro and Small Enterprise Reserved Allocation applies to this Lot"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Kitchen workstream is supply-only and does not include kitchen installation works or full commercial catering kitchens",
+            "quote": "This workstream is supply-only solution and does not include kitchen installation works or full commercial catering kitchens."
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "No Micro and Small Enterprise Reserved Allocation applies to this Lot, and no reserve list will operate",
+            "quote": "No Micro and Small Enterprise Reserved Allocation applies to this Lot, and no reserve list will operate."
+          }
+        ],
+        "not_verified": []
+      },
+      "documents": {
+        "access": "titles only",
+        "why": "no cleared route to this source's documents",
+        "detail": "no document route has been checked",
+        "portal": "www.find-tender.service.gov.uk",
+        "notice_url": "https://www.find-tender.service.gov.uk/Notice/097325-2026",
+        "source_page": "https://www.find-tender.service.gov.uk/Notice/097325-2026",
+        "listed": []
+      },
+      "source_list_link": "https://www.find-tender.service.gov.uk/Notice/097325-2026",
+      "trace": "uk-equip record 10 in `uk-equip/dataset.json` (SHA-256 230ba3d3346d5466…)"
+    },
+    {
+      "id": "uk-equip-8c1f931b57",
+      "label": "new",
+      "lot_group": null,
+      "result": "REVIEW",
+      "review_group": "Supplied through a contractor",
+      "fit": 2,
+      "fit_label": "possible: may fit; see why not GO",
+      "days_left": 185,
+      "eligibility": [],
+      "reasons": [
+        "not enough information to identify in-scope equipment",
+        "equipment would be supplied through a works contract (contractor)"
+      ],
+      "reasoning": "Equipment: electrical system unspecified (`Electrical works including the installation of power outlets, containment and associated infrastructure.`); cable or line (`Data and communications cabling infrastructure.`); other equipment (`Supply and installation of acoustic treatment solutions.`). Item: complete equipment (`Supply and installation of electrical socket outlets.`). Purchase: works contract that states supply (`The Contractor shall provide all labour, materials, plant, equipment, supervision, testing and certification necessary for the complete installation and commissioning of electrical power and structured data cabling systems`). Voltage: not in source. Delivery place: `within the Wellsprings building` (English by Claude, not evidence: Wellsprings building, Upper Wellsprings). Contract type: `Category A fit-out and refurbishment of office accommodation` (English by Claude, not evidence: Category A fit-out works contract).",
+      "title": [
+        {
+          "field": "title",
+          "language": "en",
+          "value": "Upper Wellsprings Category A Fit Out"
+        }
+      ],
+      "title_english_machine_translation": "Upper Wellsprings Category A Fit Out",
+      "buyer": [
+        {
+          "field": "buyer",
+          "value": "Bolton Metropolitan Borough Council"
+        }
+      ],
+      "closes": {
+        "field": "closes",
+        "value": "2026-12-16 12:00"
+      },
+      "requirements": [
+        {
+          "kind": "delivery_place",
+          "value_english_by_claude": "Wellsprings building, Upper Wellsprings",
+          "quote": "within the Wellsprings building"
+        },
+        {
+          "kind": "contract_type",
+          "value_english_by_claude": "Category A fit-out works contract",
+          "quote": "Category A fit-out and refurbishment of office accommodation"
+        }
+      ],
+      "not_verified": [],
+      "text_requirements": {
+        "status": "extracted",
+        "truncated": false,
+        "items": [
+          {
+            "field": "delivery_place",
+            "value_english_by_claude": "Works to be carried out within the Wellsprings building",
+            "quote": "within the Wellsprings building"
+          },
+          {
+            "field": "bidder_qualification",
+            "value_english_by_claude": "Contractors must be suitably qualified and experienced",
+            "quote": "suitably qualified and experienced contractors"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Tenderers may bid for one or more of the lots",
+            "quote": "Tenderers may submit bids for one or more of the above lots."
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Authority is committed to supporting SMEs and intends to structure the procurement to maximise opportunities for specialist suppliers",
+            "quote": "The Authority is committed to supporting Small and Medium-sized Enterprises (SMEs)"
+          },
+          {
+            "field": "certification",
+            "value_english_by_claude": "Testing, commissioning and certification of all installed systems required",
+            "quote": "Testing, commissioning and certification of all installed systems."
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Category A fit-out and refurbishment of existing office accommodation",
+            "quote": "Category A fit-out and refurbishment of existing office accommodation"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Supply and installation of structured data cabling",
+            "quote": "Supply and installation of structured data cabling."
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Supply and installation of cable containment systems",
+            "quote": "Supply and installation of cable containment systems."
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Acoustic performance testing where specified",
+            "quote": "Acoustic performance testing where specified."
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Provision of operation, maintenance and test documentation at handover",
+            "quote": "Provision of operation, maintenance and test documentation at handover."
+          },
+          {
+            "field": "certification",
+            "value_english_by_claude": "Testing, commissioning and certification of all kitchenette installations",
+            "quote": "Testing, commissioning and certification of all installations."
+          },
+          {
+            "field": "certification",
+            "value_english_by_claude": "Inspection, testing and certification of installed fire protection measures",
+            "quote": "Inspection, testing and certification of installed fire protection measures."
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Operation, maintenance and warranty documentation to be provided at handover (kitchenette)",
+            "quote": "Provision of operation, maintenance and warranty documentation at handover."
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Operation, maintenance and certification documentation to be provided at handover (fire safety works)",
+            "quote": "Provision of operation, maintenance and certification documentation at handover."
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Warranties, maintenance guidance and handover documentation to be provided (floor finishes)",
+            "quote": "Provision of warranties, maintenance guidance and handover documentation."
+          },
+          {
+            "field": "delivery_place",
+            "value_english_by_claude": "Works are carried out within the office accommodation",
+            "quote": "within the office accommodation"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Fire stopping of service penetrations and building interfaces",
+            "quote": "Fire stopping of service penetrations and building interfaces."
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Supply and installation of portable fire extinguishers",
+            "quote": "Supply and installation of portable fire extinguishers."
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Compliance works to maintain the integrity of fire compartments",
+            "quote": "Associated compliance works required to maintain the integrity of fire compartments."
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Associated electrical power supplies and connections for kitchenette",
+            "quote": "Associated electrical power supplies and connections."
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Moisture testing and preparation works where required for floor finishes",
+            "quote": "Moisture testing and preparation works where required."
+          }
+        ],
+        "not_verified": []
+      },
+      "documents": {
+        "access": "titles only",
+        "why": "no cleared route to this source's documents",
+        "detail": "no document route has been checked",
+        "portal": "www.find-tender.service.gov.uk",
+        "notice_url": "https://www.find-tender.service.gov.uk/Notice/112321-2026",
+        "source_page": "https://www.find-tender.service.gov.uk/Notice/112321-2026",
+        "listed": []
+      },
+      "source_list_link": "https://www.find-tender.service.gov.uk/Notice/112321-2026",
+      "trace": "uk-equip record 15 in `uk-equip/dataset.json` (SHA-256 230ba3d3346d5466…)"
+    },
+    {
+      "id": "uk-equip-34f40a03c7",
+      "label": "new",
+      "lot_group": null,
+      "result": "REVIEW",
+      "review_group": "Other doubts",
+      "fit": 2,
+      "fit_label": "possible: may fit; see why not GO",
+      "days_left": 187,
+      "eligibility": [],
+      "reasons": [
+        "not enough information to identify in-scope equipment",
+        "not shown to be complete equipment",
+        "direct purchase not shown"
+      ],
+      "reasoning": "Equipment: electrical system unspecified (`electrical, plumbing, heating and gas works`). Item: service (`provide housing repair, maintenance, compliance and refurbishment works`). Purchase: service only (`Works will be instructed as required through individual works orders under a measured term arrangement.`). Voltage: not in source. Contract type: `Works will be instructed as required through individual works orders under a measured term arrangement.` (English by Claude, not evidence: measured term arrangement with works orders, no minimum volume or value guaranteed). Contract type: `The initial contract term will be 24 months, with the option for the Council to extend for up to a further two periods of 12 months.` (English by Claude, not evidence: initial term 24 months, option to extend up to two further periods of 12 months).",
+      "title": [
+        {
+          "field": "title",
+          "language": "en",
+          "value": "ESPH782: Rother Housing Maintenance and Repair"
+        }
+      ],
+      "title_english_machine_translation": "ESPH782: Rother Housing Maintenance and Repair",
+      "buyer": [
+        {
+          "field": "buyer",
+          "value": "Rother District Council"
+        }
+      ],
+      "closes": {
+        "field": "closes",
+        "value": "2026-12-18 14:00"
+      },
+      "requirements": [
+        {
+          "kind": "contract_type",
+          "value_english_by_claude": "measured term arrangement with works orders, no minimum volume or value guaranteed",
+          "quote": "Works will be instructed as required through individual works orders under a measured term arrangement."
+        },
+        {
+          "kind": "contract_type",
+          "value_english_by_claude": "initial term 24 months, option to extend up to two further periods of 12 months",
+          "quote": "The initial contract term will be 24 months, with the option for the Council to extend for up to a further two periods of 12 months."
+        }
+      ],
+      "not_verified": [],
+      "text_requirements": {
+        "status": "extracted",
+        "truncated": false,
+        "items": [
+          {
+            "field": "bidder_qualification",
+            "value_english_by_claude": "Suitably experienced contractor required",
+            "quote": "suitably experienced contractor"
+          },
+          {
+            "field": "delivery_place",
+            "value_english_by_claude": "Council's housing portfolio, including temporary accommodation and newly acquired properties",
+            "quote": "across its housing portfolio, including temporary accommodation and newly acquired properties"
+          },
+          {
+            "field": "contract_period",
+            "value_english_by_claude": "Initial contract term of 24 months",
+            "quote": "The initial contract term will be 24 months"
+          },
+          {
+            "field": "contract_period",
+            "value_english_by_claude": "Council option to extend for up to a further two periods of 12 months",
+            "quote": "the option for the Council to extend for up to a further two periods of 12 months"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Works instructed as required through individual works orders under a measured term arrangement",
+            "quote": "Works will be instructed as required through individual works orders under a measured term arrangement"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "No minimum volume or value of work is guaranteed",
+            "quote": "no minimum volume or value of work is guaranteed"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Scope covers housing repair, maintenance, compliance and refurbishment works",
+            "quote": "housing repair, maintenance, compliance and refurbishment works"
+          }
+        ],
+        "not_verified": []
+      },
+      "documents": {
+        "access": "titles only",
+        "why": "no cleared route to this source's documents",
+        "detail": "no document route has been checked",
+        "portal": "www.find-tender.service.gov.uk",
+        "notice_url": "https://www.find-tender.service.gov.uk/Notice/110826-2026",
+        "source_page": "https://www.find-tender.service.gov.uk/Notice/110826-2026",
+        "listed": []
+      },
+      "source_list_link": "https://www.find-tender.service.gov.uk/Notice/110826-2026",
+      "trace": "uk-equip record 50 in `uk-equip/dataset.json` (SHA-256 230ba3d3346d5466…)"
+    },
+    {
+      "id": "uk-equip-3a1c82e8fd",
+      "label": "new",
+      "lot_group": null,
+      "result": "REVIEW",
+      "review_group": "Supplied through a contractor",
+      "fit": 2,
+      "fit_label": "possible: may fit; see why not GO",
+      "days_left": 208,
+      "eligibility": [],
+      "reasons": [
+        "not enough information to identify in-scope equipment",
+        "equipment would be supplied through a works contract (contractor)"
+      ],
+      "reasoning": "Equipment: electrical system unspecified (`main electrical panel upgrade and replacement`); other equipment (`replacement of gas boilers with air source heat pumps`). Item: complete equipment (`replacement of gas boilers with air source heat pumps, main electrical panel upgrade and replacement`). Purchase: works contract; supply not shown (`requires a construction contractor to undertake the construction of Thanet District Council's Decarbonisation retrofit build`). Voltage: not in source. Contract type: `construct with contractor design portions` (English by Claude, not evidence: construct with contractor design portions).",
+      "title": [
+        {
+          "field": "title",
+          "language": "en",
+          "value": "Thanet District Council Decarbonisation Retrofit Scheme Build"
+        }
+      ],
+      "title_english_machine_translation": "Thanet District Council Decarbonisation Retrofit Scheme Build",
+      "buyer": [
+        {
+          "field": "buyer",
+          "value": "Thanet District Council"
+        }
+      ],
+      "closes": {
+        "field": "closes",
+        "value": "2027-01-08 14:00"
+      },
+      "requirements": [
+        {
+          "kind": "contract_type",
+          "value_english_by_claude": "construct with contractor design portions",
+          "quote": "construct with contractor design portions"
+        }
+      ],
+      "not_verified": [],
+      "text_requirements": {
+        "status": "extracted",
+        "truncated": false,
+        "items": [
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Replacement of gas boilers with air source heat pumps, main electrical panel upgrade and replacement, power change-over and temporary works from existing to new DNO supply, insulation works, roof replacement, window replacement, and associated works",
+            "quote": "replacement of gas boilers with air source heat pumps, main electrical panel upgrade and replacement, power change-over and temporary works from existing to new DNO supply, insulation works, roof replacement, window replacement, and associated works"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Construction under a construct with contractor design portions arrangement",
+            "quote": "under a construct with contractor design portions"
+          },
+          {
+            "field": "contract_period",
+            "value_english_by_claude": "Contract anticipated to commence March 2027 for a duration of 7 months",
+            "quote": "commence upon March 2027 for a duration of 7 months"
+          },
+          {
+            "field": "bid_deadline",
+            "value_english_by_claude": "Completed tenders must be submitted electronically via the Kent Business Portal by 14.00hrs on 8 January 2026",
+            "quote": "Completed tender documents must be submitted electronically via the Kent Business Portal by no later than 14.00hrs on 8 January 2026"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Clarifications or questions must be submitted via the Message area of the Kent Business Portal by 14.00hrs on 23 December 2026",
+            "quote": "Any clarifications or questions must be submitted via the Message area of the Kent Business Portal by no later than 14.00hrs on 23 December 2026"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Council reserves the right to remove the Gateway roof and rooflights and the Kent Innovation Centre roof requirements if costs exceed the budget",
+            "quote": "the council reserves the right to remove the Gateway roof and rooflights requirements and the Kent Innovation Centre roof requirements as currently set out in Appendix A - Specification from the programme, should costs exceed the budget available"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Evaluation based on the criteria and methodology set out in the Invitation to Tender document",
+            "quote": "Evaluation will be on the basis of criteria and methodology as set out in the Invitation to Tender document."
+          }
+        ],
+        "not_verified": []
+      },
+      "documents": {
+        "access": "titles only",
+        "why": "no cleared route to this source's documents",
+        "detail": "no document route has been checked",
+        "portal": "www.find-tender.service.gov.uk",
+        "notice_url": "https://www.find-tender.service.gov.uk/Notice/112805-2026",
+        "source_page": "https://www.find-tender.service.gov.uk/Notice/112805-2026",
+        "listed": []
+      },
+      "source_list_link": "https://www.find-tender.service.gov.uk/Notice/112805-2026",
+      "trace": "uk-equip record 33 in `uk-equip/dataset.json` (SHA-256 230ba3d3346d5466…)"
+    },
+    {
+      "id": "uk-equip-b7257fa3a3",
+      "label": "new",
+      "lot_group": null,
+      "result": "REVIEW",
+      "review_group": "Other doubts",
+      "fit": 2,
+      "fit_label": "possible: may fit; see why not GO",
+      "days_left": 211,
+      "eligibility": [],
+      "reasons": [
+        "not enough information to identify in-scope equipment",
+        "the text states a restriction on who may bid: `Sub-lot 1: North East Housing Partnership Members Only` (English by Claude, not evidence: Sub-lot 1 restricted to North East Housing Partnership members only)",
+        "an answer did not pass the check against the notice and was ignored"
+      ],
+      "reasoning": "Equipment: other equipment (`Plumbing (Including Sanitaryware, Taps and Waste & Traps)`); other equipment (`Boilers & Heating Controls`); other equipment (`Air Source Heat Pumps`); other equipment (`Radiators`); electrical system unspecified (`Merchants Lot 2: Electrical`). Item: complete equipment (`Section 1 – Materials Supply`). Purchase: purchase stated (`provision of Materials Supply & Merchant services`). Voltage: not in source. Contract type: `multi-supplier, multi-lot framework` (English by Claude, not evidence: multi-supplier, multi-lot framework). Bidder limit: `Sub-lot 1: North East Housing Partnership Members Only` (English by Claude, not evidence: Sub-lot 1 restricted to North East Housing Partnership members only). 1 answer(s) not verified and ignored.",
+      "title": [
+        {
+          "field": "title",
+          "language": "en",
+          "value": "Material Supply & Merchant Services Framework"
+        }
+      ],
+      "title_english_machine_translation": "Material Supply & Merchant Services Framework",
+      "buyer": [
+        {
+          "field": "buyer",
+          "value": "PROSPER"
+        }
+      ],
+      "closes": {
+        "field": "closes",
+        "value": "2027-01-11 10:00"
+      },
+      "requirements": [
+        {
+          "kind": "contract_type",
+          "value_english_by_claude": "multi-supplier, multi-lot framework",
+          "quote": "multi-supplier, multi-lot framework"
+        },
+        {
+          "kind": "bidder_limit",
+          "value_english_by_claude": "Sub-lot 1 restricted to North East Housing Partnership members only",
+          "quote": "Sub-lot 1: North East Housing Partnership Members Only"
+        }
+      ],
+      "not_verified": [
+        "quantity '4 lots in Section 1': has numbers that are not in 'This section has been split into 4 lots'"
+      ],
+      "text_requirements": {
+        "status": "extracted",
+        "truncated": false,
+        "items": [
+          {
+            "field": "quantity",
+            "value_english_by_claude": "Procurement split into 2 sections",
+            "quote": "split into 2 sections"
+          },
+          {
+            "field": "quantity",
+            "value_english_by_claude": null,
+            "quote": "This section has been split into 4 lots"
+          },
+          {
+            "field": "quantity",
+            "value_english_by_claude": null,
+            "quote": "split into Two (2) Regional lots"
+          },
+          {
+            "field": "quantity",
+            "value_english_by_claude": null,
+            "quote": "This section has been split into 3 lots"
+          },
+          {
+            "field": "quantity",
+            "value_english_by_claude": null,
+            "quote": "split into Six (6) sub-regional lots"
+          },
+          {
+            "field": "delivery_place",
+            "value_english_by_claude": "Framework serves public sector contracting bodies across the UK",
+            "quote": "across the UK"
+          },
+          {
+            "field": "bidder_qualification",
+            "value_english_by_claude": null,
+            "quote": "North East Housing Partnership Members Only"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Multi-supplier, multi-lot framework for Materials Supply & Merchant services",
+            "quote": "multi-supplier, multi-lot framework"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Registration required on Proactis ProContract e-Tendering System",
+            "quote": "registration will also be required on Proactis ProContract e-Tendering System"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Questions or clarifications must be submitted to PROSPER using the Message facility",
+            "quote": "Any questions or clarifications relating to this tender should also be submitted to PROSPER using the Message facility."
+          }
+        ],
+        "not_verified": []
+      },
+      "documents": {
+        "access": "titles only",
+        "why": "no cleared route to this source's documents",
+        "detail": "no document route has been checked",
+        "portal": "www.find-tender.service.gov.uk",
+        "notice_url": "https://www.find-tender.service.gov.uk/Notice/112647-2026",
+        "source_page": "https://www.find-tender.service.gov.uk/Notice/112647-2026",
+        "listed": []
+      },
+      "source_list_link": "https://www.find-tender.service.gov.uk/Notice/112647-2026",
+      "trace": "uk-equip record 23 in `uk-equip/dataset.json` (SHA-256 230ba3d3346d5466…)"
+    },
+    {
+      "id": "uk-equip-0ba4ebaaf5",
+      "label": "new",
+      "lot_group": null,
+      "result": "REVIEW",
+      "review_group": "Supplied through a contractor",
+      "fit": 2,
+      "fit_label": "possible: may fit; see why not GO",
+      "days_left": 211,
+      "eligibility": [],
+      "reasons": [
+        "equipment would be supplied through a works contract (contractor)",
+        "not shown to be complete equipment"
+      ],
+      "reasoning": "Equipment: electrical system unspecified (`electrical infrastructure`); distribution board (`feeder pillar`); electrical system unspecified (`associated distribution equipment`). Item: unclear. Purchase: works contract; supply not shown (`The Council is seeking a suitably qualified electrical contractor to undertake upgrade works, remove obsolete equipment`). Voltage: not in source. Delivery place: `Stillwater Park Ringwood` (English by Claude, not evidence: Stillwater Park, Ringwood).",
+      "title": [
+        {
+          "field": "title",
+          "language": "en",
+          "value": "e-ITT for the provision of Electrical Works at Stillwater Park Ringwood"
+        }
+      ],
+      "title_english_machine_translation": "e-ITT for the provision of Electrical Works at Stillwater Park Ringwood",
+      "buyer": [
+        {
+          "field": "buyer",
+          "value": "New Forest District Council"
+        }
+      ],
+      "closes": {
+        "field": "closes",
+        "value": "2027-01-11 12:00"
+      },
+      "requirements": [
+        {
+          "kind": "delivery_place",
+          "value_english_by_claude": "Stillwater Park, Ringwood",
+          "quote": "Stillwater Park Ringwood"
+        }
+      ],
+      "not_verified": [],
+      "text_requirements": {
+        "status": "extracted",
+        "truncated": false,
+        "items": [
+          {
+            "field": "delivery_place",
+            "value_english_by_claude": "Works at Stillwater Park, Ringwood",
+            "quote": "upgrade of electrical infrastructure at Stillwater Park, Ringwood"
+          },
+          {
+            "field": "standard",
+            "value_english_by_claude": "Installation must comply with all relevant legislation, current electrical standards and best industry practice",
+            "quote": "The completed installation must comply with all relevant legislation, current electrical standards and best industry practice"
+          },
+          {
+            "field": "bid_deadline",
+            "value_english_by_claude": "Tenders must be submitted by 12.00 NOON, 11th JANUARY.2027",
+            "quote": "12.00 NOON, 11th JANUARY.2027"
+          },
+          {
+            "field": "bidder_qualification",
+            "value_english_by_claude": "Suitably qualified electrical contractor required",
+            "quote": "suitably qualified electrical contractor"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Remove obsolete equipment, improve electrical protection arrangements and provide a compliant electrical connection arrangement for a mobile home supply",
+            "quote": "remove obsolete equipment, improve electrical protection arrangements and provide a compliant electrical connection arrangement for a mobile home supply"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Works must minimise disruption to site operations and occupiers",
+            "quote": "minimising disruption to site operations and occupiers"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Tenders to be returned electronically via the Council's e-tendering solution",
+            "quote": "To be returned electronically via the Council's e-tendering solution"
+          }
+        ],
+        "not_verified": []
+      },
+      "documents": {
+        "access": "titles only",
+        "why": "no cleared route to this source's documents",
+        "detail": "no document route has been checked",
+        "portal": "www.find-tender.service.gov.uk",
+        "notice_url": "https://www.find-tender.service.gov.uk/Notice/111227-2026",
+        "source_page": "https://www.find-tender.service.gov.uk/Notice/111227-2026",
+        "listed": []
+      },
+      "source_list_link": "https://www.find-tender.service.gov.uk/Notice/111227-2026",
+      "trace": "uk-equip record 48 in `uk-equip/dataset.json` (SHA-256 230ba3d3346d5466…)"
+    },
+    {
+      "id": "uk-equip-a9be20b5b6",
+      "label": "new",
+      "lot_group": null,
+      "result": "REVIEW",
+      "review_group": "Supplied through a contractor",
+      "fit": 2,
+      "fit_label": "possible: may fit; see why not GO",
+      "days_left": 215,
+      "eligibility": [],
+      "reasons": [
+        "equipment would be supplied through a works contract (contractor)"
+      ],
+      "reasoning": "Equipment: other equipment (`generator connection point`); switchgear (`switchgear`); motor or control panel (`generator changeover and generator control panels`); generation or storage (`temporary generator`); other equipment (`resistive load bank`). Item: complete equipment (`to supply, install, commission and demonstrate the following`). Purchase: works contract that states supply (`to supply, install, commission and demonstrate the following`). Voltage: not in source. Delivery place: `Old East Glamorgan Hospital in Church Village` (English by Claude, not evidence: Old East Glamorgan Hospital, Church Village). Delivery place: `Royal Glamorgan Hospital` (English by Claude, not evidence: Royal Glamorgan Hospital).",
+      "title": [
+        {
+          "field": "title",
+          "language": "en",
+          "value": "Electrical Infrastructure Upgrades and Temporary Generator Support Services"
+        }
+      ],
+      "title_english_machine_translation": "Electrical Infrastructure Upgrades and Temporary Generator Support Services",
+      "buyer": [
+        {
+          "field": "buyer",
+          "value": "Cwm Taf Morgannwg University Health Board"
+        }
+      ],
+      "closes": {
+        "field": "closes",
+        "value": "2027-01-15 13:00"
+      },
+      "requirements": [
+        {
+          "kind": "delivery_place",
+          "value_english_by_claude": "Old East Glamorgan Hospital, Church Village",
+          "quote": "Old East Glamorgan Hospital in Church Village"
+        },
+        {
+          "kind": "delivery_place",
+          "value_english_by_claude": "Royal Glamorgan Hospital",
+          "quote": "Royal Glamorgan Hospital"
+        }
+      ],
+      "not_verified": [],
+      "text_requirements": {
+        "status": "extracted",
+        "truncated": false,
+        "items": [
+          {
+            "field": "quantity",
+            "value_english_by_claude": "Up to two separate contracts, one for each Lot",
+            "quote": "award of up to two separate contracts, one for each Lot"
+          },
+          {
+            "field": "delivery_place",
+            "value_english_by_claude": "Works at Old East Glamorgan Hospital in Church Village",
+            "quote": "works at the Old East Glamorgan Hospital in Church Village"
+          },
+          {
+            "field": "delivery_place",
+            "value_english_by_claude": null,
+            "quote": "Connection Point at Royal Glamorgan Hospital"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "New generator connection point for connection of a hired generator set",
+            "quote": "a new generator connection point for connection of a hired generator set"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Replacement of the existing generator changeover panel, including switchgear, generator changeover and generator control panels",
+            "quote": "replacement of the existing generator changeover panel (including switchgear, generator changeover and generator control panels)"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "New connection must provide N+1 generator resilience",
+            "quote": "provide N+1 generator resilience"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Temporary generator with fuel, tank and delivery system",
+            "quote": "A temporary generator with fuel, tank, delivery system"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Resistive load bank",
+            "quote": "A resistive load bank"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Contractor must demonstrate each mode of operation of the load bank and temporary generator connection point",
+            "quote": "demonstrate each mode of operation of the load bank and temporary generator connection point"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Tenderers may submit a tender for one Lot or both Lots",
+            "quote": "Tenderers may submit a Tender for one Lot or both Lots"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Each Lot is awarded to the tenderer submitting the Most Advantageous Tender for that Lot",
+            "quote": "Each Lot will be awarded to the Tenderer submitting the Most Advantageous Tender for that Lot"
+          }
+        ],
+        "not_verified": []
+      },
+      "documents": {
+        "access": "titles only",
+        "why": "no cleared route to this source's documents",
+        "detail": "no document route has been checked",
+        "portal": "www.find-tender.service.gov.uk",
+        "notice_url": "https://www.find-tender.service.gov.uk/Notice/112042-2026",
+        "source_page": "https://www.find-tender.service.gov.uk/Notice/112042-2026",
+        "listed": []
+      },
+      "source_list_link": "https://www.find-tender.service.gov.uk/Notice/112042-2026",
+      "trace": "uk-equip record 6 in `uk-equip/dataset.json` (SHA-256 230ba3d3346d5466…)"
+    },
+    {
+      "id": "uk-equip-b25cd17a5b",
+      "label": "new",
+      "lot_group": null,
+      "result": "REVIEW",
+      "review_group": "Supplied through a contractor",
+      "fit": 2,
+      "fit_label": "possible: may fit; see why not GO",
+      "days_left": 215,
+      "eligibility": [],
+      "reasons": [
+        "equipment would be supplied through a works contract (contractor)",
+        "not shown to be complete equipment"
+      ],
+      "reasoning": "Equipment: other equipment (`sector lantern`); power monitoring (`new monitoring and charge cubicles`); generation or storage (`new system battery`); cable or line (`All cable runs associated with new systems`). Item: unclear. Purchase: works contract; supply not shown (`NLB are looking for a contractor to complete refurbishment works on Craigton Point light`). Voltage: not in source. Delivery place: `Craigton Point light which is situated within the RNLI building (Kessock lifeboat station) at North Kessock` (English by Claude, not evidence: Craigton Point Light, Kessock lifeboat station, North Kessock).",
+      "title": [
+        {
+          "field": "title",
+          "language": "en",
+          "value": "Refurbishment of Craigton Point Light"
+        }
+      ],
+      "title_english_machine_translation": "Refurbishment of Craigton Point Light",
+      "buyer": [
+        {
+          "field": "buyer",
+          "value": "Northern Lighthouse Board"
+        }
+      ],
+      "closes": {
+        "field": "closes",
+        "value": "2027-01-15 14:00"
+      },
+      "requirements": [
+        {
+          "kind": "delivery_place",
+          "value_english_by_claude": "Craigton Point Light, Kessock lifeboat station, North Kessock",
+          "quote": "Craigton Point light which is situated within the RNLI building (Kessock lifeboat station) at North Kessock"
+        }
+      ],
+      "not_verified": [],
+      "text_requirements": {
+        "status": "extracted",
+        "truncated": false,
+        "items": [
+          {
+            "field": "delivery_place",
+            "value_english_by_claude": "Craigton Point light within the RNLI building (Kessock lifeboat station) at North Kessock",
+            "quote": "Craigton Point light which is situated within the RNLI building (Kessock lifeboat station) at North Kessock"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Sector lantern to be replaced and relocated on-site to an existing handrail",
+            "quote": "the sector lantern is to be replaced and relocated on -site to an existing handrail"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Electrical infrastructure supporting the light to be replaced and upgraded",
+            "quote": "The electrical infrastructure supporting this light will also be replaced and upgraded"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Refurbishment of existing handrail",
+            "quote": "Refurbishment of existing handrail"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Installation of new optic mounting plate",
+            "quote": "Installation of new optic mounting plate"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "First fit of new optic",
+            "quote": "First fit of new optic"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Installation of new monitoring and charge cubicles",
+            "quote": "Installation of new monitoring and charge cubicles"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Installation of new system battery",
+            "quote": "Installation of new system battery"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "All cable runs associated with new systems",
+            "quote": "All cable runs associated with new systems"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Remove and dismount all redundant systems",
+            "quote": "Remove and dismount all redundant systems"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Refurbish flooring and walls in electrical cupboard",
+            "quote": "Refurbish flooring and walls in electrical cupboard"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Replacement light, control cubicles and batteries are free issued by NLB",
+            "quote": "The replacement light, control cubicles and batteries will be free issued by NLB."
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Mandatory site visit on 03/12/2026, attendance to be confirmed via Delta",
+            "quote": "Mandatory Site visit - 03/12/2026 - attendance to be confirmed via Delta"
+          },
+          {
+            "field": "bid_deadline",
+            "value_english_by_claude": "Tender submissions by 15/01/2027",
+            "quote": "Tender Submissions - By 15/01/2027"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Estimated award date 08/02/2027",
+            "quote": "Estimated Award date - 08/02/2027"
+          },
+          {
+            "field": "delivery_date",
+            "value_english_by_claude": "Site start date 03/05/2027",
+            "quote": "Site start date - 03/05/2027"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Tender documents to be published 26/11/2026",
+            "quote": "Publish tender documents - 26/11/2026"
+          }
+        ],
+        "not_verified": []
+      },
+      "documents": {
+        "access": "titles only",
+        "why": "no cleared route to this source's documents",
+        "detail": "no document route has been checked",
+        "portal": "www.find-tender.service.gov.uk",
+        "notice_url": "https://www.find-tender.service.gov.uk/Notice/112333-2026",
+        "source_page": "https://www.find-tender.service.gov.uk/Notice/112333-2026",
+        "listed": []
+      },
+      "source_list_link": "https://www.find-tender.service.gov.uk/Notice/112333-2026",
+      "trace": "uk-equip record 37 in `uk-equip/dataset.json` (SHA-256 230ba3d3346d5466…)"
+    },
+    {
+      "id": "uk-equip-7870e9498e",
+      "label": "new",
+      "lot_group": null,
+      "result": "REVIEW",
+      "review_group": "Supplied through a contractor",
+      "fit": 2,
+      "fit_label": "possible: may fit; see why not GO",
+      "days_left": 222,
+      "eligibility": [],
+      "reasons": [
+        "not enough information to identify in-scope equipment",
+        "equipment would be supplied through a works contract (contractor)",
+        "the text states a restriction on who may bid: `Tenderers are invited to submit bid(s) for up to 2 Lots within this framework agreement` (English by Claude, not evidence: Tenderers may bid for up to 2 Lots); `A maximum of 1 lot may be awarded to a tenderer with the exception of circumstances described in the ITT document.` (English by Claude, not evidence: A maximum of 1 lot may be awarded to a tenderer, with exceptions in the ITT)",
+        "not shown to be complete equipment"
+      ],
+      "reasoning": "Equipment: other equipment (`Port Machinery Linkspans`); other equipment (`Port Machinery Passenger Access Systems`); electrical system unspecified (`Port Maintenance - Electrical`). Item: unclear. Purchase: works contract; supply not shown (`CMAL intend to appoint Contractors to a Framework for the delivery of Port Infrastructure and Maintenance works.`). Voltage: not in source. Bidder limit: `Tenderers are invited to submit bid(s) for up to 2 Lots within this framework agreement` (English by Claude, not evidence: Tenderers may bid for up to 2 Lots). Bidder limit: `A maximum of 1 lot may be awarded to a tenderer with the exception of circumstances described in the ITT document.` (English by Claude, not evidence: A maximum of 1 lot may be awarded to a tenderer, with exceptions in the ITT). Contract type: `core term of four (4) years` (English by Claude, not evidence: Framework agreement with core term of four (4) years). Delivery place: `Ports and Harbours that support the Clyde and Hebridean Ferry Services (CHFS)` (English by Claude, not evidence: Ports and harbours supporting the Clyde and Hebridean Ferry Services).",
+      "title": [
+        {
+          "field": "title",
+          "language": "en",
+          "value": "Contractor Services Framework Agreement"
+        }
+      ],
+      "title_english_machine_translation": "Contractor Services Framework Agreement",
+      "buyer": [
+        {
+          "field": "buyer",
+          "value": "Caledonian Maritime Assets Ltd (Utility)"
+        }
+      ],
+      "closes": {
+        "field": "closes",
+        "value": "2027-01-22 12:00"
+      },
+      "requirements": [
+        {
+          "kind": "bidder_limit",
+          "value_english_by_claude": "Tenderers may bid for up to 2 Lots",
+          "quote": "Tenderers are invited to submit bid(s) for up to 2 Lots within this framework agreement"
+        },
+        {
+          "kind": "bidder_limit",
+          "value_english_by_claude": "A maximum of 1 lot may be awarded to a tenderer, with exceptions in the ITT",
+          "quote": "A maximum of 1 lot may be awarded to a tenderer with the exception of circumstances described in the ITT document."
+        },
+        {
+          "kind": "contract_type",
+          "value_english_by_claude": "Framework agreement with core term of four (4) years",
+          "quote": "core term of four (4) years"
+        },
+        {
+          "kind": "delivery_place",
+          "value_english_by_claude": "Ports and harbours supporting the Clyde and Hebridean Ferry Services",
+          "quote": "Ports and Harbours that support the Clyde and Hebridean Ferry Services (CHFS)"
+        }
+      ],
+      "not_verified": [],
+      "text_requirements": {
+        "status": "extracted",
+        "truncated": false,
+        "items": [
+          {
+            "field": "delivery_place",
+            "value_english_by_claude": "Ports and harbours supporting the Clyde and Hebridean Ferry Services (CHFS) as the core geographical location",
+            "quote": "For Ports and Harbours that support the Clyde and Hebridean Ferry Services (CHFS) as the core geographical location"
+          },
+          {
+            "field": "quantity",
+            "value_english_by_claude": "Tenderers may submit bids for up to 2 Lots",
+            "quote": "Tenderers are invited to submit bid(s) for up to 2 Lots within this framework agreement"
+          },
+          {
+            "field": "quantity",
+            "value_english_by_claude": "A maximum of 1 lot may be awarded to a tenderer, except in circumstances described in the ITT document",
+            "quote": "A maximum of 1 lot may be awarded to a tenderer with the exception of circumstances described in the ITT document"
+          },
+          {
+            "field": "contract_period",
+            "value_english_by_claude": "Framework agreement core term of four (4) years",
+            "quote": "which has a core term of four (4) years"
+          },
+          {
+            "field": "contract_period",
+            "value_english_by_claude": "CMAL may extend the framework agreement for a further four (4) years",
+            "quote": "CMAL reserves the right to extend the framework agreement for a further four (4) years"
+          },
+          {
+            "field": "bidder_qualification",
+            "value_english_by_claude": "Economic operators may be excluded if in any of the situations in Regulation 78 of The Utilities Contracts (Scotland) Regulations 2016",
+            "quote": "Economic operators may be excluded from this competition if they are in any of the situations referred to in Regulation 78 of The Utilities Contracts (Scotland) Regulations 2016"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Framework covers port infrastructure works, port machinery passenger access systems, port machinery linkspans, ground investigation works, electrical port maintenance and minor civils port maintenance",
+            "quote": "This framework is for the delivery of the following:"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Framework split into lots based on specialism, risk and capability, open to named contracting authority port operators (clients)",
+            "quote": "The Framework will be split into lots based on specialism, risk and capability and will be open to named contracting authority port operators (clients)"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "CMAL reserves the right to carry out a verification site visit as per section 3.14 of the ITT document",
+            "quote": "CMAL reserves the right to carry out a verification site visit as per section 3.14 of the ITT document"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "A maximum of 1 lot may be awarded to a tenderer, except in circumstances described in the ITT document",
+            "quote": "A maximum of 1 lot may be awarded to a tenderer with the exception of circumstances described in the ITT document"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Framework Agreement for Port Infrastructure and Maintenance Works, split into lots by specialism, risk and capability, open to named contracting authority port operators",
+            "quote": "CMAL intend to appoint Contractors to a Framework Agreement for the delivery of Port Infrastructure and Maintenance Works"
+          }
+        ],
+        "not_verified": []
+      },
+      "documents": {
+        "access": "titles only",
+        "why": "no cleared route to this source's documents",
+        "detail": "no document route has been checked",
+        "portal": "www.find-tender.service.gov.uk",
+        "notice_url": "https://www.find-tender.service.gov.uk/Notice/110327-2026",
+        "source_page": "https://www.find-tender.service.gov.uk/Notice/110327-2026",
+        "listed": []
+      },
+      "source_list_link": "https://www.find-tender.service.gov.uk/Notice/110327-2026",
+      "trace": "uk-equip record 19 in `uk-equip/dataset.json` (SHA-256 230ba3d3346d5466…)"
+    },
+    {
+      "id": "uk-equip-4526336442",
+      "label": "new",
+      "lot_group": null,
+      "result": "REVIEW",
+      "review_group": "Other doubts",
+      "fit": 2,
+      "fit_label": "possible: may fit; see why not GO",
+      "days_left": 225,
+      "eligibility": [],
+      "reasons": [
+        "not enough information to identify in-scope equipment"
+      ],
+      "reasoning": "Equipment: other equipment (`general building materials`); electrical system unspecified (`electrical supplies`). Item: complete equipment (`provide a dedicated managed store and materials supply service`). Purchase: purchase stated (`seeking a single materials supplier to provide a dedicated managed store and materials supply service`). Voltage: not in source. Contract type: `It is being procured under the Open Procedure in accordance with the Procurement Act 2023, as a single lot.` (English by Claude, not evidence: Open Procedure under the Procurement Act 2023, single lot). Contract type: `The contract is for an initial 5 years, with options to extend by up to a further 5 years.` (English by Claude, not evidence: initial 5 years, with options to extend by up to a further 5 years). Delivery place: `inside the defined area near Aylesbury` (English by Claude, not evidence: managed store inside defined area near Aylesbury).",
+      "title": [
+        {
+          "field": "title",
+          "language": "en",
+          "value": "Fairhive - Materials Procurement"
+        }
+      ],
+      "title_english_machine_translation": "Fairhive - Materials Procurement",
+      "buyer": [
+        {
+          "field": "buyer",
+          "value": "Fairhive Homes Limited"
+        }
+      ],
+      "closes": {
+        "field": "closes",
+        "value": "2027-01-25 12:00"
+      },
+      "requirements": [
+        {
+          "kind": "contract_type",
+          "value_english_by_claude": "Open Procedure under the Procurement Act 2023, single lot",
+          "quote": "It is being procured under the Open Procedure in accordance with the Procurement Act 2023, as a single lot."
+        },
+        {
+          "kind": "contract_type",
+          "value_english_by_claude": "initial 5 years, with options to extend by up to a further 5 years",
+          "quote": "The contract is for an initial 5 years, with options to extend by up to a further 5 years."
+        },
+        {
+          "kind": "delivery_place",
+          "value_english_by_claude": "managed store inside defined area near Aylesbury",
+          "quote": "inside the defined area near Aylesbury"
+        }
+      ],
+      "not_verified": [],
+      "text_requirements": {
+        "status": "extracted",
+        "truncated": false,
+        "items": [
+          {
+            "field": "delivery_place",
+            "value_english_by_claude": "Properties served are across Buckinghamshire, Oxfordshire, Hertfordshire, Bedfordshire, Berkshire and Northamptonshire",
+            "quote": "properties across Buckinghamshire, Oxfordshire, Hertfordshire, Bedfordshire, Berkshire and Northamptonshire"
+          },
+          {
+            "field": "delivery_place",
+            "value_english_by_claude": "Managed store for Fairhive's sole use inside the defined area near Aylesbury",
+            "quote": "set up and run a managed store, for Fairhive's sole use, inside the defined area near Aylesbury"
+          },
+          {
+            "field": "delivery_date",
+            "value_english_by_claude": "New store must be fully stocked, staffed and mobilised before go-live on 1 October 2027",
+            "quote": "The new store must be fully stocked, staffed and mobilised before go-live on 1 October 2027"
+          },
+          {
+            "field": "contract_period",
+            "value_english_by_claude": "Initial 5 years, with options to extend by up to a further 5 years",
+            "quote": "The contract is for an initial 5 years, with options to extend by up to a further 5 years"
+          },
+          {
+            "field": "quantity",
+            "value_english_by_claude": "Procured as a single lot",
+            "quote": "as a single lot"
+          },
+          {
+            "field": "quantity",
+            "value_english_by_claude": "A single materials supplier is sought",
+            "quote": "seeking a single materials supplier"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Store staffed from 07:00 to 17:00 with secure 24/7 out-of-hours access",
+            "quote": "staffed from 07:00 to 17:00 with secure 24/7 out-of-hours access"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Parking for around 20 vehicles at the store",
+            "quote": "parking for around 20 vehicles at the store"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Supporting branches in the north (near Milton Keynes) and the south (near Slough)",
+            "quote": "provide supporting branches in the north (near Milton Keynes) and the south (near Slough)"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Weekly van stock replenishment by collection or delivery using automated replenishment systems",
+            "quote": "replenish van stocks weekly, by collection or delivery, using automated replenishment systems"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Daily deliveries to operatives, sites and agreed drop-off points, including emergency deliveries within one hour",
+            "quote": "make daily deliveries to operatives, sites and agreed drop-off points, including emergency deliveries within one hour"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Waste solutions including bag collections and a recycling skip with compactor at the store",
+            "quote": "waste solutions including bag collections and a recycling skip with compactor at the store"
+          },
+          {
+            "field": "other_technical",
+            "value_english_by_claude": "Two-way IT integration with Fairhive's new job management system (Brik Housing) using secure APIs, and Power BI-compatible reporting",
+            "quote": "two-way IT integration with Fairhive's new job management system (Brik Housing) using secure APIs, and Power BI-compatible reporting"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Dedicated Account Manager, KPI reporting and delivery of social value required",
+            "quote": "provide a dedicated Account Manager, KPI reporting, and delivery of social value"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "TUPE may apply",
+            "quote": "TUPE may apply."
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Procured under the Open Procedure in accordance with the Procurement Act 2023",
+            "quote": "Open Procedure in accordance with the Procurement Act 2023"
+          }
+        ],
+        "not_verified": []
+      },
+      "documents": {
+        "access": "titles only",
+        "why": "no cleared route to this source's documents",
+        "detail": "no document route has been checked",
+        "portal": "www.find-tender.service.gov.uk",
+        "notice_url": "https://www.find-tender.service.gov.uk/Notice/112787-2026",
+        "source_page": "https://www.find-tender.service.gov.uk/Notice/112787-2026",
+        "listed": []
+      },
+      "source_list_link": "https://www.find-tender.service.gov.uk/Notice/112787-2026",
+      "trace": "uk-equip record 5 in `uk-equip/dataset.json` (SHA-256 230ba3d3346d5466…)"
+    },
+    {
+      "id": "uk-equip-d9a4fbf6cb",
+      "label": "new",
+      "lot_group": null,
+      "result": "REVIEW",
+      "review_group": "No in-scope equipment named",
+      "fit": 1,
+      "fit_label": "weak: no in-scope equipment named",
+      "days_left": 107,
+      "eligibility": [],
+      "reasons": [
+        "not enough information to identify in-scope equipment",
+        "equipment would be supplied through a works contract (contractor)",
+        "not shown to be complete equipment"
+      ],
+      "reasoning": "Equipment: none named. Item: service (`Housing Asset Services require various sub-contractors to support the team in completing both housing related emergency and maintenance works`). Purchase: works contract; supply not shown (`Housing Asset Services require various sub-contractors to support the team in completing both housing related emergency and maintenance works`). Voltage: not in source. Contract type: `Will be re-tendered following expiry of this framework in 4 years` (English by Claude, not evidence: framework agreement, re-tendered after 4 years).",
+      "title": [
+        {
+          "field": "title",
+          "language": "en",
+          "value": "PS-26-151 - Housing Maintenance & Owner Occ Framework (PRJ0013890)"
+        }
+      ],
+      "title_english_machine_translation": "PS-26-151 - Housing Maintenance & Owner Occ Framework (PRJ0013890)",
+      "buyer": [
+        {
+          "field": "buyer",
+          "value": "East Ayrshire Council"
+        }
+      ],
+      "closes": {
+        "field": "closes",
+        "value": "2026-09-29 11:00"
+      },
+      "requirements": [
+        {
+          "kind": "contract_type",
+          "value_english_by_claude": "framework agreement, re-tendered after 4 years",
+          "quote": "Will be re-tendered following expiry of this framework in 4 years"
+        }
+      ],
+      "not_verified": [],
+      "text_requirements": {
+        "status": "extracted",
+        "truncated": false,
+        "items": [
+          {
+            "field": "contract_period",
+            "value_english_by_claude": "Framework runs 4 years, then will be re-tendered",
+            "quote": "Will be re-tendered following expiry of this framework in 4 years"
+          },
+          {
+            "field": "delivery_place",
+            "value_english_by_claude": "Works at East Ayrshire Council domestic and owner occupied properties",
+            "quote": "East Ayrshire Council have an expansive portfolio of domestic and owner occupied properties"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Framework is divided into lots covering trades such as flat roofing, plasterwork and render, general builder, electrical, joinery, glazing, plumbing and environmental services",
+            "quote": "The framework will be split into the following lots:"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Sub-contractors are required to support the in-house team with housing emergency and maintenance works",
+            "quote": "Housing Asset Services require various sub-contractors to support the team in completing both housing related emergency and maintenance works"
+          },
+          {
+            "field": "other_information",
+            "value_english_by_claude": "Works must be completed within appointment/target dates so that KPIs are achieved",
+            "quote": "ensure they are completed within appointment /target dates and thus ensure KPI’s are achieved"
+          }
+        ],
+        "not_verified": []
+      },
+      "documents": {
+        "access": "titles only",
+        "why": "no cleared route to this source's documents",
+        "detail": "no document route has been checked",
+        "portal": "www.find-tender.service.gov.uk",
+        "notice_url": "https://www.find-tender.service.gov.uk/Notice/081864-2026",
+        "source_page": "https://www.find-tender.service.gov.uk/Notice/081864-2026",
+        "listed": []
+      },
+      "source_list_link": "https://www.find-tender.service.gov.uk/Notice/081864-2026",
+      "trace": "uk-equip record 46 in `uk-equip/dataset.json` (SHA-256 230ba3d3346d5466…)"
+    },
+    {
+      "id": "uk-equip-7fd84be2e8",
+      "label": "new",
+      "lot_group": null,
+      "result": "NO-GO",
+      "review_group": null,
+      "fit": 0,
+      "fit_label": "none: NO-GO",
+      "days_left": 38,
+      "eligibility": [],
+      "reasons": [
+        "all named equipment is outside the product scope"
+      ],
+      "reasoning": "Equipment: other equipment (`External Doors and Windows`); other equipment (`Kitchens`); other equipment (`Dimplex Quantum heaters`); other equipment (`new hot water cylinders`). Item: complete equipment (`supply and install replacement external doors and windows`). Purchase: works contract that states supply (`supply and install replacement external doors and windows`). Voltage: not in source. Quantity: `5No. Lots` (English by Claude, not evidence: 5 lots). Model or type code: `Dimplex Quantum` (English by Claude, not evidence: Dimplex Quantum heating systems). Delivery place: `North and Easter Ross` (English by Claude, not evidence: North and Easter Ross). Delivery place: `Inverness and South` (English by Claude, not evidence: Inverness and South). Excluded: all named equipment is outside the product scope.",
+      "title": [
+        {
+          "field": "title",
+          "language": "en",
+          "value": "Planned Programme Works"
+        }
+      ],
+      "title_english_machine_translation": "Planned Programme Works",
+      "buyer": [
+        {
+          "field": "buyer",
+          "value": "Albyn Housing Society Limited"
+        }
+      ],
+      "closes": {
+        "field": "closes",
+        "value": "2026-07-22 11:00"
+      },
+      "requirements": [
+        {
+          "kind": "quantity",
+          "value_english_by_claude": "5 lots",
+          "quote": "5No. Lots"
+        },
+        {
+          "kind": "model_or_type_code",
+          "value_english_by_claude": "Dimplex Quantum heating systems",
+          "quote": "Dimplex Quantum"
+        },
+        {
+          "kind": "delivery_place",
+          "value_english_by_claude": "North and Easter Ross",
+          "quote": "North and Easter Ross"
+        },
+        {
+          "kind": "delivery_place",
+          "value_english_by_claude": "Inverness and South",
+          "quote": "Inverness and South"
+        }
+      ],
+      "not_verified": [],
+      "text_requirements": null,
+      "documents": null,
+      "source_list_link": "https://www.find-tender.service.gov.uk/Notice/058208-2026",
+      "trace": "uk-equip record 25 in `uk-equip/dataset.json` (SHA-256 230ba3d3346d5466…)"
+    },
+    {
+      "id": "uk-equip-5aa67f905d",
+      "label": "carried over",
+      "lot_group": null,
+      "result": "NO-GO",
+      "review_group": null,
+      "fit": 0,
+      "fit_label": "none: NO-GO",
+      "days_left": 40,
+      "eligibility": [],
+      "reasons": [
+        "all named equipment is outside the product scope"
+      ],
+      "reasoning": "Equipment: other equipment (`Electric Vehicle Chargers`); generation or storage (`Battery Storage Systems`); other equipment (`Air Source Heat Pumps`); generation or storage (`Solar photovoltaic (PV) & ESS systems`). Item: unclear. Purchase: works contract that states supply (`design, supply, installation, commissioning, handover and maintenance of heat networks`). Voltage: not in source. Contract type: `multi-lot framework` (English by Claude, not evidence: multi-lot framework). Quantity: `PfH anticipates awarding places to 7 suppliers` (English by Claude, not evidence: places awarded to 7 suppliers). Excluded: all named equipment is outside the product scope.",
+      "title": [
+        {
+          "field": "title",
+          "language": "en",
+          "value": "PfH Scotland Decarbonisation & Retrofit Framework"
+        }
+      ],
+      "title_english_machine_translation": "PfH Scotland Decarbonisation & Retrofit Framework",
+      "buyer": [
+        {
+          "field": "buyer",
+          "value": "Procurement for Housing Ltd (t/a PfH Scotland)"
+        }
+      ],
+      "closes": {
+        "field": "closes",
+        "value": "2026-07-24 11:00"
+      },
+      "requirements": [
+        {
+          "kind": "contract_type",
+          "value_english_by_claude": "multi-lot framework",
+          "quote": "multi-lot framework"
+        },
+        {
+          "kind": "quantity",
+          "value_english_by_claude": "places awarded to 7 suppliers",
+          "quote": "PfH anticipates awarding places to 7 suppliers"
+        }
+      ],
+      "not_verified": [],
+      "text_requirements": null,
+      "documents": null,
+      "source_list_link": "https://www.find-tender.service.gov.uk/Notice/054864-2026",
+      "trace": "uk-equip record 1 in `uk-equip/dataset.json` (SHA-256 230ba3d3346d5466…)"
+    },
+    {
+      "id": "uk-equip-ce1c5c47c7",
+      "label": "new",
+      "lot_group": null,
+      "result": "NO-GO",
+      "review_group": null,
+      "fit": 0,
+      "fit_label": "none: NO-GO",
+      "days_left": 50,
+      "eligibility": [],
+      "reasons": [
+        "all named equipment is outside the product scope"
+      ],
+      "reasoning": "Equipment: other equipment (`Hot water cylinder`); other equipment (`thermal store`); other equipment (`radiators`). Item: unclear. Purchase: works contract; supply not shown (`Existing radiators to be removed and replaced`). Voltage: not in source. Quantity: `35 units` (English by Claude, not evidence: 35 units). Delivery place: `Oran Place, Glasgow` (English by Claude, not evidence: Oran Place, Glasgow). Excluded: all named equipment is outside the product scope.",
+      "title": [
+        {
+          "field": "title",
+          "language": "en",
+          "value": "Maryhill Housing Association - Oran Place Heating & Water Upgrades"
+        }
+      ],
+      "title_english_machine_translation": "Maryhill Housing Association - Oran Place Heating & Water Upgrades",
+      "buyer": [
+        {
+          "field": "buyer",
+          "value": "Maryhill Housing Association"
+        }
+      ],
+      "closes": {
+        "field": "closes",
+        "value": "2026-08-03 11:00"
+      },
+      "requirements": [
+        {
+          "kind": "quantity",
+          "value_english_by_claude": "35 units",
+          "quote": "35 units"
+        },
+        {
+          "kind": "delivery_place",
+          "value_english_by_claude": "Oran Place, Glasgow",
+          "quote": "Oran Place, Glasgow"
+        }
+      ],
+      "not_verified": [],
+      "text_requirements": null,
+      "documents": null,
+      "source_list_link": "https://www.find-tender.service.gov.uk/Notice/065796-2026",
+      "trace": "uk-equip record 9 in `uk-equip/dataset.json` (SHA-256 230ba3d3346d5466…)"
+    },
+    {
+      "id": "uk-equip-df2f26337b",
+      "label": "new",
+      "lot_group": null,
+      "result": "NO-GO",
+      "review_group": null,
+      "fit": 0,
+      "fit_label": "none: NO-GO",
+      "days_left": 51,
+      "eligibility": [],
+      "reasons": [
+        "all named equipment is outside the product scope"
+      ],
+      "reasoning": "Equipment: other equipment (`replacement external doors and windows`); other equipment (`replacement timber windows`); other equipment (`Dimplex Quantum heaters`); other equipment (`new hot water cylinders`). Item: complete equipment (`supply and install replacement external doors and windows`). Purchase: works contract that states supply (`supply and install replacement external doors and windows`). Voltage: not in source. Quantity: `5No. Lots` (English by Claude, not evidence: 5No. Lots). Model or type code: `Dimplex Quantum` (English by Claude, not evidence: Dimplex Quantum heaters). Delivery place: `North and Easter Ross` (English by Claude, not evidence: North and Easter Ross). Delivery place: `Inverness and South` (English by Claude, not evidence: Inverness and South). Delivery place: `Mackenzie Gardens, Conon Bridge and High Street/ Clyde Street, Invergordon` (English by Claude, not evidence: Mackenzie Gardens, Conon Bridge and High Street/ Clyde Street, Invergordon). Excluded: all named equipment is outside the product scope.",
+      "title": [
+        {
+          "field": "title",
+          "language": "en",
+          "value": "Planned Programme Works - July 2026"
+        }
+      ],
+      "title_english_machine_translation": "Planned Programme Works - July 2026",
+      "buyer": [
+        {
+          "field": "buyer",
+          "value": "Albyn Housing Society Limited"
+        }
+      ],
+      "closes": {
+        "field": "closes",
+        "value": "2026-08-04 11:00"
+      },
+      "requirements": [
+        {
+          "kind": "quantity",
+          "value_english_by_claude": "5No. Lots",
+          "quote": "5No. Lots"
+        },
+        {
+          "kind": "model_or_type_code",
+          "value_english_by_claude": "Dimplex Quantum heaters",
+          "quote": "Dimplex Quantum"
+        },
+        {
+          "kind": "delivery_place",
+          "value_english_by_claude": "North and Easter Ross",
+          "quote": "North and Easter Ross"
+        },
+        {
+          "kind": "delivery_place",
+          "value_english_by_claude": "Inverness and South",
+          "quote": "Inverness and South"
+        },
+        {
+          "kind": "delivery_place",
+          "value_english_by_claude": "Mackenzie Gardens, Conon Bridge and High Street/ Clyde Street, Invergordon",
+          "quote": "Mackenzie Gardens, Conon Bridge and High Street/ Clyde Street, Invergordon"
+        }
+      ],
+      "not_verified": [],
+      "text_requirements": null,
+      "documents": null,
+      "source_list_link": "https://www.find-tender.service.gov.uk/Notice/062817-2026",
+      "trace": "uk-equip record 30 in `uk-equip/dataset.json` (SHA-256 230ba3d3346d5466…)"
+    },
+    {
+      "id": "uk-equip-f3cf319043",
+      "label": "new",
+      "lot_group": null,
+      "result": "NO-GO",
+      "review_group": null,
+      "fit": 0,
+      "fit_label": "none: NO-GO",
+      "days_left": 85,
+      "eligibility": [],
+      "reasons": [
+        "all named equipment is outside the product scope"
+      ],
+      "reasoning": "Equipment: other equipment (`electric vehicle charging infrastructure`); other equipment (`Supply of AC and DC electric vehicle charging equipment`). Item: complete equipment (`Supply of AC and DC electric vehicle charging equipment`). Purchase: works contract that states supply (`supply, installation, commissioning, maintenance and repair of electric vehicle charging infrastructure`). Voltage: not in source. Delivery place: `The contract will support installations at Scottish Water operational sites and facilities throughout Scotland` (English by Claude, not evidence: Scottish Water operational sites throughout Scotland). Bidder limit: `Member of electrical trade body – SELECT (or equivalent)` (English by Claude, not evidence: Must be a member of electrical trade body SELECT or equivalent). Quantity: `appoint a single Contractor` (English by Claude, not evidence: A single contractor to be appointed). Excluded: all named equipment is outside the product scope.",
+      "title": [
+        {
+          "field": "title",
+          "language": "en",
+          "value": "The Supply, Installation and Maintenance of EV Charging Infrastructure"
+        }
+      ],
+      "title_english_machine_translation": "The Supply, Installation and Maintenance of EV Charging Infrastructure",
+      "buyer": [
+        {
+          "field": "buyer",
+          "value": "Scottish Water"
+        }
+      ],
+      "closes": {
+        "field": "closes",
+        "value": "2026-09-07 11:00"
+      },
+      "requirements": [
+        {
+          "kind": "delivery_place",
+          "value_english_by_claude": "Scottish Water operational sites throughout Scotland",
+          "quote": "The contract will support installations at Scottish Water operational sites and facilities throughout Scotland"
+        },
+        {
+          "kind": "bidder_limit",
+          "value_english_by_claude": "Must be a member of electrical trade body SELECT or equivalent",
+          "quote": "Member of electrical trade body – SELECT (or equivalent)"
+        },
+        {
+          "kind": "quantity",
+          "value_english_by_claude": "A single contractor to be appointed",
+          "quote": "appoint a single Contractor"
+        }
+      ],
+      "not_verified": [],
+      "text_requirements": null,
+      "documents": null,
+      "source_list_link": "https://www.find-tender.service.gov.uk/Notice/074824-2026",
+      "trace": "uk-equip record 17 in `uk-equip/dataset.json` (SHA-256 230ba3d3346d5466…)"
+    },
+    {
+      "id": "uk-equip-c13c3ede55",
+      "label": "new",
+      "lot_group": null,
+      "result": "NO-GO",
+      "review_group": null,
+      "fit": 0,
+      "fit_label": "none: NO-GO",
+      "days_left": 106,
+      "eligibility": [],
+      "reasons": [
+        "no equipment is bought (`to provide Housing & Property Maintenance Services`)"
+      ],
+      "reasoning": "Equipment: none named. Item: service (`to provide Housing & Property Maintenance Services`). Purchase: service only (`to provide Housing & Property Maintenance Services for various service users/requirements`). Voltage: not in source. Contract type: `Framework Agreement` (English by Claude, not evidence: Framework Agreement, 'as and when' required basis, no guarantee of volume). Delivery place: `Inner Moray Firth Area` (English by Claude, not evidence: Inner Moray Firth Area). Contract type: `The Framework shall be for a 36 month period` (English not shown: it had numbers not in the quote). Excluded: no equipment is bought (`to provide Housing & Property Maintenance Services`).",
+      "title": [
+        {
+          "field": "title",
+          "language": "en",
+          "value": "Inner Moray Firth Housing & Property Maintenance Framework - 2026"
+        }
+      ],
+      "title_english_machine_translation": "Inner Moray Firth Housing & Property Maintenance Framework - 2026",
+      "buyer": [
+        {
+          "field": "buyer",
+          "value": "Highland Council"
+        }
+      ],
+      "closes": {
+        "field": "closes",
+        "value": "2026-09-28 11:00"
+      },
+      "requirements": [
+        {
+          "kind": "contract_type",
+          "value_english_by_claude": "Framework Agreement, 'as and when' required basis, no guarantee of volume",
+          "quote": "Framework Agreement"
+        },
+        {
+          "kind": "delivery_place",
+          "value_english_by_claude": "Inner Moray Firth Area",
+          "quote": "Inner Moray Firth Area"
+        },
+        {
+          "kind": "contract_type",
+          "value_english_by_claude": null,
+          "quote": "The Framework shall be for a 36 month period"
+        }
+      ],
+      "not_verified": [],
+      "text_requirements": null,
+      "documents": null,
+      "source_list_link": "https://www.find-tender.service.gov.uk/Notice/081461-2026",
+      "trace": "uk-equip record 27 in `uk-equip/dataset.json` (SHA-256 230ba3d3346d5466…)"
+    },
+    {
+      "id": "uk-equip-15f1ebd789",
+      "label": "new",
+      "lot_group": null,
+      "result": "NO-GO",
+      "review_group": null,
+      "fit": 0,
+      "fit_label": "none: NO-GO",
+      "days_left": 113,
+      "eligibility": [],
+      "reasons": [
+        "all named equipment is outside the product scope"
+      ],
+      "reasoning": "Equipment: other equipment (`EV Charging Infrastructure`); cable or line (`cabling`). Item: complete equipment (`Supply, Installation and Maintenance of Electric Vehicle Charging Equipment and Associated Items`). Purchase: works contract that states supply (`The Contractor shall be responsible for the supply, installation, testing and commissioning of the EV Charging Systems`). Voltage: not in source. Delivery place: `across all University of Dundee sites` (English by Claude, not evidence: All University of Dundee sites). Excluded: all named equipment is outside the product scope.",
+      "title": [
+        {
+          "field": "title",
+          "language": "en",
+          "value": "EV Charging Infrastructure"
+        }
+      ],
+      "title_english_machine_translation": "EV Charging Infrastructure",
+      "buyer": [
+        {
+          "field": "buyer",
+          "value": "University of Dundee"
+        }
+      ],
+      "closes": {
+        "field": "closes",
+        "value": "2026-10-05 11:00"
+      },
+      "requirements": [
+        {
+          "kind": "delivery_place",
+          "value_english_by_claude": "All University of Dundee sites",
+          "quote": "across all University of Dundee sites"
+        }
+      ],
+      "not_verified": [],
+      "text_requirements": null,
+      "documents": null,
+      "source_list_link": "https://www.find-tender.service.gov.uk/Notice/082366-2026",
+      "trace": "uk-equip record 47 in `uk-equip/dataset.json` (SHA-256 230ba3d3346d5466…)"
+    },
+    {
+      "id": "uk-equip-79400bd6b3",
+      "label": "new",
+      "lot_group": null,
+      "result": "NO-GO",
+      "review_group": null,
+      "fit": 0,
+      "fit_label": "none: NO-GO",
+      "days_left": 187,
+      "eligibility": [],
+      "reasons": [
+        "no equipment is bought (`planned and reactive maintenance, repair, replacement, testing, and management of building engineering systems`)"
+      ],
+      "reasoning": "Equipment: electrical system unspecified (`Mechanical and Electrical (M&E) services`). Item: service (`Hard Facilities Management Services across multiple lots`). Purchase: service only (`The Authority is seeking to put in place a Hard FM contract for the provision of Lot 1 – M&E Central.`). Voltage: not in source. Delivery place: `Public Services Delivery Scotland sites across Scotland` (English by Claude, not evidence: Public Services Delivery Scotland sites across Scotland). Excluded: no equipment is bought (`planned and reactive maintenance, repair, replacement, testing, and management of building engineering systems`).",
+      "title": [
+        {
+          "field": "title",
+          "language": "en",
+          "value": "Hard Facilities Management"
+        }
+      ],
+      "title_english_machine_translation": "Hard Facilities Management",
+      "buyer": [
+        {
+          "field": "buyer",
+          "value": "The Common Services Agency (more commonly known as Public Services Delivery Scotland) (PSD Scotland)"
+        }
+      ],
+      "closes": {
+        "field": "closes",
+        "value": "2026-12-18 12:00"
+      },
+      "requirements": [
+        {
+          "kind": "delivery_place",
+          "value_english_by_claude": "Public Services Delivery Scotland sites across Scotland",
+          "quote": "Public Services Delivery Scotland sites across Scotland"
+        }
+      ],
+      "not_verified": [],
+      "text_requirements": null,
+      "documents": null,
+      "source_list_link": "https://www.find-tender.service.gov.uk/Notice/110101-2026",
+      "trace": "uk-equip record 22 in `uk-equip/dataset.json` (SHA-256 230ba3d3346d5466…)"
+    },
+    {
+      "id": "uk-equip-ad539b4d46",
+      "label": "new",
+      "lot_group": null,
+      "result": "NO-GO",
+      "review_group": null,
+      "fit": 0,
+      "fit_label": "none: NO-GO",
+      "days_left": 1839,
+      "eligibility": [],
+      "reasons": [
+        "all named equipment is outside the product scope"
+      ],
+      "reasoning": "Equipment: other equipment (`fire detection and fire alarm systems`). Item: unclear. Purchase: works contract; supply not shown (`Lot 1: Fire Alarm Design & Installation`). Voltage: not in source. Contract type: `The DPS will be split into 2 Lots` (English by Claude, not evidence: Dynamic Purchasing System (DPS) with 2 lots). Delivery place: `residential buildings affected by cladding related fire risk across Scotland` (English by Claude, not evidence: Residential buildings across Scotland). Excluded: all named equipment is outside the product scope.",
+      "title": [
+        {
+          "field": "title",
+          "language": "en",
+          "value": "Fire Alarm Design, Installation, and Associated Project Management Services DPS"
+        }
+      ],
+      "title_english_machine_translation": "Fire Alarm Design, Installation, and Associated Project Management Services DPS",
+      "buyer": [
+        {
+          "field": "buyer",
+          "value": "Scottish Government"
+        }
+      ],
+      "closes": {
+        "field": "closes",
+        "value": "2031-06-27 11:00"
+      },
+      "requirements": [
+        {
+          "kind": "contract_type",
+          "value_english_by_claude": "Dynamic Purchasing System (DPS) with 2 lots",
+          "quote": "The DPS will be split into 2 Lots"
+        },
+        {
+          "kind": "delivery_place",
+          "value_english_by_claude": "Residential buildings across Scotland",
+          "quote": "residential buildings affected by cladding related fire risk across Scotland"
+        }
+      ],
+      "not_verified": [],
+      "text_requirements": null,
+      "documents": null,
+      "source_list_link": "https://www.find-tender.service.gov.uk/Notice/062180-2026",
+      "trace": "uk-equip record 16 in `uk-equip/dataset.json` (SHA-256 230ba3d3346d5466…)"
+    }
+  ],
+  "not_screened": []
+}

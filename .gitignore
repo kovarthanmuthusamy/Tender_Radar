@@ -15,5 +15,4 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
-# Submission package for MING Labs: holds live run output
-submission/
+

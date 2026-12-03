@@ -122,8 +122,9 @@ def test_sections_counts_and_approval_appear() -> None:
 
 def test_a_card_shows_facts_quotes_labels_and_missing_requirements() -> None:
     md, data = report(decision("합성 분전반 19면 구매"))
-    assert "machine translation by Claude, not evidence" in md
-    assert "Quantity: `19면` (English by Claude, not evidence: 19 panels)" in md
+    assert "- English (MT): " in md
+    assert md.count("**MT** = machine translation by Claude. It is not evidence") == 1
+    assert "Quantity: `19면` (MT: 19 panels)" in md
     assert "Model or type code: not in source" in md
     assert (
         "Technical requirements (ratings, standards, certificates, delivery terms): "
@@ -318,12 +319,12 @@ def test_lots_are_grouped_even_when_claudes_english_differs() -> None:
     worded = dataclasses.replace(
         lot,
         result=Result.REVIEW,
-        reasons=("x: `(지역)` (English by Claude, not evidence: regional limit)",),
+        reasons=("x: `(지역)` (MT: regional limit)",),
     )
     reworded = dataclasses.replace(
         lot,
         result=Result.REVIEW,
-        reasons=("x: `(지역)` (English by Claude, not evidence: regional restriction)",),
+        reasons=("x: `(지역)` (MT: regional restriction)",),
     )
     assert lot_key(worded) == lot_key(reworded)
 

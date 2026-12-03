@@ -1,8 +1,8 @@
 """One card per tender (or per group of lots) in the Markdown report, and the REVIEW groups.
 
 A card shows where every fact came from: the tender text in code spans, Claude's English
-labelled as not evidence, "not in source" for anything the source does not state, and a
-trace to the saved file and its SHA-256.
+labelled "MT" (machine translation, not evidence), "not in source" for anything the source
+does not state, and a trace to the saved file and its SHA-256.
 """
 
 from collections.abc import Callable, Mapping, Sequence
@@ -175,8 +175,7 @@ def card(
         f"{code(notice.title[0].value)}",
         "",
         f"- ID for approval: `{tender_id(notice)}`",
-        f"- English (machine translation by Claude, not evidence): "
-        f"{code(a.title_english) if a.title_english else 'not available'}",
+        f"- English (MT): {code(a.title_english) if a.title_english else 'not available'}",
         f"- Buyer: {code(notice.buyer[0].value)}",
         f"- Closes, as listed by the source (not the buyer's own notice): {closes}",
     ]

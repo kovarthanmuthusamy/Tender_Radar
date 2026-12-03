@@ -165,7 +165,29 @@ def test_different_facts_with_different_quotes_are_kept_apart() -> None:
 
 
 def test_the_project_split_settings_load() -> None:
-    assert load_split(ROOT / "config" / "model.toml") == Split(above=4000, size=3000)
+    assert load_split(ROOT / "config" / "model.toml") == Split(4000, 3000, "xhigh")
+
+
+def test_the_effort_is_optional(tmp_path: Path) -> None:
+    path = tmp_path / "model.toml"
+    path.write_text("[requirements]\nsplit_above = 100\npart_size = 50\n", "utf-8")
+    assert load_split(path) == Split(100, 50, None)
+
+
+@pytest.mark.parametrize(("effort", "sent"), [(None, "medium"), ("xhigh", "xhigh")])
+def test_extraction_uses_its_own_effort_when_set(effort: str | None, sent: str) -> None:
+    requests: list[dict[str, Any]] = []
+    fake = Fake({"requirements": []})
+
+    def send(request: dict[str, Any]) -> dict[str, Any]:
+        requests.append(request)
+        return fake(request)
+
+    extract(
+        [notice(FIRST)], Claude(SETTINGS, send), Instructions("x", "v"), Split(4000, 3000, effort)
+    )
+    assert requests[0]["output_config"]["effort"] == sent
+    assert requests[0]["model"] == SETTINGS.model
 
 
 @pytest.mark.parametrize(
@@ -174,6 +196,7 @@ def test_the_project_split_settings_load() -> None:
         "",
         "[requirements]\nsplit_above = 4000\n",
         "[requirements]\nsplit_above = 100\npart_size = 200\n",
+        '[requirements]\nsplit_above = 100\npart_size = 50\neffort = "extreme"\n',
     ],
 )
 def test_bad_split_settings_stop_the_run(tmp_path: Path, table: str) -> None:

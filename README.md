@@ -60,20 +60,20 @@ Each tender in the report has an ID for this. It stays the same from day to day 
 6. **Find documents** (code). For GO and REVIEW tenders, finds the buyer's notice and document names. Documents are downloaded only from buyer portals cleared in `config/document_sites.toml`.
 7. **Report** (code). Missing requirements say "not in source". Anything else Claude found in a notice's full text that fits no requirement field is listed under "Other information found", quote-checked like the rest. A full text longer than 4,000 characters is read in parts of up to 3,000 characters (set in `config/model.toml`), and the items of all parts are merged, so a fact repeated lot by lot is shown once. The report counts tenders with full documents and with titles only. Lots of one buy (same buyer, closing date, result and title apart from reference code, model and quantity) share one card with a row and an ID per lot. Each card says whether the tender is new or carried over.
 
-Claude's settings are in `config/model.toml`. Its instructions are in `config/prompts/`.
+Claude's settings are in `config/model.toml`: Sonnet runs at effort medium, and at xhigh for requirement extraction from full text, which found more key requirements in a test (decision 63). Its instructions are in `config/prompts/`.
 
 The settings files are copied into the Docker image when it is built. After editing one, rebuild the image (`docker build -t tender-radar .`); a running image does not see the change. `config/secrets.env` is never copied.
 
 ## Cost
 
-Measured on the final Docker live run of 2 December 2026 (runs/20261202T163948435307Z, 18 minutes). Assessment uses Claude Sonnet 5.5, and screening uses Claude Haiku 5.5 on the day's new titles (430 titles, $0.01). The fixed instructions are cached, so each assessment costs about $0.004. The first run in an output folder screens every open title without a search term, so it costs more, mostly in assessing the extra tenders it flags:
+Measured on the live run of 3 December 2026 (runs/20261203T162547017192Z, 19 minutes). Assessment uses Claude Sonnet 5.5, and screening uses Claude Haiku 5.5 on the day's new titles (538 titles, $0.015). The fixed instructions are cached, so each assessment costs about $0.004. The first run in an output folder screens every open title without a search term, so it costs more, mostly in assessing the extra tenders it flags:
 
 | Selection | Claude requests | Estimated cost per run |
 |---|---|---|
-| screened (default) | 123 (9 Haiku screening, 114 Sonnet assessments) | $0.46 |
+| screened (default) | 130 (11 Haiku screening, 119 Sonnet assessments) | $0.47 |
 | keywords | 74 (30 November, before caching) | about $0.63 |
 
-A source with full notice text adds requirement extraction, about $0.01 per GO or REVIEW tender (`docs/04-requirements-test.md`).
+A source with full notice text adds requirement extraction, about $0.025 per GO or REVIEW tender, at effort xhigh (`docs/04-requirements-test.md`). The live Korean source gives titles only, so it has no extraction requests.
 
 Costs are estimates from token counts and the prices in `config/model.toml`. Each run records its estimate in `agent.json`. Real billing is in the Claude Console. The agent has no spending limit: a run sends every request it needs.
 

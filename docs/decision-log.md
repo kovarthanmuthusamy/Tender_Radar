@@ -361,6 +361,26 @@ The review is in `docs/review-2026-12-01.md`. The project lead approved these it
 - **Evidence:** tests in `tests/test_approvals.py` and `tests/test_report.py`.
 - **Still open:** approvals belong to one run folder and do not carry over to the next day's run (review B2).
 
+**62. The delivered run is the live run of 3 December.** Chosen by the project lead.
+- **Why:** the 2 December run was made before decisions 55 and 59–61. The 3 December run was made with the code that is delivered, so the report has the GO note, the NO-GO IDs and today's quote rules.
+- **The run:** `runs/20261203T162547017192Z`, run locally with Python, not in Docker. Exit code 0: 10,882 records read, 2,898 open, 119 assessed (23 of them flagged by screening 538 new titles), GO 26, REVIEW 57, NO-GO 36. 130 Claude requests (11 Haiku, 119 Sonnet), $0.47, 19 minutes. 0 not screened, 0 not assessed, 0 answers that failed the quote check. One document lookup found 2 matching notices and was reported as failed rather than guessed.
+- **Docker:** the last run in Docker is that of 2 December (decision 57), with the code before decisions 58–61.
+- **The submission** holds this run as `02-live-run-2026-12-03`, with the Hong Kong feed's `Email`, `TelephoneNumber` and `Fax` fields emptied in all 45 records, as before. The figures in `docs/01-approach.md`, `README.md` and the walkthrough notes now come from this run.
+
+**63. Sonnet stays at effort medium for assessment; requirement extraction runs at xhigh.** Chosen by the project lead.
+- **Assessment:** the 165 labelled titles of the evaluation set (`runs/eval-20261201`) were assessed at medium and at high with today's prompt and rules (`runs/effort-test-20261203`). High changed 8 of 165 results, in both directions, within run-to-run variation: in an earlier repeat test, 13 of 179 assessments changed result between identical runs (README, Limits). Both missed the same 2 tenders (one notice listed twice, a "VFD transformer and DS"), made no "no" tender GO and had the same 2 answers fail the quote check. Cost $0.53 and $0.54. Sonnet wrote about 280 tokens per title at either effort: a title gives it little to think about. Screening was not changed.
+- **Requirement extraction:** the 50 UK notices of the 2 December test were extracted at medium, high and xhigh (`runs/effort-test-spec-20261203`), all scored by one script against the 233 labelled key requirements:
+  - right field: medium 177 (76%), high 186 (80%), xhigh 196 (84%);
+  - on the card under any field: 88%, 89%, 94%;
+  - cost for 50: $0.53, $0.62, $1.20; time 4.6, 5.3, 11.2 minutes;
+  - items 439, 514, 558; near-duplicate pairs 33, 48, 52.
+
+  Medium scored 179 on 2 December by the same script, so the gain of 19 is well beyond run-to-run variation. It is in delivery places, standards and contract values.
+- **How:** `config/model.toml` has `effort = "xhigh"` under `[requirements]`. Extraction sends it with each request; assessment keeps the main effort. Without the setting, extraction uses the main effort as before. A value the API does not accept stops the run before any request.
+- **Cost on live runs:** none today. ALIO gives titles only, so the live run sends no extraction requests. A full-text source would cost about $0.025 per GO or REVIEW tender instead of $0.01.
+- **The UK example** in `examples/uk-requirements-test/` was rerun with this setting on 3 December: 15 notices extracted, 177 items (125 before), 6 with the English withheld, 0 quotes rejected, $0.57.
+- **Evidence:** tests in `tests/test_requirements_split.py`. One run per effort, and the labels are a stand-in agent's, not yet checked by a person.
+
 ## Open
 - **"Up to 20" became all matches:** MING has not been told yet.
 - **PCC consent request:** drafted, not sent. Sending it is the customer's decision.

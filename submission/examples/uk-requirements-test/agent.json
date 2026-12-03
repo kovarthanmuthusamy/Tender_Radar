@@ -1,0 +1,23 @@
+{
+  "selection": "screened",
+  "seconds": 301.1,
+  "model": "claude-sonnet-5-5",
+  "claude_requests": 51,
+  "estimated_cost_usd": 0.5676,
+  "cache_creation_input_tokens": 5518,
+  "cache_read_input_tokens": 104215,
+  "keyword_selected": 2,
+  "screened": 47,
+  "screening_model": "claude-haiku-5-5",
+  "screening_scope": "all 47 open titles without a search term (no earlier complete screened run in this output folder)",
+  "screening_flagged": 22,
+  "screening_problems": [],
+  "assessed": 24,
+  "not_assessed": 0,
+  "requirement_extractions": 15,
+  "document_lookups": 15,
+  "incomplete": [],
+  "reports": [
+    "report.md"
+  ]
+}

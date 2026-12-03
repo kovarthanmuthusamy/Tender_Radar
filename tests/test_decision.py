@@ -112,7 +112,7 @@ def test_reasoning_names_each_checked_fact_and_says_what_is_missing() -> None:
     assert "distribution board (`분전반`)" in text
     assert "purchase inferred" in text
     assert "Voltage: not in source" in text
-    assert "Quantity: `19면` (English by Claude, not evidence: 19 panels)" in text
+    assert "Quantity: `19면` (MT: 19 panels)" in text
 
 
 def test_order_is_go_review_no_go_then_fit_then_closing_date() -> None:
@@ -150,8 +150,7 @@ def test_a_bidder_restriction_reason_says_what_it_is_with_its_quote() -> None:
 
     assert decision.result is Result.REVIEW
     assert (
-        "the text states a restriction on who may bid: `지역제한` "
-        "(English by Claude, not evidence: regional)"
+        "the text states a restriction on who may bid: `지역제한` (MT: regional)"
     ) in decision.reasons
 
 

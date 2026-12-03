@@ -11,6 +11,7 @@ lists when it read the whole text at once. Each part is checked on its own, and 
 parts are merged so a fact repeated lot by lot is shown once.
 """
 
+import dataclasses
 import re
 import tomllib
 import unicodedata
@@ -72,25 +73,40 @@ MAX_CHARACTERS = 60_000
 SENTENCE_END = re.compile(r"[.;:!?\u3002\uff1b\uff1a\uff01\uff1f]\s*")
 
 
+# The effort levels the API accepts for Claude Sonnet 5.5.
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
+
+
 @dataclass(frozen=True)
 class Split:
-    """Texts longer than `above` characters are sent in parts of at most `size` characters."""
+    """Texts longer than `above` characters are sent in parts of at most `size` characters.
+
+    `effort` is Claude's effort for extraction, if it differs from the run's main effort
+    (decision 63)."""
 
     above: int
     size: int
+    effort: str | None = None
 
 
 def load_split(path: Path) -> Split:
     """Read [requirements] in config/model.toml; a missing or wrong value stops the run."""
     try:
         table = tomllib.loads(path.read_text(encoding="utf-8"))["requirements"]
-        split = Split(int(table["split_above"]), int(table["part_size"]))
+        effort = table.get("effort")
+        split = Split(
+            int(table["split_above"]),
+            int(table["part_size"]),
+            None if effort is None else str(effort),
+        )
     except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
         raise ProfileError(f"{path}: cannot read the requirement settings ({error})") from error
     except (KeyError, TypeError, ValueError) as error:
         raise ProfileError(f"{path}: missing or invalid requirement setting ({error!r})") from error
     if not 0 < split.size <= split.above:
         raise ProfileError(f"{path}: part_size must be above 0 and not above split_above")
+    if split.effort is not None and split.effort not in EFFORTS:
+        raise ProfileError(f"{path}: requirement effort must be one of {', '.join(EFFORTS)}")
     return split
 
 
@@ -214,8 +230,11 @@ def extract(
 
     A part comes with the tender's title and its place ("part 2 of 5"); its quotes are checked
     against that part. If any part fails, the notice is not extracted: a partial list would
-    look complete.
+    look complete. Requests use `split.effort` if it is set, else the run's main effort.
     """
+    use = None
+    if claude is not None and split is not None and split.effort is not None:
+        use = dataclasses.replace(claude.settings, effort=split.effort)
     results = []
     for number, notice in enumerate(notices, start=1):
         text = full_text(notice)
@@ -240,7 +259,7 @@ def extract(
                     f"Tender title: {title}\nThis is part {k} of {len(pieces)} of the tender "
                     f"text.\nTender text:\n{piece}"
                 )
-            reply = claude.ask(purpose, instructions.text, message, SCHEMA)
+            reply = claude.ask(purpose, instructions.text, message, SCHEMA, use)
             if reply.status is not Status.OK:
                 where = f" (part {k} of {len(pieces)})" if len(pieces) > 1 else ""
                 failed = f"not extracted: {reply.status}: {reply.detail}{where}"

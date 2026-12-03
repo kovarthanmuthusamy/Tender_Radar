@@ -33,10 +33,11 @@ class Result(StrEnum):
 
 ORDER = (Result.GO, Result.REVIEW, Result.NO_GO)
 # Claude's English for a quoted value. Its numbers are checked against the quote, its words are
-# not, so the quote is the fact and the English only a translation.
-ENGLISH = "English by Claude, not evidence"
+# not, so the quote is the fact and the English only a translation. "MT" (machine translation)
+# is explained once at the top of the report (output/report.py, MT_KEY).
+ENGLISH = "MT"
 # Shown instead of Claude's English when that English had a number that is not in the quote.
-NO_ENGLISH = "English not shown: it had numbers not in the quote"
+NO_ENGLISH = "MT not shown: it had numbers not in the quote"
 
 
 def english(value: str | None) -> str:

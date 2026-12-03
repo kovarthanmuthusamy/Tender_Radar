@@ -1,0 +1,33 @@
+# Who may bid: Korean law that a model cannot know, checked by code. A match adds a REVIEW
+# reason with the quoted words; it never makes a tender NO-GO. Limits that a tender states
+# itself (region, licence, SME-only competition) are read by the assessment's general
+# "who may bid?" question (bidder_limit), in any language.
+#
+# Evidence (read 2026-11-30):
+# - 중소벤처기업부고시 제2025-96호 (2025-08-29), the designated SME-only products, valid until
+#   2027-12-31: https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000263518
+# - 판로지원법 Article 7 binds public institutions, including KEPCO, Korail, LH and KOGAS, unless
+#   the notice states an exception (decree Article 7):
+#   https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=284097&efYd=20260701&chrClsCd=010202&ancYnChk=0
+# Approved by the project lead on 2026-11-30.
+
+[korea_sme]
+language = "ko"
+# Designated products (exact item names on the list). A tender naming one is SME-only by default.
+# 소내배전반, 보호배전반 and 수배전반 are not on the list as such; their item numbers are unknown.
+designated = [
+    "분전반",
+    "폐쇄형배전반",
+    "전동기제어반",
+    "모니터링장치",
+    "전력보호감시장치",
+    "최대수요전력제어기",
+]
+designated_until = "2027-12-31"
+
+# Shown in the report's Run section when the source was read.
+[[buyer_notes]]
+# Shown on each KEPCO card as an eligibility line. It is a reported fact, not law, so it does
+# not change the result (review of 2026-12-01, item A1, project lead's decision).
+buyer = "한국전력공사"
+text = "KEPCO is reported to accept bids for key equipment, such as switches, only from suppliers registered in advance (유자격 등록). Whether foreign suppliers can register is not confirmed; check the client's registration. Source: Herald, 2026-03-23, https://www.heraldk.com/article/2026032323452138046"

@@ -1,0 +1,17 @@
+{
+  "url": "https://www.alio.go.kr/occasional/downExcelBidList.json",
+  "method": "POST",
+  "sent": {
+    "content_type": "application/json;charset=utf-8",
+    "body": "{\"type\": \"title\", \"word\": \"\", \"pageNo\": 1, \"area\": \"\"}"
+  },
+  "fetched_at": "2026-12-03T16:25:47.016653+00:00",
+  "sha256": "f4fa3b80b0d4244d49d820833a2e5bc0a2a6fec6558105684e617f427d1512e6",
+  "bytes": 992727,
+  "access_checks": [
+    "robots.txt: rules file read, no rule stops this request",
+    "tdmrep.json: HTTP 404, no reservation file",
+    "response headers: no opt-out signal recognised"
+  ],
+  "reused_from": null
+}

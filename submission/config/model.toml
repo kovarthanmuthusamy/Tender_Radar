@@ -1,0 +1,51 @@
+# How the radar calls Claude. Edit this file to change the model.
+# In Docker, rebuild the image after an edit: the image holds its own copy.
+#
+# Model and effort were chosen by the project lead on 2026-11-30 after the scoring and
+# screening tests in runs/score-test-*, runs/screen-test-* (Git-ignored local evidence).
+
+model = "claude-sonnet-5-5"
+effort = "medium"
+max_tokens = 16000
+
+# Price per million tokens in USD, used only to estimate cost. Check the provider's price
+# list before relying on it; real billing is in the Claude Console.
+[prices]
+checked = "2026-11-29"
+input = 2.0
+output = 10.0
+cache_write = 2.5
+cache_read = 0.1
+
+# Screening (only with --selection screened or compare) uses its own, cheaper model.
+# Chosen by the project lead on 2026-11-30 after runs/screen-test-haiku-20261130: on the
+# same 3,157 notices Haiku found the same 4 of 8 clearly relevant titles that keywords
+# missed as Sonnet did, for $0.10 instead of $0.99. Haiku has no server-side fallback.
+# only_new: screen only titles first published since the previous weekday; titles carried
+# over were screened on the day they were new, if screening ran that day.
+[screening]
+model = "claude-haiku-5-5"
+effort = "medium"
+fallback = false
+only_new = true
+
+[screening.prices]
+checked = "2026-11-30"
+input = 0.1
+output = 0.5
+cache_write = 0.125
+cache_read = 0.01
+
+# Requirement extraction: a notice text longer than split_above characters is sent in parts of
+# at most part_size characters, cut at line or sentence ends (decision 53). Chosen by the
+# project lead on 2026-12-02 after runs/dataset-check-20261202/split-test: on the 13 long
+# notices of 50, key requirements found rose from 58% to 75% in two runs each, at about 1.8
+# times their cost.
+# effort: Claude's effort for extraction only; assessment keeps the main effort above. Chosen by
+# the project lead on 2026-12-03 after runs/effort-test-spec-20261203 (decision 63): on the
+# same 50 notices, key requirements found in the right field rose from 177 to 196 of 233
+# (76% to 84%), at about 2.2 times the extraction cost. Leave it out to use the main effort.
+[requirements]
+split_above = 4000
+part_size = 3000
+effort = "xhigh"

@@ -27,6 +27,8 @@ APPROVAL = (
     "**Approval required.** No buyer may be contacted about any tender in this report until "
     "a person has approved it."
 )
+# Every Claude translation in the report is marked "MT"; this says once what that means.
+MT_KEY = "**MT** = machine translation by Claude. It is not evidence: the quoted source text is."
 
 
 @dataclass(frozen=True)
@@ -288,7 +290,7 @@ def build(
     not_assessed = [d for d in decisions if d.assessment.outcome is Outcome.NOT_ASSESSED]
     go = [d for d in decisions if d.result is Result.GO]
 
-    md = ["# Tender radar report", "", APPROVAL, ""]
+    md = ["# Tender radar report", "", APPROVAL, "", MT_KEY, ""]
     md += _run_section(facts, counts)
     md += [
         "## Document coverage",

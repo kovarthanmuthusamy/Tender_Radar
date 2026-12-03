@@ -41,6 +41,11 @@ cache_read = 0.01
 # project lead on 2026-12-02 after runs/dataset-check-20261202/split-test: on the 13 long
 # notices of 50, key requirements found rose from 58% to 75% in two runs each, at about 1.8
 # times their cost.
+# effort: Claude's effort for extraction only; assessment keeps the main effort above. Chosen by
+# the project lead on 2026-12-03 after runs/effort-test-spec-20261203 (decision 63): on the
+# same 50 notices, key requirements found in the right field rose from 177 to 196 of 233
+# (76% to 84%), at about 2.2 times the extraction cost. Leave it out to use the main effort.
 [requirements]
 split_above = 4000
 part_size = 3000
+effort = "xhigh"

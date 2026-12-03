@@ -3,7 +3,7 @@
 Speaker notes for MING Labs: time, what to show, what to say. Every number comes from a run folder or document named here. Do not round any number up; if one is questioned, open its source.
 
 **Before the call:**
-- Run once on the day: `docker run --rm --user "$(id -u):$(id -g)" -e ANTHROPIC_API_KEY -v "$PWD/runs:/app/runs" tender-radar`. If it fails, show the final run of 2 December, `runs/20261202T163948435307Z`.
+- Run once on the day: `docker run --rm --user "$(id -u):$(id -g)" -e ANTHROPIC_API_KEY -v "$PWD/runs:/app/runs" tender-radar`. If it fails, show the delivered run of 3 December, `runs/20261203T162547017192Z` (`02-live-run-2026-12-03` in the submission).
 - Have open: that run's `report.md`, `docs/01-approach.md`, `docs/decision-log.md`, `config/bidder_rules.toml`.
 
 ---
@@ -18,14 +18,14 @@ Speaker notes for MING Labs: time, what to show, what to say. Every number comes
 ## 1:30–4:30 · Show a real run
 **Show:** the top of `report.md` (Run, Document coverage) and the first GO card. On the card, point at:
 - the approval ID
-- the title with its translation labelled "not evidence"
+- the title with its translation labelled "MT" (machine translation, not evidence)
 - buyer and closing date with their source field names
 - the fit class in words, the days left, and the KEPCO registration note
 - quotes in backticks, "not in source", and the source link
 
 **Say:**
 - "Each tender traces to the record number and the SHA-256 of the file we downloaded."
-- "Final Docker run on 2 December: 2,689 open tenders, 114 assessed, 27 GO, 55 REVIEW, 32 NO-GO, 18 minutes, $0.46. Every REVIEW states its reason."
+- "Delivered run on 3 December: 2,898 open tenders, 119 assessed, 26 GO, 57 REVIEW, 36 NO-GO, 19 minutes, $0.47. Every REVIEW states its reason." It was run locally; the Docker run of 2 December gave 27 GO, 55 REVIEW, 32 NO-GO.
 
 **Show:** `selection.json`. "Every open notice is listed with why it was or was not selected. Nothing is dropped silently."
 
@@ -36,14 +36,15 @@ Speaker notes for MING Labs: time, what to show, what to say. Every number comes
 
 **3. Keywords and a cheap model, together.**
 - "Keywords alone missed real tenders: 분전함 boxes, and 配電設備 in Taiwan, where they found 1 of 3 clear fits. Haiku alone said 'no' to 3 relevant tenders that keywords caught. So we use both, and screening can only add."
-- "Haiku screens only the day's new titles: 430 for $0.01 on 2 December. A missed day is caught up on the next run."
+- "Haiku screens only the day's new titles: 538 for $0.015 on 3 December. A missed day is caught up on the next run."
 
 **4. Specs from titles only, said plainly.**
-- "For Korea, 0 of 82 GO and REVIEW tenders had full documents on 2 December, and the report says so. 325 of ALIO's 331 attachment files sit on buyer portals that are not cleared; we list them and open none."
+- "For Korea, 0 of 83 GO and REVIEW tenders had full documents on 3 December, and the report says so. 325 of ALIO's 331 attachment files sit on buyer portals that are not cleared; we list them and open none."
 - "Extraction is built and tested on full-text sources, shown as a test, not live data."
   - **Show:** `examples/uk-requirements-test/report.md`: 50 real UK electrical notices (Find a Tender, Open Government Licence).
-  - "Of 233 key requirements marked by a separate labeller, 88% reached the card and 75% under the right field. Every quote is checked word for word."
-  - "About 1 in 8 key requirements is still missed, so the card always links the full notice." Details: `docs/04-requirements-test.md`.
+  - "Of 233 key requirements marked by a separate labeller, 94% reached the card and 84% under the right field. Every quote is checked word for word."
+  - "Extraction runs at a higher effort than assessment: on full text it found 19 more key requirements; on titles a higher effort changed nothing."
+  - "About 1 in 16 key requirements is still missed, so the card always links the full notice." Details: `docs/04-requirements-test.md`.
 
 ## 7:30–10:30 · Things we found on real data (the honest part)
 Show `docs/decision-log.md`, entries 17, 21, 23, 26, 47 and 57.
@@ -54,7 +55,7 @@ Show `docs/decision-log.md`, entries 17, 21, 23, 26, 47 and 57.
   - **Ask them:** "Does your client sell in Korea through a local SME partner? Then those boards are real opportunities."
 - **"(일반)" read as a restriction:** in the first Docker run, Claude listed "(일반)", which means open to all, as a bidder limit, so 6 lots went to REVIEW (not NO-GO, so nothing was lost). The question now asks only for limits: on 35 real titles, (일반) was GO 17 of 17 and (지역) REVIEW 16 of 16.
 - **From patches to general questions** (entry 47): "Each early fix was a word list for one dataset. We replaced them with general questions, such as 'does this contract buy any equipment? quote it', and tested both on 165 labelled tenders from Korea and Taiwan. The general version caught the same 26 of 26 clear fits, one more correct GO, one less false REVIEW, with no word lists."
-- **A limit we kept** (entry 57): NO-GO for "excluded equipment" rests on Claude's category; a quote proves the words, not the category. On 2 December, 13 of 32 NO-GOs rested on "other equipment" alone. Most were right (a crane, test kits, aviation lights), but a contactor, a current indicator and a substation diagnosis system were among them.
+- **A limit we kept** (entry 57): NO-GO for "excluded equipment" rests on Claude's category; a quote proves the words, not the category. On 3 December, 7 of 36 NO-GOs rested on "other equipment" alone: three portable partial-discharge test kits, a lift, grounding rods, a UPS and a 600 V bus duct. On 2 December it was 13 of 32, and a contactor, a current indicator and a substation diagnosis system were among them.
   - **Ask them:** "Sending all 13 to REVIEW makes the list noisier every day. Do you agree with keeping them NO-GO?"
 
 **Say:** "Each fix came from reading real output, and each has a test."
@@ -93,15 +94,15 @@ Show `docs/decision-log.md`, entries 17, 21, 23, 26, 47 and 57.
 ## Hard questions: short answers
 **"Why not an autonomous agent with tools?"** The steps are fixed and must give the same result every day. The model is used where language is the problem; plain code is cheaper, easier to audit and can't wander off-task.
 
-**"Your GOs look the same."** 24 of the 27 GOs are KEPCO tenders, 16 of them lots of one load-break switch buy, each biddable. Lots share one card with a row and an ID per lot. **Ask them:** is the client registered with KEPCO, which is reported to accept only pre-registered suppliers?
+**"Your GOs look the same."** 24 of the 26 GOs are KEPCO tenders, 16 of them lots of one load-break switch buy, each biddable. Lots share one card with a row and an ID per lot. **Ask them:** is the client registered with KEPCO, which is reported to accept only pre-registered suppliers?
 
-**"Is the English invented?"** It is Claude's wording; every number in it is checked against the quote, the original quote is beside it, and translated titles are labelled "not evidence".
+**"Is the English invented?"** It is Claude's wording; every number in it is checked against the quote, the original quote is beside it, and every translation is labelled "MT", machine translation, which the report says is not evidence.
 
 **"Why is so little NO-GO?"** Your rule: NO-GO only if bidding has closed or nothing in scope is bought. Everything uncertain is REVIEW, with its reason, in groups that can be skimmed.
 
 **"Why Haiku for screening?"** On the same 3,157 titles, Haiku and Sonnet found the same 4 of 8 clear fits that keywords missed: $0.10 against $0.99. Assessment stays on Sonnet.
 
-**"What does a day cost?"** $0.46 on 2 December: 123 requests (9 Haiku, 114 Sonnet), 18 minutes. Cached instructions make an assessment about $0.004; full notice text adds about $0.01 per tender. There is no spending limit; each run records its estimated cost in `agent.json`.
+**"What does a day cost?"** $0.47 on 3 December: 130 requests (11 Haiku, 119 Sonnet), 19 minutes. Cached instructions make an assessment about $0.004; full notice text adds about $0.025 per tender. There is no spending limit; each run records its estimated cost in `agent.json`.
 
 **"What if ALIO changes its format?"** Records that cannot be parsed are rejected and listed. If a source fails, the run exits with code 2 and names it; it never reports "no tenders" by mistake.
 

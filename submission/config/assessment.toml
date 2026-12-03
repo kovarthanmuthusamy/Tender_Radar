@@ -1,0 +1,37 @@
+# How Claude's checked answers are grouped. Edit this file to change the rules.
+# In Docker, rebuild the image after an edit: the image holds its own copy.
+#
+# Product scope and voltage limits: MING Labs' replies (docs/answers for question.txt, item 2;
+# docs/answers-round-2.txt, item 4). The category groups are this project's choice.
+# The fit class (3 strong, 2 possible, 1 weak, 0 none) is decided in decide/decision.py from these
+# groups and the checked answers; points were removed on 2026-12-01 (project lead's decision).
+
+[voltage]
+# Low voltage is up to low_max_kv; medium voltage is above it, up to medium_max_kv.
+low_max_kv = 1.0
+medium_max_kv = 52.0
+
+[lead_time]
+# A tender closing in fewer days than this is REVIEW, "check that a bid can be prepared in
+# time". Counted from the source's run day. Review of 2026-12-01, item A2 (lead's decision).
+review_below_days = 3
+
+[categories]
+in_scope = ["switchgear", "load_switch", "distribution_board", "power_monitoring"]
+# electricity_meter: added 2026-11-30 after handheld meter-reading computers were rated GO
+# as power monitoring (runs/pcc-dataset-20261130). Meters are a doubt, not a fit.
+possibly_in_scope = [
+    "circuit_breaker",
+    "electricity_meter",
+    "motor_or_control_panel",
+    "electrical_system_unspecified",
+    "unclear",
+]
+excluded = [
+    "protection_relay_or_panel",
+    "substation_automation",
+    "transformer",
+    "cable_or_line",
+    "generation_or_storage",
+]
+other = ["other_equipment"]

@@ -1,0 +1,33 @@
+# Buyer portals where tender documents are published, and whether the radar may download
+# from them. A portal not listed here is "not checked" and nothing is downloaded from it.
+# Evidence: docs/sources.md and the Git-ignored local copies in runs/buyer-site-check-*.
+
+[[site]]
+host = "srm.kepco.net"
+status = "not reached"
+cleared = false
+evidence = "robots.txt connection timed out after 30 s on 2026-11-30 13:00 UTC, one attempt; an earlier maintenance page on 2026-11-27"
+
+[[site]]
+host = "ebid.korail.com"
+status = "no rules file"
+cleared = false
+evidence = "robots.txt redirected to /common/error.html on 2026-11-29; nothing more requested"
+
+[[site]]
+host = "ebid.lh.or.kr"
+status = "terms not found"
+cleared = false
+evidence = "robots.txt allows all and tdmrep.json is absent (2026-11-29), but the terms pages could not be found"
+
+[[site]]
+host = "pcms2.gld.gov.hk"
+status = "not established"
+cleared = false
+evidence = "Hong Kong e-Tender Box: a separate application from the open data feed; its terms are unread (docs/sources.md, HK-1)"
+
+[[site]]
+host = "www.alio.go.kr"
+status = "attachments not cleared"
+cleared = false
+evidence = "robots.txt allows all and tdmrep.json is absent (2026-12-01), and its files open without login, but the copyright policy covers only works ALIO fully owns, and these files are the buyers'; project lead's decision, 2026-12-01 (runs/alio-attachment-check-20261201)"

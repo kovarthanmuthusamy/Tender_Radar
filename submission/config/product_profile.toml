@@ -1,0 +1,93 @@
+# What the radar looks for. Edit this file to change the screening terms.
+# In Docker, rebuild the image after an edit: the image holds its own copy.
+#
+# Product scope (MING reply, item 2): medium- and low-voltage switchgear,
+# distribution boards and power monitoring systems.
+# The terms below are this project's choice
+#
+# There is one table for each language. A term matches when it appears anywhere in a
+# notice's title or description in that language. Letter case is ignored.
+# A match only puts a notice forward for screening. It does not mean the notice fits.
+#   core:    terms that name in-scope equipment. At least one is required.
+#   broader: wider terms that also catch items outside the scope. Ranked after core.
+# There are no per-word ignore lists: Claude's assessment decides whether a hit is in scope.
+#
+# Terms in Latin letters must start a word ("GIS" is not found in "DGIST"). Terms written
+# in capitals (GIS, MCC, BEMS) must also end one.
+
+# Korean: see docs/sources.md, KR-5. Added on 2026-11-30 from the Claude screening test
+# (runs/screen-test-v2-20261130): 전원분배, GIS, 가스절연개폐, 급전설비, 인입선분기함.
+[search_terms.ko]
+core = [
+    "배전반",
+    "분전반",
+    "개폐장치",
+    "스위치기어",
+    "큐비클",
+    "저압반",
+    "고압반",
+    "전력감시",
+    "전력 감시",
+    "전력모니터링",
+    "전력 모니터링",
+    "전력관리시스템",
+    "전원분배",
+    # Added 2026-11-30: missed 시설장비용 분전함 개량 in the live run runs/20261130T190823406455Z.
+    "분전함",
+]
+broader = [
+    "수배전",
+    "수전설비",
+    "배전설비",
+    "개폐기",
+    "차단기",
+    "전동기제어반",
+    "MCC",
+    "MCCB",
+    "에너지관리시스템",
+    "BEMS",
+    "전력량계",
+    "GIS",
+    "가스절연개폐",
+    "급전설비",
+    "인입선분기함",
+]
+
+# English and Traditional Chinese: the equipment keywords used for the Hong Kong check
+# on 2026-11-27 (docs/sources.md, HK-1). No broader list has been chosen for them.
+# 配電盤 (Taiwan usage) added on 2026-11-30 after the test datasets in runs/dataset-test-20261130.
+[search_terms.en]
+core = [
+    "switchgear",
+    "switch gear",
+    "switchboard",
+    "switch board",
+    "distribution board",
+    "panelboard",
+    "panel board",
+    "power monitoring",
+    "energy monitoring",
+    "power meter",
+    "circuit breaker",
+]
+broader = []
+
+[search_terms.zh-Hant]
+core = [
+    "配電板",
+    "配電箱",
+    "配電櫃",
+    "掣櫃",
+    "掣板",
+    "開關櫃",
+    "開關設備",
+    "斷路器",
+    "電力監控",
+    "能源監察",
+    "電力監察",
+    "配電盤",
+    "配電設備",
+]
+# 配電設備 and 電力設備 added on 2026-11-30: on the PCC September 2026 test data
+# (runs/pcc-dataset-20261130) keywords missed 岸電配電設備 and 變電站老舊電力設備汰換.
+broader = ["電力設備"]
