@@ -34,14 +34,13 @@ class ModelSettings:
     model: str
     effort: str
     max_tokens: int
-    spend_limit_usd: float
     prices: dict[str, float]
     """USD per million tokens, by kind."""
     prices_checked: str
     fallback: bool = True
     """Ask the server to retry on another model if a request is declined."""
     screening: "ModelSettings | None" = None
-    """A different model for screening, if set. It shares this run's spending limit."""
+    """A different model for screening, if set."""
     screen_only_new: bool = False
     """Screen only titles first published since the previous weekday."""
 
@@ -66,7 +65,6 @@ def load_model_settings(path: Path) -> ModelSettings:
     try:
         prices, checked = _prices(document["prices"])
         max_tokens = int(document["max_tokens"])
-        spend_limit = float(document["spend_limit_usd"])
         screening = None
         only_new = False
         table = document.get("screening")
@@ -78,7 +76,6 @@ def load_model_settings(path: Path) -> ModelSettings:
                 model=str(table["model"]),
                 effort=str(table["effort"]),
                 max_tokens=max_tokens,
-                spend_limit_usd=spend_limit,
                 prices=screening_prices,
                 prices_checked=screening_checked,
                 fallback=_flag(table, "fallback", True),
@@ -88,7 +85,6 @@ def load_model_settings(path: Path) -> ModelSettings:
             model=str(document["model"]),
             effort=str(document["effort"]),
             max_tokens=max_tokens,
-            spend_limit_usd=spend_limit,
             prices=prices,
             prices_checked=checked,
             fallback=_flag(document, "fallback", True),
@@ -97,8 +93,8 @@ def load_model_settings(path: Path) -> ModelSettings:
         )
     except (KeyError, TypeError, ValueError) as error:
         raise ProfileError(f"{path}: missing or invalid model setting ({error!r})") from error
-    if settings.max_tokens < 1 or settings.spend_limit_usd <= 0:
-        raise ProfileError(f"{path}: max_tokens and spend_limit_usd must be above 0")
+    if settings.max_tokens < 1:
+        raise ProfileError(f"{path}: max_tokens must be above 0")
     every_price = [*settings.prices.values(), *(screening.prices.values() if screening else [])]
     if any(price < 0 for price in every_price):
         raise ProfileError(f"{path}: prices must not be negative")
@@ -177,8 +173,8 @@ def _judge(raw: dict[str, Any]) -> tuple[Status, Any, str]:
 
 
 class Claude:
-    """Sends requests one at a time, keeps the run's spending under its limit and records
-    every request and reply in `log` (JSON lines) if given."""
+    """Sends requests one at a time, adds up the run's estimated cost and records every
+    request and reply in `log` (JSON lines) if given."""
 
     def __init__(
         self,
@@ -211,13 +207,9 @@ class Claude:
         use: ModelSettings | None = None,
     ) -> Reply:
         """`purpose` labels the request in the record, for example "screening batch 3".
-        `use` picks another model for this request; the run's spending limit still applies."""
+        `use` picks another model for this request."""
         model = use or self.settings
-        # Stop for good once the run's spending limit is reached or a fatal error happened.
-        if self.stopped is None and self.spent_usd >= self.settings.spend_limit_usd:
-            self.stopped = (
-                f"spending limit of ${self.settings.spend_limit_usd:.2f} for this run reached"
-            )
+        # Stop for good once a fatal error happened.
         if self.stopped is not None:
             return self._unsent(self.stopped)
         # Structured output: Claude must answer in exactly this JSON schema.

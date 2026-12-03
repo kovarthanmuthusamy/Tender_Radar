@@ -97,6 +97,15 @@ def test_sections_counts_and_approval_appear() -> None:
     ):
         assert heading in md
     assert "**0 had full documents** and **2 had titles only**" in md
+    # The NO-GO table gives each tender's ID, so a person can overrule it.
+    no_go = next(t for t in data["tenders"] if t["result"] == "NO-GO")
+    assert "| ID for approval | Title | Buyer | Closes | Reason |" in md
+    assert f"| `{no_go['id']}` | " in md
+    assert (
+        "Without full documents, GO means a strong fit by what the source shows: a reason to "
+        "open the documents, not to bid. Ratings, standards and who may bid are rarely in "
+        'a title, and are marked "not in source".'
+    ) in md
     assert data["counts"] == {
         "go": 1,
         "review": 1,
@@ -172,11 +181,11 @@ def test_failed_sources_and_an_early_stop_are_stated() -> None:
         "keywords",
         [SOURCE],
         failed_sources=[{"id": "x", "country": "Elsewhere", "reason": "timeout"}],
-        claude_stopped="spending limit reached",
+        claude_stopped="Claude requests stopped: credit balance is too low",
     )
     md, _ = build(facts, [], {})
     assert "**Sources not read:** Elsewhere (x): timeout" in md
-    assert "**Claude stopped early:** spending limit reached" in md
+    assert "**Claude stopped early:** Claude requests stopped: credit balance is too low" in md
 
 
 def test_write_saves_both_files(tmp_path: Path) -> None:
@@ -342,3 +351,18 @@ def test_a_tender_with_notice_text_is_not_counted_or_shown_as_titles_only() -> N
     assert md.count("- Key requirements from the title:") == 1
     assert "documents not reached; see the requirements from the notice text below" in md
     assert 'Every requirement not in the title or notice text is marked "not in source"' in md
+    assert 'rarely in a title or notice text, and are marked "not in source".' in md
+
+
+def test_go_is_explained_only_when_documents_were_not_reached() -> None:
+    import dataclasses
+
+    # Decision 59: the note says what GO means without documents, so it is left out
+    # when every GO and REVIEW tender had its full documents.
+    go = decision("합성 분전반 19면 구매", position=1)
+    item = go.assessment.notice
+    full = dataclasses.replace(titles_only(item), access=Access.FULL_DOCUMENTS, why=None)
+    md, data = build(FACTS, [go], {item: full})
+    assert "**1 had full documents** and **0 had titles only**" in md
+    assert data["counts"]["full_documents"] == 1
+    assert "Without full documents, GO means" not in md

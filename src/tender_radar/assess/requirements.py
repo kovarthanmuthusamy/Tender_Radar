@@ -22,7 +22,7 @@ from typing import Any
 from tender_radar.assess.llm import Claude, Status
 from tender_radar.core.errors import ProfileError
 from tender_radar.core.notice import Notice
-from tender_radar.core.quotes import plain, quoted_in
+from tender_radar.core.quotes import plain, source_quote
 from tender_radar.selection.screening import Instructions
 
 FIELDS = (
@@ -161,9 +161,10 @@ def check(notice: Notice, text: str, answer: Any) -> Extracted:
             continue
         if field not in (*FIELDS, EXTRA) or not value:
             problems.append(f"unknown field or empty value: {field!r} {value!r}")
-        elif not quoted_in(quote, text):
+        elif (shown := source_quote(quote, text)) is None:
             problems.append(f"{field} {value!r}: quote not in the text: {quote!r}")
         else:
+            quote = shown
             # The quote is checked source text. English with a number that is not in the quote
             # is dropped; the quote alone still shows the fact.
             english = value if _numbers(value) <= _numbers(quote) else None

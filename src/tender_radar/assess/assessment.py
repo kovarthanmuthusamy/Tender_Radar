@@ -20,7 +20,7 @@ from typing import Any
 from tender_radar.assess.llm import Claude, Status
 from tender_radar.core.errors import ProfileError
 from tender_radar.core.notice import Notice
-from tender_radar.core.quotes import quoted_in
+from tender_radar.core.quotes import source_quote
 from tender_radar.selection.screening import Instructions, notice_text
 
 CATEGORIES = (
@@ -219,10 +219,6 @@ class Assessment:
     """Claude's machine translation of the title. Shown labelled; never used as evidence."""
 
 
-def _in_text(quote: str, text: str) -> bool:
-    return quoted_in(quote, text)
-
-
 def kilovolts(text: str) -> list[float]:
     """Every voltage written in `text`, in kV. NFKC turns the single kV sign into letters."""
     found: list[float] = []
@@ -259,8 +255,8 @@ def evaluate(notice: Notice, answer: dict[str, Any], rules: Rules) -> Assessment
         """A given quote must be in the notice; only `quote_optional` answers may have none."""
         if given in quote_optional and not quote.strip():
             return Quoted(given, "")
-        if _in_text(quote, text):
-            return Quoted(given, quote)
+        if (shown := source_quote(quote, text)) is not None:
+            return Quoted(given, shown)
         not_verified.append(f"{name} {given!r}: quote not in the notice: {quote!r}")
         return Quoted("unclear", "")
 
@@ -297,9 +293,12 @@ def evaluate(notice: Notice, answer: dict[str, Any], rules: Rules) -> Assessment
     requirements = []
     for item in answer["title_requirements"]:
         kind, value, quote = item["kind"], item["value"].strip(), item["quote"]
-        if not value or not _in_text(quote, text):
+        shown = source_quote(quote, text)
+        if not value or shown is None:
             not_verified.append(f"{kind} {value!r}: quote not in the notice: {quote!r}")
-        elif kind in NUMERIC_KINDS and not _numbers(value) <= _numbers(quote):
+            continue
+        quote = shown
+        if kind in NUMERIC_KINDS and not _numbers(value) <= _numbers(quote):
             not_verified.append(f"{kind} {value!r}: has numbers that are not in {quote!r}")
         elif not _numbers(value) <= _numbers(quote):
             # For example "Royal Glamorgan Hospital (Lot 2)" from the quote "Royal Glamorgan

@@ -30,8 +30,8 @@
   - **Limit:** "excluded equipment" rests on Claude's category for each item, and a quote proves the words, not the category. On 2 Dec, 13 of 32 NO-GOs rested on "other equipment" alone. Most were right, such as a crane and portable test kits, but a contactor, a current indicator and a substation diagnosis system were among them. The NO-GO table is short so that it can be read.
 - **Order, fit class, and what to look up.**
 - **What it never decides:**
-  - GO is a recommendation.
-  - A person approves or rejects each tender with the `approve` command. That decision is saved with the report's SHA-256.
+  - GO is a recommendation. From a title only, it means "a strong fit by its title: open the documents", not "bid". Ratings, standards and who may bid are rarely in a title, and are marked "not in source".
+  - A person approves or rejects each tender with the `approve` command. That decision is saved with the SHA-256 of both report files. The NO-GO table gives each ID, so a NO-GO can be overruled the same way.
   - The program has no code that contacts anyone.
 
 ## Reconciling the two voices
@@ -48,16 +48,16 @@
 The account manager reads the top; the regional lead can audit everything.
 
 ## Measuring success
-| Measure | How | Today (live, 1 Dec 2026) |
+| Measure | How | Today (live, 2 Dec 2026) |
 |---|---|---|
 | Missed tenders | Weekly sample of unselected open titles, read by a person | Not known yet. On the 28 Nov data, keywords missed at least 3 clear fits (a small sample, counted only among assessed titles). Haiku screening caught 6 of the 8 that the earlier keywords missed |
 | Noise | Share of GO and REVIEW the account manager rejects (`approvals.jsonl`) | Not measured yet: no approvals so far |
 | Speed | Days from publication to the report | Daily run; new titles screened the same day |
 | Invented facts | Code checks every quote and number against the source; a person spot-checks the reading | Every fact shown has its quote, found in the source by code. The check proves the words are there, not that Claude read them right; that is why the quote is always shown |
 | Runs unattended | Exit code: 0 complete, 2 incomplete with the reason stated | Docker, 2 Dec: exit 0. 2,689 open tenders → 114 assessed → 27 GO, 55 REVIEW, 32 NO-GO; $0.46; 18 minutes |
-| Spec coverage | Tenders with full documents vs titles only | 0 full, 82 titles only. ALIO lists the attachments, but in the check of 1 Dec, 325 of 331 were on buyers' portals, none cleared. Extraction from full text is tested separately (`docs/04-requirements-test.md`) |
+| Spec coverage | Tenders with full documents vs titles only | 0 full, 82 titles only. ALIO lists the attachments, but in the check of 1 Dec, 325 of 331 were on buyers' portals, none cleared. Extraction from full text is tested separately (`docs/04-requirements-test.md`). So today a GO is a reason to open the documents, not to bid. This follows from public sources only and respecting buyer portals' terms, as the brief requires |
 
 ## Stack
-Python 3.12 in Docker, the official Anthropic SDK with structured outputs, and 410 tests that use a fake Claude. It is plain code rather than an agent framework, because the steps are fixed and each must be reproducible. Sources: ALIO, which lists the bids of Korean public institutions such as KEPCO and Korail (not the national KONEPS system), and Hong Kong's GLD feed.
+Python 3.12 in Docker, the official Anthropic SDK with structured outputs, and 418 tests that use a fake Claude. It is plain code rather than an agent framework, because the steps are fixed and each must be reproducible. Sources: ALIO, which lists the bids of Korean public institutions such as KEPCO and Korail (not the national KONEPS system), and Hong Kong's GLD feed.
 
 **In production:** the tenders that matter sit behind supplier logins. The customer's own accounts would feed the same collection step, for example Hong Kong's e-Tendering System, which foreign suppliers may join, or PCC with its consent. Assessment would not change.

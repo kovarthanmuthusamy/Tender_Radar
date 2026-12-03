@@ -36,7 +36,7 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/runs:/app/runs" tender-radar
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/runs:/app/runs" tender-radar status runs/<run folder>
 ```
 
-Each tender in the report has an ID for this. It stays the same from day to day while the tender's title, buyer and closing date do. The decision is appended to `approvals.jsonl` in that run's folder, with the report's SHA-256, so it shows exactly what the person approved; `status` flags a report changed after the decision. Approving a NO-GO is how a person overrules the agent. The name is typed, not verified, and approvals do not yet carry over to the next day's run.
+Each tender in the report has an ID for this. It stays the same from day to day while the tender's title, buyer and closing date do. The decision is appended to `approvals.jsonl` in that run's folder, with the SHA-256 of both report files (`report.md` and `report.json`), so it shows exactly what the person approved; `status` flags either file changed after the decision. Approving a NO-GO is how a person overrules the agent: the NO-GO table gives each tender's ID, and `status` lists a NO-GO once someone has decided on it. The name is typed, not verified, and approvals do not yet carry over to the next day's run.
 
 ### Options
 
@@ -60,7 +60,7 @@ Each tender in the report has an ID for this. It stays the same from day to day 
 6. **Find documents** (code). For GO and REVIEW tenders, finds the buyer's notice and document names. Documents are downloaded only from buyer portals cleared in `config/document_sites.toml`.
 7. **Report** (code). Missing requirements say "not in source". Anything else Claude found in a notice's full text that fits no requirement field is listed under "Other information found", quote-checked like the rest. A full text longer than 4,000 characters is read in parts of up to 3,000 characters (set in `config/model.toml`), and the items of all parts are merged, so a fact repeated lot by lot is shown once. The report counts tenders with full documents and with titles only. Lots of one buy (same buyer, closing date, result and title apart from reference code, model and quantity) share one card with a row and an ID per lot. Each card says whether the tender is new or carried over.
 
-Claude's settings, including the spending limit per run, are in `config/model.toml`. Its instructions are in `config/prompts/`.
+Claude's settings are in `config/model.toml`. Its instructions are in `config/prompts/`.
 
 The settings files are copied into the Docker image when it is built. After editing one, rebuild the image (`docker build -t tender-radar .`); a running image does not see the change. `config/secrets.env` is never copied.
 
@@ -75,7 +75,7 @@ Measured on the final Docker live run of 2 December 2026 (runs/20261202T16394843
 
 A source with full notice text adds requirement extraction, about $0.01 per GO or REVIEW tender (`docs/04-requirements-test.md`).
 
-Costs are estimates from token counts and the prices in `config/model.toml`. Real billing is in the Claude Console. A run stops sending requests at $5. The limit is per run: there is no daily cap, so each extra run on the same day can spend up to $5 more.
+Costs are estimates from token counts and the prices in `config/model.toml`. Each run records its estimate in `agent.json`. Real billing is in the Claude Console. The agent has no spending limit: a run sends every request it needs.
 
 ## Limits
 

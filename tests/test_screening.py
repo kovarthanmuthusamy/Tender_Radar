@@ -20,7 +20,7 @@ from tender_radar.selection.screening import (
 
 PROJECT_INSTRUCTIONS = Path(__file__).parents[1] / "config" / "prompts" / "screening.txt"
 PRICES = {"input": 2.0, "output": 10.0, "cache_write": 2.5, "cache_read": 0.1}
-SETTINGS = ModelSettings("claude-test", "medium", 1000, 5.0, PRICES, "2000-01-01")
+SETTINGS = ModelSettings("claude-test", "medium", 1000, PRICES, "2000-01-01")
 INSTRUCTIONS = Instructions("synthetic instructions", "test")
 
 
@@ -141,6 +141,15 @@ def test_a_quote_not_in_the_notice_turns_yes_into_unsure() -> None:
     assert item.verdict is Verdict.UNSURE
     assert item.quote == ""
     assert "not in the notice" in item.note
+
+
+def test_a_quote_that_differs_only_in_case_is_shown_in_the_source_wording() -> None:
+    fake = FakeClaude(lambda texts: [{"number": 1, "answer": "yes", "quote": "eco-부하개폐기"}])
+    run = screen([notice("합성 ECO-부하개폐기 54대", 1)], Claude(SETTINGS, fake), INSTRUCTIONS)
+    (item,) = run.results
+    assert item.verdict is Verdict.YES
+    assert item.quote == "ECO-부하개폐기"
+    assert run.problems == ()
 
 
 def test_a_quote_from_another_notice_in_the_batch_is_refused() -> None:

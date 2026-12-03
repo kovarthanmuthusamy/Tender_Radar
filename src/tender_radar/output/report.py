@@ -175,18 +175,19 @@ def _review_section(
 def _no_go_table(decisions: Sequence[Decision]) -> list[str]:
     """NO-GO tenders in one table, so a person can overrule any of them."""
     md = [
-        "Decided by the agent alone: each has a checked reason that nothing in scope is bought.",
+        "Decided by the agent alone: each has a checked reason that nothing in scope is bought. "
+        "To overrule one, approve it with its ID.",
         "",
-        "| Title | Buyer | Closes | Reason |",
-        "|---|---|---|---|",
+        "| ID for approval | Title | Buyer | Closes | Reason |",
+        "|---|---|---|---|---|",
     ]
     for d in decisions:
         if d.result is Result.NO_GO:
             n = d.assessment.notice
             closes = code(n.closes.value) if n.closes else NOT_IN_SOURCE
             md.append(
-                f"| {code(n.title[0].value)} | {code(n.buyer[0].value)} | {closes} | "
-                f"{'; '.join(d.reasons)} |"
+                f"| {code(tender_id(n))} | {code(n.title[0].value)} | {code(n.buyer[0].value)} | "
+                f"{closes} | {'; '.join(d.reasons)} |"
             )
     return md
 
@@ -201,6 +202,16 @@ def _coverage(selected: int, documents: int, text: int, titles: int) -> str:
     return (
         f"Of {selected} GO and REVIEW tenders, **{documents} had full documents**, "
         f"**{text} had the notice text but no documents** and **{titles} had titles only**."
+    )
+
+
+def _go_without_documents(some_text: bool) -> str:
+    """What GO means when the documents were not reached (decision 59)."""
+    where = "a title or notice text" if some_text else "a title"
+    return (
+        "Without full documents, GO means a strong fit by what the source shows: a reason to "
+        "open the documents, not to bid. Ratings, standards and who may bid are rarely in "
+        f'{where}, and are marked "not in source".'
     )
 
 
@@ -286,6 +297,8 @@ def build(
         "",
     ]
     md += [f"- {reason}: {n}" for reason, n in sorted(why.items())]
+    if unreached:
+        md += ["", _go_without_documents(bool(with_text))]
     md += ["", f"## GO ({counts[Result.GO]})", ""]
     md += cards(go, documents, sources, extracted, labels)
     md += [f"## REVIEW ({counts[Result.REVIEW]})", ""]

@@ -5,10 +5,10 @@ and a later decision on the same tender is added after it. The file is plain tex
 with access to the folder can still edit it. Approvals belong to one run folder.
 
 Nothing here, or anywhere in this program, contacts a buyer. An approval only records that a
-named person agreed the tender may be pursued, and which exact report they saw: the report's
-SHA-256 is saved with the decision, and `status` says if the report file was changed after
-the decision. The name is typed, not verified. A NO-GO may be approved: that is how a person
-overrules the agent.
+named person agreed the tender may be pursued, and which exact report they saw: the SHA-256 of
+both report files, the Markdown a person reads and the JSON, is saved with the decision, and
+`status` says if either file was changed after the decision. The name is typed, not verified.
+A NO-GO may be approved: that is how a person overrules the agent, and `status` then lists it.
 """
 
 import argparse
@@ -28,14 +28,25 @@ class ApprovalError(Exception):
     pass
 
 
-def _report(run_dir: Path, name: str) -> tuple[dict[str, Any], str]:
-    """A run's report JSON and the SHA-256 of its Markdown file."""
+def _report(run_dir: Path, name: str) -> tuple[dict[str, Any], dict[str, str]]:
+    """A run's report JSON, and the SHA-256 of its JSON and of its Markdown file."""
     path = run_dir / f"{name}.json"
     try:
         raw = path.read_bytes()
-        return json.loads(raw), hashlib.sha256(raw).hexdigest()
+        markdown = (run_dir / f"{name}.md").read_bytes()
+        hashes = {
+            "report_sha256": hashlib.sha256(raw).hexdigest(),
+            "report_md_sha256": hashlib.sha256(markdown).hexdigest(),
+        }
+        return json.loads(raw), hashes
     except (OSError, ValueError) as error:
         raise ApprovalError(f"cannot read the report {path}: {error}") from error
+
+
+def _changed(entry: dict[str, Any], hashes: dict[str, str]) -> bool:
+    """True if a report file differs from the one the decision was made on. An entry written
+    before the Markdown hash was saved is compared on the JSON only."""
+    return any(key in entry and entry[key] != value for key, value in hashes.items())
 
 
 def record(
@@ -52,7 +63,7 @@ def record(
         raise ApprovalError(f"decision must be one of {', '.join(DECISIONS)}")
     if not by.strip():
         raise ApprovalError("the approver's name is required")
-    report, digest = _report(run_dir, report_name)
+    report, hashes = _report(run_dir, report_name)
     found = [t for t in report.get("tenders", []) if t.get("id") == tender]
     if len(found) != 1:
         raise ApprovalError(f"no tender with ID {tender!r} in {report_name}.json")
@@ -67,7 +78,7 @@ def record(
         "by": by.strip(),
         "note": note.strip(),
         "report": f"{report_name}.json",
-        "report_sha256": digest,
+        **hashes,
     }
     with (run_dir / LOG).open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
@@ -75,8 +86,9 @@ def record(
 
 
 def status(run_dir: Path, report_name: str = "report") -> list[dict[str, Any]]:
-    """Every GO and REVIEW tender with its latest recorded decision, or pending."""
-    report, digest = _report(run_dir, report_name)
+    """Every GO and REVIEW tender with its latest recorded decision, or pending, and every
+    NO-GO a person has decided on."""
+    report, hashes = _report(run_dir, report_name)
     latest: dict[str, dict[str, Any]] = {}
     log = run_dir / LOG
     if log.exists():
@@ -86,9 +98,9 @@ def status(run_dir: Path, report_name: str = "report") -> list[dict[str, Any]]:
                 latest[entry["tender_id"]] = entry
     rows = []
     for item in report.get("tenders", []):
-        if item["result"] == "NO-GO":
-            continue
         entry = latest.get(item["id"])
+        if item["result"] == "NO-GO" and entry is None:
+            continue
         rows.append(
             {
                 "id": item["id"],
@@ -96,7 +108,7 @@ def status(run_dir: Path, report_name: str = "report") -> list[dict[str, Any]]:
                 "title": item["title"][0]["value"],
                 "decision": entry["decision"] if entry else "pending",
                 "by": entry["by"] if entry else "",
-                "report_changed_since": bool(entry and entry["report_sha256"] != digest),
+                "report_changed_since": bool(entry and _changed(entry, hashes)),
             }
         )
     return rows

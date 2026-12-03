@@ -67,11 +67,9 @@ def fake_reply(request: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def factory(limit: float = 5.0) -> Any:
+def factory() -> Any:
     def make(settings: llm.ModelSettings, log: Path) -> llm.Claude:
-        test_settings = llm.ModelSettings(
-            "claude-test", "medium", 100, limit, settings.prices, "test"
-        )
+        test_settings = llm.ModelSettings("claude-test", "medium", 100, settings.prices, "test")
         return llm.Claude(test_settings, fake_reply, log)
 
     return make
@@ -149,12 +147,6 @@ def test_without_a_key_the_run_is_incomplete_and_says_so(tmp_path: Path) -> None
     assert report["counts"]["go"] == 0
     assert not any("findBidList" in u for u in sites.requested)
     assert "no API key" in " ".join(load(run_dir / "agent.json")["incomplete"])
-
-
-def test_the_spending_limit_makes_the_run_incomplete(tmp_path: Path) -> None:
-    code, run_dir = run(tmp_path, "--selection", "screened", claude_factory=factory(0.0001))
-    assert code == 2
-    assert any("spending limit" in r for r in load(run_dir / "agent.json")["incomplete"])
 
 
 def test_a_saved_run_is_reused_without_downloading(tmp_path: Path) -> None:

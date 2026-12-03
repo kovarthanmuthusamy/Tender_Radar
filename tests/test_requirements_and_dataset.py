@@ -15,7 +15,7 @@ from tender_radar.selection.screening import Instructions, load_instructions
 
 ROOT = Path(__file__).parents[1]
 PRICES = {"input": 2.0, "output": 10.0, "cache_write": 2.5, "cache_read": 0.1}
-SETTINGS = ModelSettings("claude-test", "medium", 1000, 5.0, PRICES, "2000-01-01")
+SETTINGS = ModelSettings("claude-test", "medium", 1000, PRICES, "2000-01-01")
 TEXT = "합성 배전반 4면. 정격전압 22.9kV, 정격전류 630A. KS C IEC 62271-200 적합. 납품: 시험변전소."
 
 
@@ -190,6 +190,13 @@ def test_english_with_a_number_not_in_the_quote_is_not_shown_but_the_quote_is_ke
     lines = _text_requirements(result)
     assert any("350萬元" in line and NO_ENGLISH in line for line in lines)
     assert not any("3.5 million" in line or "Lot 4" in line for line in lines)
+
+
+def test_a_requirement_quote_that_differs_only_in_case_shows_the_source_wording() -> None:
+    result = check(notice(), "Rated 5 MW at 11 kV.", answer(("rated_voltage", "11 kV", "AT 11 KV")))
+    assert [(i.field, i.value, i.quote) for i in result.items] == [
+        ("rated_voltage", "11 kV", "at 11 kV")
+    ]
 
 
 def test_checked_english_wins_over_none_for_the_same_quote() -> None:

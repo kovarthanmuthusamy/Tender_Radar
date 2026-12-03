@@ -12,7 +12,7 @@ from tender_radar.core.errors import ProfileError
 
 PROJECT_SETTINGS = Path(__file__).parents[1] / "config" / "model.toml"
 PRICES = {"input": 2.0, "output": 10.0, "cache_write": 2.5, "cache_read": 0.1}
-SETTINGS = ModelSettings("claude-test", "medium", 1000, 0.05, PRICES, "2000-01-01")
+SETTINGS = ModelSettings("claude-test", "medium", 1000, PRICES, "2000-01-01")
 SCHEMA: dict[str, Any] = {"type": "object"}
 
 
@@ -46,7 +46,6 @@ def ask(claude: Claude) -> llm.Reply:
 def test_the_project_settings_load() -> None:
     settings = llm.load_model_settings(PROJECT_SETTINGS)
     assert settings.model == "claude-sonnet-5-5"
-    assert settings.spend_limit_usd == 5.0
     assert settings.fallback is True
     assert settings.screening is not None
     assert settings.screening.model == "claude-haiku-5-5"
@@ -54,9 +53,9 @@ def test_the_project_settings_load() -> None:
     assert settings.screen_only_new is True
 
 
-def test_another_model_can_be_used_for_one_request_under_the_same_limit() -> None:
+def test_another_model_can_be_used_for_one_request() -> None:
     cheap = llm.ModelSettings(
-        "claude-cheap", "low", 50, 99.0, {k: 1.0 for k in llm.PRICE_KINDS}, "x", fallback=False
+        "claude-cheap", "low", 50, {k: 1.0 for k in llm.PRICE_KINDS}, "x", fallback=False
     )
     fake = Fake(raw(), raw())
     claude = Claude(SETTINGS, fake)
@@ -127,15 +126,15 @@ def test_a_fatal_failure_stops_every_further_request() -> None:
     assert len(fake.sent) == 1
 
 
-def test_nothing_is_sent_once_the_spending_limit_is_reached() -> None:
-    # Each reply costs 0.003 USD; the limit is 0.05.
+def test_there_is_no_spending_limit() -> None:
+    # Each reply costs 0.003 USD; every request is sent, whatever the run has spent.
     fake = Fake(*[raw() for _ in range(30)])
     claude = Claude(SETTINGS, fake)
     statuses = [ask(claude).status for _ in range(30)]
-    assert statuses.count(Status.OK) == 17
-    assert set(statuses[17:]) == {Status.NOT_SENT}
-    assert claude.stopped is not None and "spending limit" in claude.stopped
-    assert len(fake.sent) == 17
+    assert set(statuses) == {Status.OK}
+    assert claude.stopped is None
+    assert len(fake.sent) == 30
+    assert claude.spent_usd == pytest.approx(30 * 0.003)
 
 
 def test_every_request_and_reply_is_recorded_without_the_key(tmp_path: Path) -> None:
@@ -163,7 +162,7 @@ def test_without_a_key_there_is_no_client(monkeypatch: pytest.MonkeyPatch) -> No
     assert llm.from_environment(SETTINGS) is None
 
 
-GOOD = 'model = "m"\neffort = "low"\nmax_tokens = 10\nspend_limit_usd = 1\n'
+GOOD = 'model = "m"\neffort = "low"\nmax_tokens = 10\n'
 PRICES_TABLE = '[prices]\nchecked = "x"\ninput = 1\noutput = 1\ncache_write = 1\ncache_read = 1\n'
 
 
@@ -177,8 +176,8 @@ def test_good_settings_with_these_tables_load(tmp_path: Path) -> None:
     "text",
     [
         "not toml [",
-        'model = "m"\neffort = "low"\nmax_tokens = 10\nspend_limit_usd = 1\n',
-        'model = "m"\neffort = "low"\nmax_tokens = 0\nspend_limit_usd = 1\n'
+        'model = "m"\neffort = "low"\nmax_tokens = 10\n',
+        'model = "m"\neffort = "low"\nmax_tokens = 0\n'
         '[prices]\nchecked = "x"\ninput = 1\noutput = 1\ncache_write = 1\ncache_read = 1\n',
         GOOD + 'fallback = "yes"\n' + PRICES_TABLE,
         "screening = 1\n" + GOOD + PRICES_TABLE,

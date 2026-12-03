@@ -50,7 +50,7 @@ An official open-data feed under an open licence counts as allowing automated us
 **9. Model and limits:**
 - Model: Claude Sonnet 5.5, effort medium.
 - API key: read from the environment only.
-- Spending limit: requests stop at $5 per run.
+- Spending limit: requests stop at $5 per run. **Removed by 58.**
 
 **10. Scope from MING's answers.**
 - Low voltage is up to 1 kV; medium voltage is above 1 kV, up to 52 kV.
@@ -333,6 +333,33 @@ The review is in `docs/review-2026-12-01.md`. The project lead approved these it
   - Three could be in scope: a contactor (`CMA접촉기`), a current indicator (`전류지시계`) and a substation diagnosis system (`변전소 종합 예방진단 시스템`).
 - **Choice:** keep the rule and state the limit, rather than send all 13 to REVIEW. It is a question for MING in the walkthrough.
 - **The live report predates decision 55:** it was made by the image built before that fix. One English value in it adds a number: "annual unit price for 2026" from `'26년 연간단가`. Today's code would withhold that English and show only the quote.
+
+## 3 December
+
+**58. The $5 spending limit per run is removed.** Chosen by the project lead.
+- **How:** `spend_limit_usd` is gone from `config/model.toml` and from the code. A run sends every request it needs. It still estimates its cost from token counts and records it in `agent.json` and the report. Claude requests still stop after a fatal error, such as an invalid key.
+- **Evidence:** a test in `tests/test_llm.py` sends 30 requests and checks that none is held back.
+
+**59. Without full documents, GO means "open the documents", not "bid".** Chosen by the project lead.
+- **Why:** neither the brief nor MING defines GO. The brief asks the agent to decide "go or no-go"; MING defined only NO-GO: "only if bidding has closed or nothing in scope is being bought; everything else is flagged for the account manager" (round 1, item 3). ALIO's list file has four columns: title, institution, bid end date and date posted. Ratings, standards and who may bid are not among them, and on the 2 December run 0 of 82 GO and REVIEW tenders had full documents. Even full notice text rarely states ratings (decision 53). A plain "GO" could be read as "bid".
+- **The cause is the brief's own condition:** public portals only (MING, round 2, item 2), and buyer portals are opened only once their terms are cleared (decision 11). MING expected this: they asked for "not in source" and for a count of full documents against titles only (round 2, item 3).
+- **How:**
+  - `docs/01-approach.md`: the GO line and the "Spec coverage" row say what GO means without documents. The success table now dates its figures 2 Dec, the run they quote.
+  - The report's "Document coverage" section adds one sentence when any GO or REVIEW tender lacked full documents. It names the title, or the title and notice text, depending on what the source gave.
+- **Evidence:** tests in `tests/test_report.py`, including one that the sentence is left out when every tender had full documents.
+- **The live report predates this:** `submission/02-live-run-2026-12-02/report.md` was made before the change and does not have the sentence.
+
+**60. A quote may differ from the source in the case of Latin letters; the card then shows the source's wording.** Chosen by the project lead.
+- **Why:** a quote that differed only in case, such as `25.8kV` for the title's `25.8KV`, failed the check. The answer became "unclear" and the tender went to REVIEW: noise, mostly on English sources. But case can change a unit's meaning (`mW` and `MW`, `mVA` and `MVA`), so showing Claude's quote after such a match could show a misquote.
+- **How:** `core/quotes.py` compares Latin letters without case. An exact match keeps Claude's quote, as before. A match only when case is ignored replaces Claude's quote with the source's own wording, so every quote shown is text from the source. Digits must still match exactly, and Korean, Chinese and Japanese text is not affected. Screening, assessment and requirement extraction all use this rule.
+- **Evidence:** tests in `tests/test_general_questions.py`, `tests/test_screening.py` and `tests/test_requirements_and_dataset.py`, including `5 mW` shown as the source's `5 MW`.
+
+**61. Three gaps in approval are closed.** Chosen by the project lead. Found while explaining the approval step.
+- **A NO-GO could be overruled only through the JSON.** Approving a NO-GO is how a person overrules the agent, but the NO-GO table in `report.md` had no IDs. On the 2 December run, all 32 NO-GOs had an ID in `report.json` and none in the Markdown. The table now has an "ID for approval" column and says how to overrule.
+- **An overruled NO-GO disappeared from `status`,** which skipped every NO-GO. It now lists a NO-GO once someone has decided on it; undecided NO-GOs stay out, so the list is still the GO and REVIEW work.
+- **The hash covered only `report.json`,** although a person reads `report.md`, and the code comment said it was the Markdown. Each decision now saves both: `report_sha256` (JSON, as before) and `report_md_sha256`. `status` flags a change to either. An older entry without the Markdown hash is compared on the JSON only. Approval is refused if `report.md` is missing.
+- **Evidence:** tests in `tests/test_approvals.py` and `tests/test_report.py`.
+- **Still open:** approvals belong to one run folder and do not carry over to the next day's run (review B2).
 
 ## Open
 - **"Up to 20" became all matches:** MING has not been told yet.

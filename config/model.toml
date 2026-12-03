@@ -1,4 +1,4 @@
-# How the radar calls Claude. Edit this file to change the model or the spending limit.
+# How the radar calls Claude. Edit this file to change the model.
 # In Docker, rebuild the image after an edit: the image holds its own copy.
 #
 # Model and effort were chosen by the project lead on 2026-11-30 after the scoring and
@@ -7,10 +7,6 @@
 model = "claude-sonnet-5-5"
 effort = "medium"
 max_tokens = 16000
-
-# No request is sent once the estimated cost of this run reaches this amount (USD).
-# The request that crosses it can take the total slightly over.
-spend_limit_usd = 5.0
 
 # Price per million tokens in USD, used only to estimate cost. Check the provider's price
 # list before relying on it; real billing is in the Claude Console.

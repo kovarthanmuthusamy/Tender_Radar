@@ -18,7 +18,7 @@ from typing import Any
 from tender_radar.assess.llm import Claude, ModelSettings, Status
 from tender_radar.core.errors import ProfileError
 from tender_radar.core.notice import Notice
-from tender_radar.core.quotes import quoted_in
+from tender_radar.core.quotes import source_quote
 
 BATCH_SIZE = 50
 # Fixed, so the same notices always make the same batches.
@@ -135,12 +135,15 @@ def _read_batch(
             problems.append(f"{label}: number {number} answered more than once; first kept")
             continue
         verdict, note = Verdict(given), ""
+        shown = source_quote(quote, texts[number - 1])
         if verdict is Verdict.NO:
             quote = ""
-        elif not quoted_in(quote, texts[number - 1]):
+        elif shown is None:
             problems.append(f"{label}: number {number}: quote not in the notice: {quote!r}")
             verdict, note = Verdict.UNSURE, "Claude's quote is not in the notice; kept as unsure"
             quote = ""
+        else:
+            quote = shown
         found[number] = (verdict, quote, note)
     return found
 

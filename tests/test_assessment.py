@@ -23,7 +23,7 @@ from tender_radar.selection.screening import Instructions, load_instructions
 ROOT = Path(__file__).parents[1]
 RULES = load_rules(ROOT / "config" / "assessment.toml")
 PRICES = {"input": 2.0, "output": 10.0, "cache_write": 2.5, "cache_read": 0.1}
-SETTINGS = ModelSettings("claude-test", "medium", 1000, 5.0, PRICES, "2000-01-01")
+SETTINGS = ModelSettings("claude-test", "medium", 1000, PRICES, "2000-01-01")
 INSTRUCTIONS = Instructions("synthetic instructions", "test")
 TITLE = "[T0001]합성 23kV 분전반 등 19면 (시험SS) - 지역제한"
 

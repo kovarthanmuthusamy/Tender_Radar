@@ -17,7 +17,7 @@ from tender_radar.selection.screening import Instructions
 
 ROOT = Path(__file__).parents[1]
 PRICES = {"input": 2.0, "output": 10.0, "cache_write": 2.5, "cache_read": 0.1}
-SETTINGS = ModelSettings("claude-test", "medium", 1000, 5.0, PRICES, "2000-01-01")
+SETTINGS = ModelSettings("claude-test", "medium", 1000, PRICES, "2000-01-01")
 FIRST = "Lot 1: switchboards rated 400 A.\n"
 SECOND = "Lot 2: distribution boards to IP54.\n"
 SMALL = Split(above=40, size=40)

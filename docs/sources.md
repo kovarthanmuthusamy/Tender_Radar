@@ -385,6 +385,8 @@ Machine translation: Without JETRO's prior permission, you may not copy, sell, p
 
 Its `robots.txt` does not block general crawlers. The report would reproduce and translate content, so the terms rule it out without permission.
 
+Rechecked on 2 December 2026: requests for `robots.txt` and the terms page returned HTTP 403 ("Request blocked", from CloudFront). The terms could not be re-read, so the quote above is from 27 November.
+
 ### JP-4: e-Gov open data catalogue
 
 The official metadata API guide, <https://data.e-gov.go.jp/data/api_guide>, says it provides `どなたでも自由に利用できるAPI`. (Machine translation: an API that anyone can use freely.) This covers catalogue metadata. It does not clear the sites that datasets link to.
